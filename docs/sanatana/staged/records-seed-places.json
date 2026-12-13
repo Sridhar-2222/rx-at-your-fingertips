@@ -1,0 +1,1627 @@
+[
+ {
+  "id": "seed-prayagraj",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "city",
+  "tags": [
+   "kumbh-mela"
+  ],
+  "te": {
+   "name": "ప్రయాగరాజ్",
+   "summary": "ప్రయాగరాజ్ — ఉత్తరప్రదేశ్లోని ఒక నగరం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Prayagraj",
+   "summary": "Prayagraj is a city in Uttar Pradesh, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "ఉత్తరప్రదేశ్",
+   "state_en": "Uttar Pradesh",
+   "place": "Prayagraj"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-alopi-devi",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shakti-peetha-claimed"
+  ],
+  "te": {
+   "name": "అలోపీ దేవి",
+   "summary": "అలోపీ దేవి — ఉత్తరప్రదేశ్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Alopi Devi",
+   "summary": "Alopi Devi is a temple in Uttar Pradesh, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "ఉత్తరప్రదేశ్",
+   "state_en": "Uttar Pradesh",
+   "place": "Alopi Devi"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-chitrakoot",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "rama-circuit"
+  ],
+  "te": {
+   "name": "చిత్రకూటం",
+   "summary": "చిత్రకూటం — ఉత్తరప్రదేశ్లోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Chitrakoot",
+   "summary": "Chitrakoot is a pilgrimage site in Uttar Pradesh, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "ఉత్తరప్రదేశ్",
+   "state_en": "Uttar Pradesh",
+   "place": "Chitrakoot"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-rishikesh",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "city",
+  "tags": [
+   "pilgrim-town"
+  ],
+  "te": {
+   "name": "రిషికేశ్",
+   "summary": "రిషికేశ్ — ఉత్తరాఖండ్లోని ఒక నగరం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Rishikesh",
+   "summary": "Rishikesh is a city in Uttarakhand, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "ఉత్తరాఖండ్",
+   "state_en": "Uttarakhand",
+   "place": "Rishikesh"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-daksheshwar-mahadev",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shiva"
+  ],
+  "te": {
+   "name": "దక్షేశ్వర్ మహాదేవ్",
+   "summary": "దక్షేశ్వర్ మహాదేవ్ — ఉత్తరాఖండ్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Daksheshwar Mahadev",
+   "summary": "Daksheshwar Mahadev is a temple in Uttarakhand, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "ఉత్తరాఖండ్",
+   "state_en": "Uttarakhand",
+   "place": "Daksheshwar Mahadev"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-mansa-devi",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shakti"
+  ],
+  "te": {
+   "name": "మానసా దేవి",
+   "summary": "మానసా దేవి — ఉత్తరాఖండ్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Mansa Devi",
+   "summary": "Mansa Devi is a temple in Uttarakhand, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "ఉత్తరాఖండ్",
+   "state_en": "Uttarakhand",
+   "place": "Mansa Devi"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-maya-devi",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shakti",
+   "haridwar"
+  ],
+  "te": {
+   "name": "మాయా దేవి",
+   "summary": "మాయా దేవి — ఉత్తరాఖండ్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Maya Devi",
+   "summary": "Maya Devi is a temple in Uttarakhand, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "ఉత్తరాఖండ్",
+   "state_en": "Uttarakhand",
+   "place": "Maya Devi"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-chandi-devi",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shakti",
+   "haridwar"
+  ],
+  "te": {
+   "name": "చండీ దేవి",
+   "summary": "చండీ దేవి — ఉత్తరాఖండ్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Chandi Devi",
+   "summary": "Chandi Devi is a temple in Uttarakhand, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "ఉత్తరాఖండ్",
+   "state_en": "Uttarakhand",
+   "place": "Chandi Devi"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-har-ki-pauri",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "ghat",
+   "kumbh-mela"
+  ],
+  "te": {
+   "name": "హర్ కీ పౌరీ",
+   "summary": "హర్ కీ పౌరీ — ఉత్తరాఖండ్లోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Har Ki Pauri",
+   "summary": "Har Ki Pauri is a pilgrimage site in Uttarakhand, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "ఉత్తరాఖండ్",
+   "state_en": "Uttarakhand",
+   "place": "Har Ki Pauri"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-nashik",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "city",
+  "tags": [
+   "kumbh-mela",
+   "rama-circuit"
+  ],
+  "te": {
+   "name": "నాసిక్",
+   "summary": "నాసిక్ — మహారాష్ట్రలోని ఒక నగరం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Nashik",
+   "summary": "Nashik is a city in Maharashtra, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "మహారాష్ట్ర",
+   "state_en": "Maharashtra",
+   "place": "Nashik"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-shirdi",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "city",
+  "tags": [
+   "saint-shrine"
+  ],
+  "te": {
+   "name": "షిర్డీ",
+   "summary": "షిర్డీ — మహారాష్ట్రలోని ఒక నగరం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Shirdi",
+   "summary": "Shirdi is a city in Maharashtra, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "మహారాష్ట్ర",
+   "state_en": "Maharashtra",
+   "place": "Shirdi"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-kolhapur",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "city",
+  "tags": [
+   "shakti-peetha"
+  ],
+  "te": {
+   "name": "కొల్హాపూర్",
+   "summary": "కొల్హాపూర్ — మహారాష్ట్రలోని ఒక నగరం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Kolhapur",
+   "summary": "Kolhapur is a city in Maharashtra, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "మహారాష్ట్ర",
+   "state_en": "Maharashtra",
+   "place": "Kolhapur"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-akkalkot",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "saint-shrine"
+  ],
+  "te": {
+   "name": "అక్కల్‌కోట్",
+   "summary": "అక్కల్‌కోట్ — మహారాష్ట్రలోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Akkalkot",
+   "summary": "Akkalkot is a pilgrimage site in Maharashtra, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "మహారాష్ట్ర",
+   "state_en": "Maharashtra",
+   "place": "Akkalkot"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-narsobawadi",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "datta-tradition"
+  ],
+  "te": {
+   "name": "నరసోబావాడి",
+   "summary": "నరసోబావాడి — మహారాష్ట్రలోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Narsobawadi",
+   "summary": "Narsobawadi is a pilgrimage site in Maharashtra, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "మహారాష్ట్ర",
+   "state_en": "Maharashtra",
+   "place": "Narsobawadi"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-alandi",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "saint-shrine"
+  ],
+  "te": {
+   "name": "ఆళందీ",
+   "summary": "ఆళందీ — మహారాష్ట్రలోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Alandi",
+   "summary": "Alandi is a pilgrimage site in Maharashtra, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "మహారాష్ట్ర",
+   "state_en": "Maharashtra",
+   "place": "Alandi"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-vimala-puri",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shakti-peetha"
+  ],
+  "te": {
+   "name": "విమలా (పురి)",
+   "summary": "విమలా (పురి) — ఒడిశాలోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Vimala Puri",
+   "summary": "Vimala Puri is a temple in Odisha, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "ఒడిశా",
+   "state_en": "Odisha",
+   "place": "Vimala Puri"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-tara-tarini",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shakti-peetha"
+  ],
+  "te": {
+   "name": "తారా తారిణి",
+   "summary": "తారా తారిణి — ఒడిశాలోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Tara Tarini",
+   "summary": "Tara Tarini is a temple in Odisha, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "ఒడిశా",
+   "state_en": "Odisha",
+   "place": "Tara Tarini"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-mantralayam",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "saint-shrine"
+  ],
+  "te": {
+   "name": "మంత్రాలయం",
+   "summary": "మంత్రాలయం — ఆంధ్రప్రదేశ్లోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Mantralayam",
+   "summary": "Mantralayam is a pilgrimage site in Andhra Pradesh, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "ఆంధ్రప్రదేశ్",
+   "state_en": "Andhra Pradesh",
+   "place": "Mantralayam"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-srimushnam",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "vishnu"
+  ],
+  "te": {
+   "name": "శ్రీముష్ణం",
+   "summary": "శ్రీముష్ణం — తమిళనాడులోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Srimushnam",
+   "summary": "Srimushnam is a temple in Tamil Nadu, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "తమిళనాడు",
+   "state_en": "Tamil Nadu",
+   "place": "Srimushnam"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-nanguneri",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "divya-desam"
+  ],
+  "te": {
+   "name": "నాంగునేరి",
+   "summary": "నాంగునేరి — తమిళనాడులోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Nanguneri",
+   "summary": "Nanguneri is a temple in Tamil Nadu, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "తమిళనాడు",
+   "state_en": "Tamil Nadu",
+   "place": "Nanguneri"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-kumbakonam",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "city",
+  "tags": [
+   "temple-town"
+  ],
+  "te": {
+   "name": "కుంభకోణం",
+   "summary": "కుంభకోణం — తమిళనాడులోని ఒక నగరం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Kumbakonam",
+   "summary": "Kumbakonam is a city in Tamil Nadu, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "తమిళనాడు",
+   "state_en": "Tamil Nadu",
+   "place": "Kumbakonam"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-hampi",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "vijayanagara",
+   "rama-circuit"
+  ],
+  "te": {
+   "name": "హంపి",
+   "summary": "హంపి — కర్ణాటకలోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Hampi",
+   "summary": "Hampi is a pilgrimage site in Karnataka, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "కర్ణాటక",
+   "state_en": "Karnataka",
+   "place": "Hampi"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-ganagapura",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "datta-tradition"
+  ],
+  "te": {
+   "name": "గాణగాపుర",
+   "summary": "గాణగాపుర — కర్ణాటకలోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Ganagapura",
+   "summary": "Ganagapura is a pilgrimage site in Karnataka, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "కర్ణాటక",
+   "state_en": "Karnataka",
+   "place": "Ganagapura"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-kudalasangama",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "lingayat-tradition"
+  ],
+  "te": {
+   "name": "కూడలసంగమ",
+   "summary": "కూడలసంగమ — కర్ణాటకలోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Kudalasangama",
+   "summary": "Kudalasangama is a pilgrimage site in Karnataka, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "కర్ణాటక",
+   "state_en": "Karnataka",
+   "place": "Kudalasangama"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-gaya",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "city",
+  "tags": [
+   "ancestral-rites"
+  ],
+  "te": {
+   "name": "గయ",
+   "summary": "గయ — బిహార్లోని ఒక నగరం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Gaya",
+   "summary": "Gaya is a city in Bihar, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "బిహార్",
+   "state_en": "Bihar",
+   "place": "Gaya"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-mangla-gauri",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shakti-peetha"
+  ],
+  "te": {
+   "name": "మంగళ గౌరీ",
+   "summary": "మంగళ గౌరీ — బిహార్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Mangla Gauri",
+   "summary": "Mangla Gauri is a temple in Bihar, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "బిహార్",
+   "state_en": "Bihar",
+   "place": "Mangla Gauri"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-pushkar",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "city",
+  "tags": [
+   "pilgrim-town"
+  ],
+  "te": {
+   "name": "పుష్కర్",
+   "summary": "పుష్కర్ — రాజస్థాన్లోని ఒక నగరం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Pushkar",
+   "summary": "Pushkar is a city in Rajasthan, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "రాజస్థాన్",
+   "state_en": "Rajasthan",
+   "place": "Pushkar"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-vaishno-devi--katra",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shakti"
+  ],
+  "te": {
+   "name": "వైష్ణోదేవి, కత్రా",
+   "summary": "వైష్ణోదేవి, కత్రా — జమ్మూ కశ్మీర్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Vaishno Devi, Katra",
+   "summary": "Vaishno Devi, Katra is a temple in Jammu and Kashmir, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "జమ్మూ కశ్మీర్",
+   "state_en": "Jammu and Kashmir",
+   "place": "Vaishno Devi, Katra"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-sabarimala",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "ayyappa"
+  ],
+  "te": {
+   "name": "శబరిమల",
+   "summary": "శబరిమల — కేరళలోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Sabarimala",
+   "summary": "Sabarimala is a temple in Kerala, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "కేరళ",
+   "state_en": "Kerala",
+   "place": "Sabarimala"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-nabadwip",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "city",
+  "tags": [
+   "vaishnava-gaudiya"
+  ],
+  "te": {
+   "name": "నబద్వీప్",
+   "summary": "నబద్వీప్ — పశ్చిమ బెంగాల్లోని ఒక నగరం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Nabadwip",
+   "summary": "Nabadwip is a city in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Nabadwip"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-mayapur",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "vaishnava-gaudiya"
+  ],
+  "te": {
+   "name": "మాయాపూర్",
+   "summary": "మాయాపూర్ — పశ్చిమ బెంగాల్లోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Mayapur",
+   "summary": "Mayapur is a pilgrimage site in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Mayapur"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-dakshineswar",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "kali"
+  ],
+  "te": {
+   "name": "దక్షిణేశ్వర్",
+   "summary": "దక్షిణేశ్వర్ — పశ్చిమ బెంగాల్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Dakshineswar",
+   "summary": "Dakshineswar is a temple in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Dakshineswar"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-ekachakra",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "puranic-site"
+  ],
+  "te": {
+   "name": "ఏకచక్ర",
+   "summary": "ఏకచక్ర — పశ్చిమ బెంగాల్లోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Ekachakra",
+   "summary": "Ekachakra is a pilgrimage site in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Ekachakra"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-juranpur",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "local-tradition"
+  ],
+  "te": {
+   "name": "జురాన్‌పూర్",
+   "summary": "జురాన్‌పూర్ — పశ్చిమ బెంగాల్లోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Juranpur",
+   "summary": "Juranpur is a pilgrimage site in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Juranpur"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-kiriteswari",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shakti-peetha"
+  ],
+  "te": {
+   "name": "కిరీటేశ్వరి",
+   "summary": "కిరీటేశ్వరి — పశ్చిమ బెంగాల్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Kiriteswari",
+   "summary": "Kiriteswari is a temple in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Kiriteswari"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-taraknath",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shiva"
+  ],
+  "te": {
+   "name": "తారకనాథ్",
+   "summary": "తారకనాథ్ — పశ్చిమ బెంగాల్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Taraknath",
+   "summary": "Taraknath is a temple in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Taraknath"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-bargabhima",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shakti-peetha"
+  ],
+  "te": {
+   "name": "బర్గభీమ",
+   "summary": "బర్గభీమ — పశ్చిమ బెంగాల్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Bargabhima",
+   "summary": "Bargabhima is a temple in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Bargabhima"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-nandikeshwari",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shakti-peetha"
+  ],
+  "te": {
+   "name": "నందికేశ్వరి",
+   "summary": "నందికేశ్వరి — పశ్చిమ బెంగాల్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Nandikeshwari",
+   "summary": "Nandikeshwari is a temple in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Nandikeshwari"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-kshirgram-jogadya",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shakti-peetha"
+  ],
+  "te": {
+   "name": "క్షీర్‌గ్రామ్ జోగాద్య",
+   "summary": "క్షీర్‌గ్రామ్ జోగాద్య — పశ్చిమ బెంగాల్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Kshirgram Jogadya",
+   "summary": "Kshirgram Jogadya is a temple in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Kshirgram Jogadya"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-fullora",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shakti-peetha"
+  ],
+  "te": {
+   "name": "ఫుల్లోరా",
+   "summary": "ఫుల్లోరా — పశ్చిమ బెంగాల్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Fullora",
+   "summary": "Fullora is a temple in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Fullora"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-kachua",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "local-tradition"
+  ],
+  "te": {
+   "name": "కచువా",
+   "summary": "కచువా — పశ్చిమ బెంగాల్లోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Kachua",
+   "summary": "Kachua is a pilgrimage site in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Kachua"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-baneswar",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shiva"
+  ],
+  "te": {
+   "name": "బనేశ్వర్",
+   "summary": "బనేశ్వర్ — పశ్చిమ బెంగాల్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Baneswar",
+   "summary": "Baneswar is a temple in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Baneswar"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-jalpesh",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shiva"
+  ],
+  "te": {
+   "name": "జల్పేశ్",
+   "summary": "జల్పేశ్ — పశ్చిమ బెంగాల్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Jalpesh",
+   "summary": "Jalpesh is a temple in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Jalpesh"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-shibnibas",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "temple",
+  "tags": [
+   "shiva"
+  ],
+  "te": {
+   "name": "శివనివాస్",
+   "summary": "శివనివాస్ — పశ్చిమ బెంగాల్లోని ఒక ఆలయం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Shibnibas",
+   "summary": "Shibnibas is a temple in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Shibnibas"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ },
+ {
+  "id": "seed-belur-math",
+  "section": "teerthayatra",
+  "category": "seed-places",
+  "kind": "candidate",
+  "entity_type": "site",
+  "tags": [
+   "ramakrishna-order"
+  ],
+  "te": {
+   "name": "బేలూరు మఠం",
+   "summary": "బేలూరు మఠం — పశ్చిమ బెంగాల్లోని ఒక యాత్రా స్థలం. యాత్రా జాబితాలలో ప్రస్తావించబడింది. వివరాలు ధృవీకరించబడలేదు."
+  },
+  "en": {
+   "name": "Belur Math",
+   "summary": "Belur Math is a pilgrimage site in West Bengal, named in lists of Hindu pilgrimage places. Details are not yet verified."
+  },
+  "location": {
+   "state": "పశ్చిమ బెంగాల్",
+   "state_en": "West Bengal",
+   "place": "Belur Math"
+  },
+  "source": "https://en.wikipedia.org/wiki/Hindu_pilgrimage_sites_in_India",
+  "verification": "unverified",
+  "visibility": "hidden",
+  "links": [],
+  "provenance": {
+   "method": "Name list supplied by the supervisor (PR #743 comment 7561151574); Telugu name and one-line summary written by the AI agent",
+   "sources_fetched": [],
+   "accessed": null,
+   "supervisor_reported_access": "2026-12-09 (supervisor, not this session)",
+   "rights": "Names only; no article text copied",
+   "human_review": null
+  },
+  "uncertainty": "Names and Telugu spelling unchecked; city vs temple labelled from the supplied grouping only; no timings, fees or booking links."
+ }
+]

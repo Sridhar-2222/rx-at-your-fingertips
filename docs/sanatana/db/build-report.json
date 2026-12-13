@@ -1,0 +1,182 @@
+{
+ "built": "2026-12-12T17:56:13.640Z",
+ "places": {
+  "total": 281,
+  "from_pr748": 213,
+  "from_expansion": 68,
+  "with_district": 99,
+  "with_state": 279,
+  "by_state": {
+   "Gujarat": 5,
+   "Andhra Pradesh": 37,
+   "Madhya Pradesh": 7,
+   "Uttarakhand": 21,
+   "Maharashtra": 21,
+   "Uttar Pradesh": 11,
+   "Jharkhand": 1,
+   "Tamil Nadu": 75,
+   "Odisha": 5,
+   "Sri Lanka": 2,
+   "West Bengal": 28,
+   "Karnataka": 7,
+   "Telangana": 21,
+   "Assam": 1,
+   "Himachal Pradesh": 3,
+   "Bihar": 4,
+   "Jammu and Kashmir": 3,
+   "Rajasthan": 3,
+   "Haryana": 1,
+   "Tibet": 1,
+   "Nepal": 3,
+   "Pakistan (Balochistan)": 1,
+   "Bangladesh": 3,
+   "Meghalaya": 1,
+   "Tripura": 1,
+   "Ladakh": 1,
+   "Kerala": 12,
+   "(none)": 2
+  },
+  "merged_duplicates": 19,
+  "merges": [
+   {
+    "alias": "chardham-3",
+    "into": "temple-puri-jagannatha"
+   },
+   {
+    "alias": "chardham-4",
+    "into": "jl-rameshwaram"
+   },
+   {
+    "alias": "chotachar-3",
+    "into": "jl-kedarnath"
+   },
+   {
+    "alias": "chotachar-4",
+    "into": "chardham-1"
+   },
+   {
+    "alias": "saptapuri-7",
+    "into": "chardham-2"
+   },
+   {
+    "alias": "shakti51-1",
+    "into": "shakti18-13"
+   },
+   {
+    "alias": "shakti51-2",
+    "into": "shakti18-17"
+   },
+   {
+    "alias": "shakti51-4",
+    "into": "shakti18-15"
+   },
+   {
+    "alias": "shakti51-14",
+    "into": "shakti18-6"
+   },
+   {
+    "alias": "shakti51-15",
+    "into": "shakti18-5"
+   },
+   {
+    "alias": "shakti51-16",
+    "into": "shakti18-12"
+   },
+   {
+    "alias": "shakti51-17",
+    "into": "shakti18-10"
+   },
+   {
+    "alias": "shakti51-18",
+    "into": "shakti18-2"
+   },
+   {
+    "alias": "shakti51-21",
+    "into": "shakti18-7"
+   },
+   {
+    "alias": "shakti51-23",
+    "into": "shakti18-16"
+   },
+   {
+    "alias": "divya-20",
+    "into": "chardham-2"
+   },
+   {
+    "alias": "divya-21",
+    "into": "saptapuri-2"
+   },
+   {
+    "alias": "divya-22",
+    "into": "saptapuri-1"
+   },
+   {
+    "alias": "divya-24",
+    "into": "chardham-1"
+   }
+  ]
+ },
+ "groups": {
+  "total": 44,
+  "memberships": 332,
+  "skipped_same_members": [
+   {
+    "id": "jyotirlinga-12",
+    "same_as": "jyotirlinga"
+   },
+   {
+    "id": "pancharama-5",
+    "same_as": "pancharama"
+   },
+   {
+    "id": "shakti18",
+    "same_as": "shakti18"
+   }
+  ],
+  "by_kind": {
+   "traditional": 19,
+   "curated": 19,
+   "geography": 6
+  }
+ },
+ "topics": {
+  "total": 166,
+  "by_kind": {
+   "river": 10,
+   "knowledge": 117,
+   "festival": 20,
+   "philosophy": 8,
+   "vrata": 4,
+   "deeksha": 3,
+   "pooja": 4
+  },
+  "place_links": 26
+ },
+ "readings": {
+  "texts": 21,
+  "verses": 48,
+  "by_category": {
+   "mantra": 6,
+   "shloka": 8,
+   "stotra": 2,
+   "ashtaka": 2,
+   "mangala": 2,
+   "suprabhata": 1
+  },
+  "catalogue_text_pending": 27,
+  "catalogue_by_category": {
+   "sahasranama": 4,
+   "ashtottara": 8,
+   "suprabhata": 2,
+   "mangala": 1,
+   "stotra": 6,
+   "mantra": 2,
+   "ashtaka": 4
+  }
+ },
+ "verified": 0,
+ "public": 0,
+ "photos_licensed": 0,
+ "coordinates": 0,
+ "problems": []
+}
