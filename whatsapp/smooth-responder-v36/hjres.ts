@@ -110,7 +110,7 @@ export function openingPage(p: HjProfile, code: string, phone: string, l: Lang, 
   return [
     "━━━━━━━━━━━━━━",
     T(l, "📖 *మొదటి పేజీ*", "📖 *Opening page*"),
-    T(l, "నుండి: BharoSearch Health Jobs", "From: BharoSearch Health Jobs"),
+    T(l, "నుండి: భరోసే జాబ్స్", "From: Bharose Jobs"),
     T(l, `కు: ${v(p.name)} · ఉద్యోగం కోరేవారు · ${v(p.title)}`, `To: ${v(p.name)} · Job seeker · ${v(p.title)}`),
     T(l, `కోడ్: *${code}*`, `Code: *${code}*`),
     `📱 +${phone}`,
@@ -118,7 +118,7 @@ export function openingPage(p: HjProfile, code: string, phone: string, l: Lang, 
     T(l, "కావాల్సింది: ✅ వివరాలు · 🪪 ప్రూఫ్ అందింది — చెక్ చేశాక ✅ Verified వస్తుంది",
       "Needed: ✅ details · 🪪 proof received — ✅ Verified after our check"),
     "━━━━━━━━━━━━━━",
-    T(l, "Health Jobs పేజీలో \"వాట్సాప్‌తో లాగిన్\" నొక్కితే ఈ వివరాలు అక్కడ వస్తాయి.", "Tap \"Login with WhatsApp\" on the Health Jobs page and these details appear there."),
+    T(l, "భరోసే జాబ్స్‌లో \"వాట్సాప్‌తో లాగిన్\" నొక్కితే ఈ వివరాలు అక్కడ వస్తాయి.", "Tap \"Login with WhatsApp\" on Bharose Jobs and these details appear there."),
   ].join("\n");
 }
 
@@ -167,7 +167,7 @@ export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<stri
   if (m.flow?.token === "hj:profile") return await onProfile(m, lang, ops, m.flow.data);
   const text = (m.kind === "text" ? m.text || "" : "").trim();
   if (m.kind === "text" && /^jobs\s+login\s+[A-Z0-9]{10}$/i.test(text)) {
-    return T(lang, "✅ లాగిన్ అయింది. ఇప్పుడు Health Jobs పేజీకి తిరిగి వెళ్ళండి.", "✅ Logged in. Go back to the Health Jobs page now.");
+    return T(lang, "✅ లాగిన్ అయింది. ఇప్పుడు భరోసే జాబ్స్‌కు తిరిగి వెళ్ళండి.", "✅ Logged in. Go back to Bharose Jobs now.");
   }
   // v91: a tapped button arrives as "interactive" (its id is the word), so START and EDIT RESUME accept it too.
   const isWord = m.kind === "text" || m.kind === "interactive" || m.kind === "button";

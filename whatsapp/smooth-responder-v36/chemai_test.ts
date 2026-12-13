@@ -24,7 +24,7 @@ Deno.test("Hi list shows 👷 work first (v119, owner), 🙋 need a worker (v120
   const te = homeMenu("te")[0]!.list!.rows;
   const en = homeMenu("en")[0]!.list!.rows;
   assertEquals(te[0]!.title, "👷 నాకు పని కావాలి");
-  assertEquals(te[2]!.title, "🙋 పనివారు కావాలి");
+  assertEquals(te[3]!.title, "🙋 పనివారు కావాలి"); // v132: 🏥 Hospital jobs sits right under 🎓 I want a job
   assertEquals(te[1]!.title, "🎓 ఉద్యోగం కావాలి"); // v125: work menu; Chemist AI stays in HOME_ROWS and its words
   assert(!te.some((r) => r.id === CHEM_AI_ROW));
   assert(te.length <= 10 && en.length <= 10);
