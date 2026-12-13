@@ -10,6 +10,12 @@ Reference screens (owner's phone, RX·Villa Stockroom): `docs/design/rx-villa/`
 Every NEW screen (and every screen we rebuild, starting with the Shortage list, HANDOVER task 13) follows this page.
 Existing screens are changed only when the owner asks for that screen. Not applied to the live app yet.
 
+**Exception, owner 13 Dec 2026: "This bharose app for health employment is good as it is."**
+BharoSearch Health Jobs (Karimnagar hospital & pharmacy jobs: home with "ఉద్యోగం కావాలి / సిబ్బంది కావాలి" cards,
+"నేను ఇప్పుడు సిద్ధంగా ఉన్నాను", urgent shifts, member card PA-xxx, join form) keeps its OWN look:
+light cream page, teal-green primary, brown "I need staff" accent, Telugu-first, emoji role cards.
+Do NOT restyle it to RX·Villa. Change it only when the owner asks for a specific change.
+
 ## Colours (read from the screenshots)
 | token | value | use |
 |---|---|---|
