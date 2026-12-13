@@ -20,7 +20,7 @@ export type PnSave = Partial<{ name: string | null; age: number; area: string; w
   step: Step | null; ready: true; no_work: true; category: Category; detail: string }>;
 /** v122: board = the open "పనివారు కావాలి" alerts near this worker as one list (null = none, or not set up). */
 export type PnOps = { me(n: string): Promise<PnMe>; save(n: string, p: PnSave): Promise<{ ok: boolean; reason?: string }>;
-  board?(n: string, l: Lang, head?: string): Promise<Out | null> };
+  board?(n: string, l: Lang, head?: string, work?: Work): Promise<Out | null> };
 
 export const PB = { start: "PN_START", more: "PN_MORE", loc: "PN_LOC", say: "PN_SAY", ready: "PN_READY", jobs: "PN_JOBS",
   change: "PN_CHANGE", none: "PN_NONE", more3: "PN_MORE3" } as const;
@@ -189,6 +189,18 @@ const jobsOut = (l: Lang): Out => ({
     "💼 No matching job in your area yet. We will tell you as soon as one comes."),
   buttons: [{ id: PB.ready, title: T(l, "✅ ఈరోజు రెడీ", "✅ Ready today") }, { id: PB.change, title: T(l, "🔁 పని రకం మార్చు", "🔁 Change work") }],
 });
+/** v131: no open request of this work type near the worker. One honest line, then "all work nearby" or another type. */
+const noJobsOut = (l: Lang, w: Work): Out => ({
+  text: T(l, `💼 ${workName(l, w)}: ఇప్పుడు మీ దగ్గర్లో ఈ పని కోసం ఎవరూ అడగలేదు.\n\n🔔 ఎవరైనా అడగగానే ఇక్కడికే message వస్తుంది.`,
+    `💼 ${workName(l, w)}: nobody near you has asked for this work yet.\n\n🔔 When someone asks, a message comes here.`),
+  buttons: [{ id: PB.jobs, title: T(l, "👀 దగ్గర్లో అన్ని పనులు", "👀 All work nearby") }, { id: PB.change, title: T(l, "🔁 వేరే పని", "🔁 Other work") }],
+});
+/** v131 (owner, 13 Dec 2026): after the work type, a registered worker sees the open jobs of that type near them. */
+async function jobsFor(n: string, l: Lang, ops: PnOps, w: Work): Promise<Out[]> {
+  await ops.save(n, { step: null });
+  const b = ops.board ? await ops.board(n, l, "", w).catch(() => null) : null;
+  return [b ?? noJobsOut(l, w)];
+}
 const noneOut = (l: Lang): Out => ({
   text: T(l, "సరే 🙏 ఈరోజు మీకు పని పంపము. రేపు మళ్లీ 'పని' అని పంపండి.", "OK 🙏 No work for you today. Send 'work' again tomorrow."),
   buttons: [{ id: PB.ready, title: T(l, "✅ ఈరోజు రెడీ", "✅ Ready today") }],
@@ -205,8 +217,12 @@ async function next(n: string, l: Lang, ops: PnOps, pre: Out[] = [], askDetails 
   if (!me.village && !me.has_loc) { await ops.save(n, { step: "village" }); return [...pre, villageAsk(l)]; }
   if (!me.avail) { await ops.save(n, { step: "avail" }); return [...pre, availAsk(l)]; }
   await ops.save(n, { step: null });
-  const b = ops.board ? await ops.board(n, l, T(l, "✅ మీ వివరాలు నమోదయ్యాయి\n\n", "✅ Your details are saved\n\n")).catch(() => null) : null;
-  return [...pre, b ?? savedOut(l, me)];
+  // v131: the saved details first, then the open jobs of the chosen work (or "no jobs yet" with its two buttons).
+  // Qualified / professional seekers keep the old ending: these requests are daily-labour needs, not their jobs.
+  if (me.category) return [...pre, savedOut(l, me)];
+  const b = ops.board ? await ops.board(n, l, "", me.work).catch(() => null) : null;
+  const summary = savedOut(l, me);
+  return b ? [...pre, { text: summary.text }, b] : [...pre, { text: summary.text, buttons: noJobsOut(l, me.work).buttons }];
 }
 
 /** v119: after the work type, the details page (contact, name, area, live location); no link = the old chat questions. */
@@ -242,11 +258,8 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
   if (m.loc && !tap && me.step !== "village" && me.step !== "village_say") return undefined;
 
   if (t === PB.start || isStart(t)) {
-    if (me.registered) {
-      // v122 short loop: a known worker goes straight to the work alerts near them.
-      const b = ops.board ? await ops.board(n, l, me.name ? T(l, `👷 ${me.name} గారు\n`, `👷 ${me.name}\n`) : "").catch(() => null) : null;
-      return [b ?? homeOut(l, me)];
-    }
+    // v131 (owner, 13 Dec 2026): "I want work" → the work types every time (no ready/today/change buttons); the chosen
+    // type → the open jobs of that type near them. The v122 short loop (homeOut) is no longer used here.
     if (!me.name && m.name) await ops.save(n, { name: m.name });
     // v119 (owner phone test, 12 Dec 2026): always ask "ఏం పని?" first, even when a work type was saved earlier.
     await ops.save(n, { step: "work" });
@@ -260,7 +273,10 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
     return [{ text: T(l, c.ask[0], c.ask[1]) }];
   }
   const wt = WORK_TAP.exec(t);
-  if (wt && WORKS.some((w) => w.id === wt[1])) { await ops.save(n, { work: wt[1] as Work }); return afterWork(n, l, ops, link); }
+  if (wt && WORKS.some((w) => w.id === wt[1])) {
+    await ops.save(n, { work: wt[1] as Work });
+    return me.registered ? jobsFor(n, l, ops, wt[1] as Work) : afterWork(n, l, ops, link);
+  }
   const mp = /^PN_MORE(\d*)$/.exec(t);
   if (mp) {
     const k = mp[1] ? Number(mp[1]) - 1 : 1;
@@ -278,7 +294,7 @@ export async function handlePani(m: Inbound, l: Lang, ops: PnOps, link?: PnLink)
   // a waiting question answered by voice (or typed): one clear match only, else the same buttons again
   if (me.step === "work" || me.step === "work2") {
     const w = workFrom(t);
-    if (w) { await ops.save(n, { work: w }); return afterWork(n, l, ops, link); }
+    if (w) { await ops.save(n, { work: w }); return me.registered ? jobsFor(n, l, ops, w) : afterWork(n, l, ops, link); }
     return [{ text: notHeard(l) }, (me.step === "work2" ? pageList(l, 1) : workList(l, FIRST, true))];
   }
   if (me.step === "detail") {

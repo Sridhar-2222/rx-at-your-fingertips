@@ -46,19 +46,35 @@ Deno.test("pani: tap-only sign-up, one question per screen, ≤3 buttons, ≤10 
   const t = text(o);
   assert(t.includes("మీ వివరాలు నమోదయ్యాయి") && t.includes("పెయింటింగ్") && t.includes("ప్రతి రోజు"));
   assert(t.includes("మీకు సరిపోయే పని అవకాశం వచ్చినప్పుడు తెలియజేస్తాము."));
-  assertEquals(buttons(o).map((b) => b.id), ["PN_JOBS", "PN_NONE"]);
+  assertEquals(buttons(o).map((b) => b.id), ["PN_JOBS", "PN_CHANGE"]); // v131: no jobs yet → all work nearby / other work
   assertEquals(db.get("919000000001")?.name, "Ramesh"); // WhatsApp name, never asked
 });
 
-Deno.test("pani: the second visit asks nothing again; ready today", async () => {
+Deno.test("v131: the second visit shows the work types, then the jobs of that type (no ready/today/change buttons)", async () => {
   const { ops, rows: db } = fake();
   db.set("919000000001", { known: true, name: "Ramesh", work: "farm", village: "Manakondur", avail: "daily" });
   let o = (await handlePani(msg("పని"), "te", ops))!;
-  assertEquals(buttons(o).map((b) => b.id), ["PN_READY", "PN_JOBS", "PN_CHANGE"]);
-  o = (await handlePani(msg("PN_READY"), "te", ops))!;
-  assert(text(o).includes("✅ సరే. మీరు ఈరోజు పనికి అందుబాటులో ఉన్నట్లు నమోదు చేశాము."));
-  assertEquals(buttons(o).map((b) => b.id), ["PN_CHANGE"]); // v124: ready ends here, no loop back to jobs
+  assert(text(o).includes("ఏం పని చేస్తారు?"));
+  assertEquals(buttons(o), []);
+  assertEquals(rows(o).length, 10);
+  o = (await handlePani(msg("PN_W:cook"), "te", ops))!; // nothing asked again; no jobs yet
+  assert(text(o).includes("వంట") && text(o).includes("ఎవరూ అడగలేదు"));
+  assertEquals(buttons(o).map((b) => b.id), ["PN_JOBS", "PN_CHANGE"]);
+  assertEquals(db.get("919000000001")?.work, "cook");
+  o = (await handlePani(msg("నేను ఈరోజు పనికి రెడీగా ఉన్నాను"), "te", ops))!; // typed words still work
+  assert(text(o).includes("అందుబాటులో"));
   assert(db.get("919000000001")?.ready);
+});
+
+Deno.test("v131: with open requests, the chosen work type shows them as one list", async () => {
+  const { ops, rows: db } = fake();
+  const asked: (string | undefined)[] = [];
+  ops.board = (_n, _l, _h, work) => { asked.push(work); return Promise.resolve({ text: "💼 దగ్గర్లో పని (1)", list: { button: "పని చూడండి", rows: [{ id: "ND_V:1", title: "⚡ వంట" }] } }); };
+  db.set("919000000001", { known: true, name: "Ramesh", work: "farm", village: "Manakondur", avail: "daily" });
+  await handlePani(msg("నాకు పని కావాలి"), "te", ops);
+  const o = (await handlePani(msg("వంట పని", { viaVoice: true }), "te", ops))!;
+  assertEquals(asked, ["cook"]);
+  assertEquals(rows(o).map((r) => r.id), ["ND_V:1"]);
 });
 
 Deno.test("pani: voice answers pick one clear option; unclear voice brings the buttons back", async () => {
