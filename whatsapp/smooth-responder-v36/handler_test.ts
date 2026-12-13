@@ -792,7 +792,7 @@ Deno.test("v132: JOBS LOGIN <code> → the Bharose Jobs login reply, even with a
     (f.deps as any).pani = new Proxy({}, { get: () => () => { paniAsked++; return Promise.resolve(null); } });
   });
   assertEquals(sent.length, 1);
-  assert(/భరోసే జాబ్స్|Bharose Jobs/.test(textOf(sent[0])), textOf(sent[0]));
+  assert(/భరోసే హెల్త్ జాబ్స్|Bharose Health Jobs/.test(textOf(sent[0])), textOf(sent[0]));
   assertEquals(paniAsked, 0);
 });
 
@@ -812,7 +812,7 @@ Deno.test("v132: 'doctor' and 'hospital' stay patient help (no Bharose Jobs butt
   }
 });
 
-Deno.test("v132: 'I give jobs' keeps the general employer screen and adds Post on Bharose Jobs", async () => {
+Deno.test("v132: 'I give jobs' keeps the general employer screen and adds Post a job (Bharose Health Jobs)", async () => {
   const urls = ctaUrls(await v132Send({ listId: "hm.r.employer" }));
   assert(urls.includes("https://rx-fingertip.lovable.app/jobzone"), JSON.stringify(urls));
   assertEquals(urls.at(-1), "https://karimnagar-health-connect.lovable.app/employer");

@@ -34,7 +34,7 @@ Deno.test("v132: the new words never clash with the router, Hi/menu words or the
     assertEquals(routeOf(w), null, w);
     assert(!HI_WORDS.test(w) && !MENU_WORDS.test(w) && !HJ_START.test(w), w);
   }
-  assert(APP_WORDS.test("HCJOBS") && APP_WORDS.test("Bharose Jobs") && APP_WORDS.test("భరోసే జాబ్స్"));
+  assert(APP_WORDS.test("HCJOBS") && APP_WORDS.test("Bharose Health Jobs") && APP_WORDS.test("భరోసే హెల్త్ జాబ్స్") && APP_WORDS.test("Bharose Jobs") && APP_WORDS.test("భరోసే జాబ్స్"));
 });
 
 Deno.test("v132: login message pattern matches only the app's one-time code", () => {
@@ -42,7 +42,7 @@ Deno.test("v132: login message pattern matches only the app's one-time code", ()
   assert(LOGIN_RE.test("jobs  login ab12cd34ef"));
   assert(!LOGIN_RE.test("JOBS LOGIN 123"));
   assert(!LOGIN_RE.test("jobs login please"));
-  assertEquals(loginOut("en").text, "✅ Logged in. Go back to Bharose Jobs now.");
+  assertEquals(loginOut("en").text, "✅ Logged in. Go back to Bharose Health Jobs now.");
 });
 
 Deno.test("v132: every button fits WhatsApp (≤ 20) and points to the app; the Hi list stays ≤ 10 rows with the 🏥 row", () => {

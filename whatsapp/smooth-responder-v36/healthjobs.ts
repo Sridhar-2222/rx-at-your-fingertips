@@ -1,10 +1,10 @@
 // v132 (owner, 13 Dec 2026: "check whether a hi or one job's name will lead to old app or few of old app pages will fall in
-// between … yes, prepare the bot fix"): health jobs now lead to ONE place, the Bharose Jobs app (the Karimnagar Health
+// between … yes, prepare the bot fix"): health jobs now lead to ONE place, the Bharose Health Jobs app (the Karimnagar Health
 // Connect Lovable project). Nothing here reads or writes the database.
 //
 // Rules:
 // - JOBS LOGIN <code> is answered before any waiting step (the app signs the person in from the inbox row; this is only the reply).
-// - The 🏥 Hospital jobs Hi-list row, BHAROSE JOBS and the old HCJOBS page word → one Bharose Jobs button.
+// - The 🏥 Hospital jobs Hi-list row, BHAROSE JOBS and the old HCJOBS page word → one Bharose Health Jobs button.
 // - A health job name ("nurse", "pharmacist", "lab technician" …, or "<name> job") is taken ONLY when nothing else in the bot
 //   took the message (where the bot used to fall back to the Hi list), so waiting steps and existing words still win.
 //   Bare doctor / hospital / ambulance / pharmacy are not job words: they mean patient help today.
@@ -17,11 +17,11 @@ const T = (l: Lang, te: string, en: string) => (l === "te" ? te : en);
 /** The one-time login message the app pre-fills (10 letters/digits). */
 export const LOGIN_RE = /^jobs\s+login\s+[A-Z0-9]{10}$/i;
 export const loginOut = (l: Lang): Out => ({
-  text: T(l, "✅ లాగిన్ అయింది. ఇప్పుడు భరోసే జాబ్స్‌కు తిరిగి వెళ్ళండి.", "✅ Logged in. Go back to Bharose Jobs now."),
+  text: T(l, "✅ లాగిన్ అయింది. ఇప్పుడు భరోసే హెల్త్ జాబ్స్‌కు తిరిగి వెళ్ళండి.", "✅ Logged in. Go back to Bharose Health Jobs now."),
 });
 
 /** Words that always mean the app itself (whole message). HCJOBS was the old, empty "Health care jobs" page. */
-export const APP_WORDS = /^(bharose jobs|bharosa jobs|bharose job|hcjobs|health jobs app|hospital jobs app|భరోసే జాబ్స్|భరోసా జాబ్స్|भरोसे जॉब्स)$/iu;
+export const APP_WORDS = /^(bharose health jobs|bharosa health jobs|bharose jobs|bharosa jobs|bharose job|hcjobs|health jobs app|hospital jobs app|భరోసే హెల్త్ జాబ్స్|భరోసే జాబ్స్|భరోసా జాబ్స్|भरोसे जॉब्स|भरोसे हेल्थ जॉब्स)$/iu;
 
 type Target = { group?: string; role?: string; te: string; en: string };
 /** Health job names → the app's group (circle) or role. Keys are lower-case whole messages. */
@@ -73,30 +73,30 @@ export function jobsUrl(base: string, tg?: Target | null): string {
   return `${b}/jobs`;
 }
 
-/** One Bharose Jobs button; with a target, its jobs are filtered. */
+/** One Bharose Health Jobs button; with a target, its jobs are filtered. */
 export function bharoseJobsOut(l: Lang, base: string, tg?: Target | null): Out {
   const what = tg ? T(l, `${tg.te} ఉద్యోగాలు`, `${tg.en} jobs`) : T(l, "ఆసుపత్రి, క్లినిక్, ఫార్మసీ ఉద్యోగాలు", "Hospital, clinic and pharmacy jobs");
   return {
     text: T(l,
-      `🏥 భరోసే జాబ్స్ · కరీంనగర్\n${what} ఇక్కడ చూడండి. లాగిన్ వాట్సాప్‌తోనే, పాస్‌వర్డ్ లేదు.\n\nఇక్కడే చాట్‌లో జాబ్ కార్డ్ కావాలంటే HEALTH JOBS పంపండి.`,
-      `🏥 Bharose Jobs · Karimnagar\nSee ${what.charAt(0).toLowerCase()}${what.slice(1)} here. Log in with WhatsApp, no password.\n\nTo make your job card here in chat, send HEALTH JOBS.`),
-    cta: { button: T(l, "భరోసే జాబ్స్", "Bharose Jobs"), url: jobsUrl(base, tg) },
+      `🏥 భరోసే హెల్త్ జాబ్స్ · కరీంనగర్\n${what} ఇక్కడ చూడండి. లాగిన్ వాట్సాప్‌తోనే, పాస్‌వర్డ్ లేదు.\n\nఇక్కడే చాట్‌లో జాబ్ కార్డ్ కావాలంటే HEALTH JOBS పంపండి.`,
+      `🏥 Bharose Health Jobs · Karimnagar\nSee ${what.charAt(0).toLowerCase()}${what.slice(1)} here. Log in with WhatsApp, no password.\n\nTo make your job card here in chat, send HEALTH JOBS.`),
+    cta: { button: T(l, "భరోసే హెల్త్ జాబ్స్", "Bharose Health Jobs"), url: jobsUrl(base, tg) },
   };
 }
 
-/** After the general employer screen: hospitals, clinics and pharmacies post on Bharose Jobs. */
+/** After the general employer screen: hospitals, clinics and pharmacies post on Bharose Health Jobs. */
 export function healthEmployerOut(l: Lang, base: string): Out {
   return {
-    text: T(l, "🏥 ఆసుపత్రి / క్లినిక్ / ఫార్మసీ సిబ్బంది కావాలా? భరోసే జాబ్స్‌లో ఉద్యోగం పోస్ట్ చేయండి.",
-      "🏥 Hospital, clinic or pharmacy staff? Post the job on Bharose Jobs."),
-    cta: { button: T(l, "పోస్ట్ చేయండి", "Post on Bharose Jobs"), url: `${base.replace(/\/+$/, "")}/employer` },
+    text: T(l, "🏥 ఆసుపత్రి / క్లినిక్ / ఫార్మసీ సిబ్బంది కావాలా? భరోసే హెల్త్ జాబ్స్‌లో ఉద్యోగం పోస్ట్ చేయండి.",
+      "🏥 Hospital, clinic or pharmacy staff? Post the job on Bharose Health Jobs."),
+    cta: { button: T(l, "పోస్ట్ చేయండి", "Post a job"), url: `${base.replace(/\/+$/, "")}/employer` },
   };
 }
 
 /** After the in-chat job card start (HEALTH JOBS / HOSPITAL JOBS / RESUME): the app as the other way. */
 export function appAlsoOut(l: Lang, base: string): Out {
   return {
-    text: T(l, "లేదా అన్ని ఉద్యోగాలు భరోసే జాబ్స్‌లో చూడండి.", "Or see every job on Bharose Jobs."),
-    cta: { button: T(l, "భరోసే జాబ్స్", "Bharose Jobs"), url: jobsUrl(base) },
+    text: T(l, "లేదా అన్ని ఉద్యోగాలు భరోసే హెల్త్ జాబ్స్‌లో చూడండి.", "Or see every job on Bharose Health Jobs."),
+    cta: { button: T(l, "భరోసే హెల్త్ జాబ్స్", "Bharose Health Jobs"), url: jobsUrl(base) },
   };
 }

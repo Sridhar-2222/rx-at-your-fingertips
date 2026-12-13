@@ -125,8 +125,8 @@ export const MENU_MODE: "work" | "full" = "work";
 export const WORK_ROWS: Record<string, [string, string, string, string]> = {
   "hm.r.worker": ["👷 నాకు పని కావాలి", "👷 I want work", "కూలీ, రోజు పని: నొక్కితే చాలు", "Daily / labour work: just tap"],
   "hm.r.job": ["🎓 ఉద్యోగం కావాలి", "🎓 I want a job", "చదువుతో / ప్రొఫెషనల్ ఉద్యోగం", "Qualified or professional job"],
-  // v132 (owner, 13 Dec 2026): hospital, clinic and pharmacy jobs live in the Bharose Jobs app (healthjobs.ts answers the tap).
-  "hm.r.health": ["🏥 ఆసుపత్రి ఉద్యోగాలు", "🏥 Hospital jobs", "భరోసే జాబ్స్: నర్స్, ఫార్మసిస్ట్, ల్యాబ్…", "Bharose Jobs: nurse, pharmacist, lab…"],
+  // v132 (owner, 13 Dec 2026): hospital, clinic and pharmacy jobs live in the Bharose Health Jobs app (healthjobs.ts answers the tap).
+  "hm.r.health": ["🏥 ఆసుపత్రి ఉద్యోగాలు", "🏥 Hospital jobs", "భరోసే హెల్త్ జాబ్స్: నర్స్, ఫార్మసిస్ట్, ల్యాబ్…", "Bharose Health Jobs: nurse, pharmacist, lab…"],
   "hm.r.needworker": HOME_ROWS["hm.r.needworker"],
   "hm.r.employer": ["🏢 ఉద్యోగం ఇస్తాను", "🏢 I give jobs", "ఉద్యోగం పోస్ట్ చేయండి", "Post a job"],
   "hm.r.business": HOME_ROWS["hm.r.business"],
