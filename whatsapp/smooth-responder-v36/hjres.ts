@@ -27,6 +27,8 @@ export type HjOps = {
   finish(n: string, p: HjProfile, proof: HjMedia): Promise<{ code: string } | "too_big" | "bad_type">;
   /** v91: a 30-minute secret link code to edit the saved resume; null = no resume saved yet. Absent = not wired. */
   editLink?(n: string): Promise<string | null>; // returns the full https link
+  /** v132: a single-use 15-minute sign-in secret for the app's buttons (hj_login_link); null = none. Absent = not wired. */
+  loginLink?(n: string, name: string, role: "seeker" | "employer"): Promise<string | null>;
   appUrl: string;
   /** v51: full-screen page switch (temple_flows); absent / null = the chat steps only. */
   flowId?: FlowIdFn;

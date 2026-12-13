@@ -571,6 +571,10 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       const rid = routeOf(rid0) ?? roleFromWords(rid0) ?? rid0;
       // v132 (owner, 13 Dec 2026): health jobs lead to ONE place, the Bharose Jobs app (healthjobs.ts).
       const hjBase = deps.hj?.appUrl || HJ_APP_DEFAULT;
+      // v132: one-tap sign-in secret for the button being sent (best effort: no secret = the plain link, login as before).
+      const hjWl = async (role: "seeker" | "employer") => deps.hj?.loginLink
+        ? await deps.hj.loginLink(m.from, m.name ?? "", role).catch((e) => { deps.log("hj_login_link_failed", { e: String((e as Error)?.message ?? e).slice(0, 120) }); return null; })
+        : null;
       // Explicit welcome/menu and Temple entry never traverse the legacy service chain.
       // STOP, opt-out and duplicate checks still happen in processPayload; the guard remains enforced here.
       if (!m.media && !m.flow && (m.kind === "text" || m.kind === "interactive" || m.kind === "button")) {
@@ -578,7 +582,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         // in from the inbox row either way; this is only the reply). The 🏥 row, BHAROSE JOBS and the old HCJOBS page word
         // open the app.
         if (m.kind === "text" && LOGIN_RE.test(rid0)) return held.has(m.from) ? null : [loginOut(lang)];
-        if (rid === HJ_ROW || APP_WORDS.test(rid0.replace(/[.!?।]+$/u, ""))) return held.has(m.from) ? null : [bharoseJobsOut(lang, hjBase)];
+        if (rid === HJ_ROW || APP_WORDS.test(rid0.replace(/[.!?।]+$/u, ""))) return held.has(m.from) ? null : [bharoseJobsOut(lang, hjBase, null, await hjWl("seeker"))];
         // v121: "నాకు పని కావాలి" / "ఉద్యోగం కావాలి" / "job కావాలి" → the work list at once: fixed reply, no AI, and only
         // one small write (the waiting step, so a spoken work type after the list is still understood).
         if (deps.pani && JOB_WORDS.test(rid0.replace(/[.!।]+$/u, ""))) {
@@ -676,7 +680,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           // v74 (owner, 2 Dec 2026: "after Hi, give them the screen option with each role"): every role gets its screen button after the role buttons.
           const page = roleScreen(rid, lang, appUrl);
           // v132: hospitals, clinics and pharmacies are pointed to Bharose Jobs as well (the general employer screen stays).
-          return [...toOuts(menu), ...(page ?? []), ...(role === "employer" ? [healthEmployerOut(lang, hjBase)] : [])];
+          return [...toOuts(menu), ...(page ?? []), ...(role === "employer" ? [healthEmployerOut(lang, hjBase, await hjWl("employer"))] : [])];
         }
         let res: Out[] = [];
         if (spec.word) {
@@ -686,7 +690,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         }
         if (res.some((o) => o.cta)) return res;
         const page = roleScreen(rid, lang, appUrl);
-        if (page) return role === "employer" ? [...page, healthEmployerOut(lang, hjBase)] : page;
+        if (page) return role === "employer" ? [...page, healthEmployerOut(lang, hjBase, await hjWl("employer"))] : page;
         return [{ text: lang === "te" ? spec.fallback![0] : spec.fallback![1] }];
       }
       const out = await hookInner(m, lang);
@@ -694,10 +698,10 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         // v132: a health job name that nothing else took (it used to fall back to the Hi list) → Bharose Jobs, filtered.
         if (out === undefined) {
           const tg = healthJobOf(rid0);
-          if (tg) return held.has(m.from) ? null : [bharoseJobsOut(lang, hjBase, tg)];
+          if (tg) return held.has(m.from) ? null : [bharoseJobsOut(lang, hjBase, tg, await hjWl("seeker"))];
         }
         // v132: the in-chat job card (HEALTH JOBS / HOSPITAL JOBS / RESUME) also offers the app.
-        if (out != null && HJ_START.test(rid0)) return [...toOuts(out), appAlsoOut(lang, hjBase)];
+        if (out != null && HJ_START.test(rid0)) return [...toOuts(out), appAlsoOut(lang, hjBase, await hjWl("seeker"))];
       }
       const id = m.media ? "" : (m.text || "").trim();
       if (!id.startsWith("hm.")) return out;
@@ -1814,6 +1818,12 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
       const r = await db.rpc("hj_edit_link", { p_number: n });
       if (r.error) throw new Error(r.error.message);
       return typeof r.data === "string" && r.data ? `${(env?.("APP_PUBLIC_URL") || DEFAULT_APP_URL).replace(/\/$/, "")}/resume-edit?c=${r.data}` : null;
+    },
+    // v132: one-tap sign-in. A single-use 15-minute secret for the Bharose Health Jobs buttons (hj_login_link, server only).
+    async loginLink(n, name, role) {
+      const r = await db.rpc("hj_login_link", { p_number: n, p_name: name, p_role: role });
+      if (r.error) throw new Error(r.error.message);
+      return typeof r.data === "string" && /^[A-Z2-9]{24}$/.test(r.data) ? r.data : null;
     },
     async state(n) {
       const r = must(await pendingRead(n));

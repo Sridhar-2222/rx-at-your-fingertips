@@ -817,3 +817,42 @@ Deno.test("v132: 'I give jobs' keeps the general employer screen and adds Post a
   assert(urls.includes("https://rx-fingertip.lovable.app/jobzone"), JSON.stringify(urls));
   assertEquals(urls.at(-1), "https://karimnagar-health-connect.lovable.app/employer");
 });
+
+// v132 one-tap sign-in (owner, 13 Dec 2026: from the bot to the app, the app asked to log in with WhatsApp again).
+const WL = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+function hjWith(calls: string[], answer: string | null | Error) {
+  return (f: ReturnType<typeof fake>) => {
+    (f.deps as any).hj = {
+      appUrl: "https://karimnagar-health-connect.lovable.app",
+      state: () => Promise.resolve({ hj: null, other: false }), set: () => Promise.resolve(), clear: () => Promise.resolve(),
+      read: () => Promise.resolve(null), finish: () => Promise.reject(new Error("no")),
+      loginLink: (n: string, _name: string, role: string) => { calls.push(`${n}:${role}`); return answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer); },
+    };
+  };
+}
+
+Deno.test("v132 one-tap: the Bharose Health Jobs button carries a single-use secret for that number (seeker)", async () => {
+  const calls: string[] = [];
+  assertEquals(ctaUrls(await v132Send("nurse", hjWith(calls, WL))), [`https://karimnagar-health-connect.lovable.app/jobs?group=nursing&wl=${WL}`]);
+  assertEquals(ctaUrls(await v132Send({ listId: "hm.r.health" }, hjWith(calls, WL))), [`https://karimnagar-health-connect.lovable.app/jobs?wl=${WL}`]);
+  assertEquals(calls, ["919000000001:seeker", "919000000001:seeker"]);
+});
+
+Deno.test("v132 one-tap: Post a job carries an employer secret", async () => {
+  const calls: string[] = [];
+  const urls = ctaUrls(await v132Send({ listId: "hm.r.employer" }, hjWith(calls, WL)));
+  assertEquals(urls.at(-1), `https://karimnagar-health-connect.lovable.app/employer?wl=${WL}`);
+  assert(calls.every((c) => c.endsWith(":employer")) && calls.length === 1, JSON.stringify(calls));
+});
+
+Deno.test("v132 one-tap: no secret, a failure or a wrong-looking secret → the plain link (login as before)", async () => {
+  for (const a of [null, new Error("db down"), "short", "abcdefghjklmnpqrstuvwxyz"] as const) {
+    assertEquals(ctaUrls(await v132Send("nurse", hjWith([], a))), ["https://karimnagar-health-connect.lovable.app/jobs?group=nursing"], String(a));
+  }
+});
+
+Deno.test("v132 one-tap: the JOBS LOGIN reply asks for no secret", async () => {
+  const calls: string[] = [];
+  await v132Send("JOBS LOGIN AB12CD34EF", hjWith(calls, WL));
+  assertEquals(calls, []);
+});

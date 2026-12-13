@@ -73,30 +73,41 @@ export function jobsUrl(base: string, tg?: Target | null): string {
   return `${b}/jobs`;
 }
 
+/** v132 one-tap sign-in (owner, 13 Dec 2026): the button's link carries ?wl=<single-use 15-minute secret> for the number
+ *  being answered (hj_login_link), so the person lands in the app signed in, not sent back here to log in. */
+export function withWl(url: string, wl?: string | null): string {
+  if (!wl || !/^[A-Z2-9]{24}$/.test(wl)) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}wl=${wl}`;
+}
+
 /** One Bharose Health Jobs button; with a target, its jobs are filtered. */
-export function bharoseJobsOut(l: Lang, base: string, tg?: Target | null): Out {
+export function bharoseJobsOut(l: Lang, base: string, tg?: Target | null, wl?: string | null): Out {
+  // Promise "already logged in" only when the link really carries the secret.
+  const signIn = withWl("x", wl) !== "x"
+    ? { te: "ఈ బటన్ నొక్కితే లాగిన్ అయ్యే తెరుచుకుంటుంది (15 నిమిషాలు).", en: "This button opens it with you already logged in (15 minutes)." }
+    : { te: "లాగిన్ వాట్సాప్‌తోనే, పాస్‌వర్డ్ లేదు.", en: "Log in with WhatsApp, no password." };
   const what = tg ? T(l, `${tg.te} ఉద్యోగాలు`, `${tg.en} jobs`) : T(l, "ఆసుపత్రి, క్లినిక్, ఫార్మసీ ఉద్యోగాలు", "Hospital, clinic and pharmacy jobs");
   return {
     text: T(l,
-      `🏥 భరోసే హెల్త్ జాబ్స్ · కరీంనగర్\n${what} ఇక్కడ చూడండి. లాగిన్ వాట్సాప్‌తోనే, పాస్‌వర్డ్ లేదు.\n\nఇక్కడే చాట్‌లో జాబ్ కార్డ్ కావాలంటే HEALTH JOBS పంపండి.`,
-      `🏥 Bharose Health Jobs · Karimnagar\nSee ${what.charAt(0).toLowerCase()}${what.slice(1)} here. Log in with WhatsApp, no password.\n\nTo make your job card here in chat, send HEALTH JOBS.`),
-    cta: { button: T(l, "భరోసే హెల్త్ జాబ్స్", "Bharose Health Jobs"), url: jobsUrl(base, tg) },
+      `🏥 భరోసే హెల్త్ జాబ్స్ · కరీంనగర్\n${what} ఇక్కడ చూడండి. ${signIn.te}\n\nఇక్కడే చాట్‌లో జాబ్ కార్డ్ కావాలంటే HEALTH JOBS పంపండి.`,
+      `🏥 Bharose Health Jobs · Karimnagar\nSee ${what.charAt(0).toLowerCase()}${what.slice(1)} here. ${signIn.en}\n\nTo make your job card here in chat, send HEALTH JOBS.`),
+    cta: { button: T(l, "భరోసే హెల్త్ జాబ్స్", "Bharose Health Jobs"), url: withWl(jobsUrl(base, tg), wl) },
   };
 }
 
 /** After the general employer screen: hospitals, clinics and pharmacies post on Bharose Health Jobs. */
-export function healthEmployerOut(l: Lang, base: string): Out {
+export function healthEmployerOut(l: Lang, base: string, wl?: string | null): Out {
   return {
     text: T(l, "🏥 ఆసుపత్రి / క్లినిక్ / ఫార్మసీ సిబ్బంది కావాలా? భరోసే హెల్త్ జాబ్స్‌లో ఉద్యోగం పోస్ట్ చేయండి.",
       "🏥 Hospital, clinic or pharmacy staff? Post the job on Bharose Health Jobs."),
-    cta: { button: T(l, "పోస్ట్ చేయండి", "Post a job"), url: `${base.replace(/\/+$/, "")}/employer` },
+    cta: { button: T(l, "పోస్ట్ చేయండి", "Post a job"), url: withWl(`${base.replace(/\/+$/, "")}/employer`, wl) },
   };
 }
 
 /** After the in-chat job card start (HEALTH JOBS / HOSPITAL JOBS / RESUME): the app as the other way. */
-export function appAlsoOut(l: Lang, base: string): Out {
+export function appAlsoOut(l: Lang, base: string, wl?: string | null): Out {
   return {
     text: T(l, "లేదా అన్ని ఉద్యోగాలు భరోసే హెల్త్ జాబ్స్‌లో చూడండి.", "Or see every job on Bharose Health Jobs."),
-    cta: { button: T(l, "భరోసే హెల్త్ జాబ్స్", "Bharose Health Jobs"), url: jobsUrl(base) },
+    cta: { button: T(l, "భరోసే హెల్త్ జాబ్స్", "Bharose Health Jobs"), url: withWl(jobsUrl(base), wl) },
   };
 }

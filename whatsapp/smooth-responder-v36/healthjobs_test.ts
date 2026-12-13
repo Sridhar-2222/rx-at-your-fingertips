@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { APP_WORDS, HJ_APP_DEFAULT, LOGIN_RE, appAlsoOut, bharoseJobsOut, healthEmployerOut, healthJobOf, jobsUrl, loginOut } from "./healthjobs.ts";
+import { APP_WORDS, HJ_APP_DEFAULT, LOGIN_RE, appAlsoOut, bharoseJobsOut, healthEmployerOut, healthJobOf, jobsUrl, loginOut , withWl } from "./healthjobs.ts";
 import { routeOf } from "./router.ts";
 import { HI_WORDS, MENU_WORDS } from "./entry.ts";
 import { START as HJ_START } from "./hjres.ts";
@@ -57,4 +57,19 @@ Deno.test("v132: every button fits WhatsApp (≤ 20) and points to the app; the 
   const ids = Object.keys(WORK_ROWS);
   assert(ids.includes("hm.r.health") && ids.length <= 10);
   assertEquals(ids.indexOf("hm.r.health"), ids.indexOf("hm.r.job") + 1);
+});
+
+Deno.test("v132 one-tap: withWl adds only a well-formed secret", () => {
+  const W = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  assertEquals(withWl("https://x.app/jobs", W), `https://x.app/jobs?wl=${W}`);
+  assertEquals(withWl("https://x.app/jobs?group=nursing", W), `https://x.app/jobs?group=nursing&wl=${W}`);
+  assertEquals(withWl("https://x.app/jobs", null), "https://x.app/jobs");
+  assertEquals(withWl("https://x.app/jobs", "bad&x=1"), "https://x.app/jobs");
+});
+
+Deno.test("v132 one-tap: 'already logged in' is said only when the link carries the secret", () => {
+  const W = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  assert(/already logged in/.test(bharoseJobsOut("en", HJ_APP_DEFAULT, null, W).text!));
+  assert(/Log in with WhatsApp, no password/.test(bharoseJobsOut("en", HJ_APP_DEFAULT).text!));
+  assert(/లాగిన్ అయ్యే తెరుచుకుంటుంది/.test(bharoseJobsOut("te", HJ_APP_DEFAULT, null, W).text!));
 });
