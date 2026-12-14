@@ -56,7 +56,7 @@ Report: phone model, Android version, which rows failed, screenshots of any fail
 | 17 | STOP and consent (actual rule: `bot.ts` intentOf + processPayload) | send `STOP` → then `STOCK`, `Hi`, `CHEMIST`, a 💊 row tap → then `START` | STOP gets ONE confirmation ("…Send START to opt back in"). After it, STOCK / Hi / CHEMIST / taps get NOTHING (Hi does **not** re-consent). Only the whole word `START` (or `SUBSCRIBE`) opts back in and shows the home list; STOCK then works again | |
 | 18 | Held number | only if the help desk has a held test number: send `CHEMIST` / `STOCK` from it | nothing arrives | |
 | 19 | Waiting step | start any step that asks a question (e.g. a shop sign-up asking the name), then send `STOCK` | the step takes "STOCK" as its answer; NO Pharma button | |
-| 20 | Wrong shop (signed in): picker **and direct API** | (a) staff of Shop A: picker/screens show only own shops. (b) **Direct API**, same signed-in test account, laptop Chrome on the Pharma page → F12 Console → paste the snippet below with Shop B's id | (a) Shop B never listed. (b) every line prints `200 []` (empty) — never a row of Shop B; a non-200 is also a pass (no data). Any row of Shop B = FAIL → stop the release | |
+| 20 | Wrong shop (signed in): picker **and direct API** | (a) staff of Shop A: picker/screens show only own shops. (b) **Direct API**, same signed-in TEST account, laptop Chrome on the Pharma page → F12 Console → snippet below with Shop A (own) and Shop B (not a member) ids | (a) Shop B never listed. (b) the snippet prints `ISOLATION PASS` only when the own-shop positive control returns 200 with a row AND every wrong-shop query returns 200 `[]`. Anything else (`FAIL` or `INVALID`) = stop and roll back | |
 | 21 | Two shops | a user who is member of 2 shops taps STOCK | shop picker first, then stock of the chosen shop only | |
 | 22 | Old Rx Desk buttons | in an OLD chat, tap an old Rx Desk / Chemist AI button from before | it does not open Bharose Pharma by mistake and does not crash; RX DESK still opens Rx Desk | |
 | 23 | Old roles | `Hi` → each role row once (worker, job, employer, business, temple, my chemist) | each opens exactly what it opened on v131 (compare with a screenshot taken BEFORE the switch) | |
@@ -65,20 +65,37 @@ Report: phone model, Android version, which rows failed, screenshots of any fail
 **Before the switch:** take screenshots of rows 10–12 and 23–24 on v131, so after the switch you compare like with like.
 **Sign-in:** the Pharma sign-in page shows "Mobile + PIN — ask for your PIN on WhatsApp". v133r4 does not give PINs. Until the owner decides (hide the PIN tab via a separately reviewed Pharma change, or accept an email-only pilot), testers must use the **Email** tab, and the test result must record that PIN was not available.
 
-### Row 20(b) snippet — direct API, authenticated test account only (read-only)
-Use a TEST account and TEST shops only. Replace `SHOP_B_ID` with the id of a shop this account does NOT belong to (the help desk can give it).
+### Row 20(b) snippet — direct API, authenticated TEST account only (read-only)
+Use a TEST account that is a member of Shop A only, and test shops only. Shop A must already have at least one stock batch.
 ```js
 (async () => {
+  const OWN = 'SHOP_A_ID', OTHER = 'SHOP_B_ID';           // A = member, B = not a member
   const k = Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x));
+  if (!k) return console.log('INVALID: not signed in');
   const tok = JSON.parse(localStorage.getItem(k)).access_token;
-  const base = 'https://xeedfxkxecegmkxuqpti.supabase.co/rest/v1/';
   const key = (window.BHAROSE_CONFIG || {}).supabaseKey || prompt('publishable key from app/config.js');
-  const B = 'SHOP_B_ID';
-  for (const q of [`businesses?id=eq.${B}`, `stock_batches?business_id=eq.${B}`, `sales_bills?business_id=eq.${B}`,
-                   `customers?business_id=eq.${B}`, `stock_ledger?business_id=eq.${B}`, `schedule_register?business_id=eq.${B}`]) {
-    const r = await fetch(base + q + '&select=*&limit=1', { headers: { apikey: key, Authorization: 'Bearer ' + tok } });
-    console.log(r.status, q.split('?')[0], (await r.text()).slice(0, 80));
+  const base = 'https://xeedfxkxecegmkxuqpti.supabase.co/rest/v1/';
+  const get = async (q) => { try { const r = await fetch(base + q + '&select=*&limit=1', { headers: { apikey: key, Authorization: 'Bearer ' + tok } });
+    return { s: r.status, b: await r.text() }; } catch (e) { return { s: 0, b: String(e) }; } };
+  // 1. positive control: same token and key must SEE own shop (proves the test itself works)
+  const pc = await get(`stock_batches?business_id=eq.${OWN}`);
+  const pcOk = pc.s === 200 && pc.b.trim().startsWith('[') && pc.b.trim() !== '[]';
+  console.log('positive control (own shop stock):', pc.s, pcOk ? 'OK' : 'NOT OK', pc.b.slice(0, 60));
+  if (!pcOk) return console.log('INVALID: positive control failed (network / 401 / 5xx / wrong key / no stock in Shop A) — the test proves nothing; fix and rerun');
+  // 2. wrong shop: ONLY 200 with an empty list passes. 401/403/5xx/network/other = not proven → FAIL
+  let pass = true;
+  for (const t of ['businesses?id', 'stock_batches?business_id', 'sales_bills?business_id', 'customers?business_id', 'stock_ledger?business_id', 'schedule_register?business_id']) {
+    const r = await get(`${t}=eq.${OTHER}`);
+    const ok = r.s === 200 && r.b.trim() === '[]';
+    if (!ok) pass = false;
+    console.log(ok ? 'ok  ' : 'FAIL', r.s, t.split('?')[0], r.b.slice(0, 60));
   }
+  console.log(pass ? 'ISOLATION PASS' : 'ISOLATION FAIL — STOP THE RELEASE AND ROLL BACK');
 })();
 ```
-Expected: `200 []` on every line (row-level security: `is_member(business_id)`). The token stays in the tester's browser; do not paste it anywhere else.
+The token never leaves the tester's browser. Do not paste it anywhere.
+
+## Rollback rule (any of these → roll back first, investigate after)
+- Any failure in rows **1–6** (Pharma entries), **14** (no medicine/stock/bill/patient data in WhatsApp), **17** (STOP/consent), **18** (held), **19** (waiting step), **20–21** (shop isolation), **22–24** (old buttons, old roles, patient words).
+- Any **security or consent** problem seen at any time, including outside this sheet: someone gets data or a button they should not, a STOP is ignored, or a held number gets a reply.
+- Rollback = the "Rollback" steps above (loader back to `v131_b64` / `6ceafc9e…88ad` / `f_`), then a read-back.
