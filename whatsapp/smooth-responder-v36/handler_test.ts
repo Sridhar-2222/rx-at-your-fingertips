@@ -404,7 +404,7 @@ Deno.test("v36 role menus: a front-desk role opens its chat list; a row tap runs
   assertEquals(remembered, ["patient"]);
 });
 
-Deno.test("v87 a wa.me link 'Hi Chemist AI' and the typed word both reach Chemist AI (one-time Rx Desk link); plain Hi does not", async () => {
+Deno.test("v87→v133r2 'Hi Chemist AI' and the chemist words open Bharose Pharma (no Rx Desk link); RX desk keeps Rx Desk; plain Hi does neither", async () => {
   const f = fake();
   const asked: string[] = [];
   f.deps.chemai = {
@@ -417,9 +417,10 @@ Deno.test("v87 a wa.me link 'Hi Chemist AI' and the typed word both reach Chemis
   for (const [id, t] of [["c1", "Hi Chemist AI"], ["c2", "హాయ్ మెడికల్ షాప్"], ["c3", "chemist"], ["c5", "RX desk"]] as const) {
     assertEquals(await post(f, body(id, t)), 200);
   }
-  assertEquals(asked, ["/rx-desk", "/rx-desk", "/rx-desk", "/rx-desk"]);
+  assertEquals(asked, ["/rx-desk"]); // only RX desk mints an Rx Desk link; the three chemist entries open Bharose Pharma
+  assertEquals(f.logs.filter((l) => l === "pharma_link").length, 3);
   await post(f, body("c4", "hi"));
-  assertEquals(asked.length, 4);
+  assertEquals(asked.length, 1);
 });
 
 Deno.test("shop status: MY CHEMIST asks the joined shops' hours once, after the link, and still sends ONE reply", async () => {
