@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { handle, pharmaBusy, type Deps } from "./handler.ts";
+import { handle, pharmaBounded, pharmaBusy, type Deps } from "./handler.ts";
 import type { ShopOps, ShopState } from "./shops.ts";
 import { hmacHex, type BotStore } from "./bot.ts";
 import { PHARMA_BASE } from "./pharma.ts";
@@ -273,4 +273,22 @@ Deno.test("v133r2 a role log that throws (at once or later) never blocks the Pha
     assertEquals(urls(sent), [PHARMA_BASE], kind);
     assert(f.logs.includes("role_log_failed"), kind);
   }
+});
+
+Deno.test("v133r4 a slow role log cannot delay the Pharma button (bounded)", async () => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const t0 = Date.now();
+  const { f, sent } = await run(body("rl-slow", "CHEMIST"), (g) => {
+    g.deps.chemai = chemai("free", []);
+    g.deps.roleLog = () => new Promise<void>((r) => { timer = setTimeout(r, 10_000); });
+  });
+  clearTimeout(timer);
+  assertEquals(urls(sent), [PHARMA_BASE]);
+  assert(f.logs.includes("role_log_slow"));
+  assert(Date.now() - t0 < 4000, "answered within the bound");
+  assertEquals(await pharmaBounded(Promise.resolve(), 20), "ok");
+  assertEquals(await pharmaBounded(Promise.reject(new Error("x")), 20), "failed");
+  let t2: ReturnType<typeof setTimeout> | undefined;
+  assertEquals(await pharmaBounded(new Promise((r) => { t2 = setTimeout(r, 500); }), 20), "slow");
+  clearTimeout(t2);
 });

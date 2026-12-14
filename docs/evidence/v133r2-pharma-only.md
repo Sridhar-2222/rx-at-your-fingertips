@@ -71,3 +71,14 @@ Branch: 510 passed, 3 failed. The 3 failures are the known ones above and are th
   - `v130_b64`: 264832 chars, md5 054f091c…, code sha 61dcdbf5…d6b4 (older rollback)
   - `v133_b64`: rejected, code sha e63d744d…
   - `v133r2_b64`: superseded, code sha 01d06ac4…, stored 05:58 UTC after the owner's "apply"
+
+---
+
+# v133r4 — role log bounded (supervisor note, 14 Dec 2026 ~10:30 UTC)
+
+The supervisor found one remaining issue: the role log caught errors but had no time limit, so it could delay the reply.
+The fix waits for the role log at most `PHARMA_LOG_MS` = 1500 ms (`pharmaBounded`). After that the button is sent anyway, `role_log_slow` is logged, and the write finishes in the background.
+Test: a role log that takes 10 s still gets the Pharma button out within the bound, and `pharmaBounded` returns ok / failed / slow.
+Local: 511 passed, 3 known failures. Bundle built twice, identical.
+Package **v133r4**: CODE_SHA256 `a9c0f3c581d56b19f2458c8058877465f3ce48e2d9905e21bf01aa477cbcd22c`, CLIENT `Ay`, 266080 chars, md5 `2b7b1117ba2b3965653d5284546ca4c1`.
+Not stored, not deployed. v133r4 supersedes v133r3, which was never stored.

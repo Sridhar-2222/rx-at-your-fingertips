@@ -304,6 +304,14 @@ export async function jobsFirst(m: { from: string; text: string; kind: string },
 /** v133r2: is a step waiting for this number? Unknown counts as waiting (fail closed): no check wired, a check that
  *  throws (at once or later), or one slower than PHARMA_BUSY_MS. */
 export const PHARMA_BUSY_MS = 2500;
+/** v133r4 (review 14 Dec): the role log may not hold up the Pharma button; it is waited for at most PHARMA_LOG_MS. */
+export const PHARMA_LOG_MS = 1500;
+export function pharmaBounded(p: Promise<unknown>, ms = PHARMA_LOG_MS): Promise<"ok" | "failed" | "slow"> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve("slow"), ms);
+    p.then(() => resolve("ok"), () => resolve("failed")).finally(() => clearTimeout(timer));
+  });
+}
 export function pharmaBusy(busy: ((n: string) => Promise<boolean>) | undefined, n: string, ms = PHARMA_BUSY_MS): Promise<boolean> {
   if (!busy) return Promise.resolve(true);
   return new Promise<boolean>((resolve) => {
@@ -659,7 +667,8 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         if (!waiting) {
           if (pharmaScreen === "home" && deps.roleLog) {
             const roleLog = deps.roleLog;
-            await Promise.resolve().then(() => roleLog(m.from, "chemist")).catch(() => deps.log("role_log_failed", { role: "chemist" }));
+            const done = await pharmaBounded(Promise.resolve().then(() => roleLog(m.from, "chemist")));
+            if (done !== "ok") deps.log(done === "slow" ? "role_log_slow" : "role_log_failed", { role: "chemist" });
           }
           deps.log("pharma_link", { screen: pharmaScreen });
           return [pharmaOut(pharmaScreen, lang)];
