@@ -1,0 +1,4 @@
+FAILED | 513 passed | 3 failed (8s)
+chatflow: the default config reproduces the built-in Hi menu exactly, in both languages => ./chatflow_test.ts:5:6
+shop hours page: the page answer reaches the shop-hours module through the handler => ./handler_test.ts:685:6
+shop status: MY CHEMIST asks the joined shops' hours once, after the link, and still sends ONE reply => ./handler_test.ts:427:6

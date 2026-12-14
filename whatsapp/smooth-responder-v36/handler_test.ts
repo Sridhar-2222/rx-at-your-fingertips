@@ -778,3 +778,119 @@ Deno.test("v133 STOCK / BILLING reach the Bharose Pharma button; a waiting step 
   await post(f, body("s3", "billing"));
   assertEquals(f.logs.filter((l) => l === "pharma_link").length, 2);
 });
+
+// v132 (owner, 13 Dec 2026): health jobs → the Bharose Jobs app. Whole webhook path, live send captured.
+async function v132Send(text: string | { listId: string }, setup?: (f: ReturnType<typeof fake>) => void) {
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  const sent: any[] = []; const orig = globalThis.fetch;
+  globalThis.fetch = ((_u: string, init?: RequestInit) => { sent.push(JSON.parse(String(init?.body))); return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
+  try {
+    const f = fake(); f.deps.replyOk = () => Promise.resolve(true);
+    f.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() }; // the live bot always has services
+    setup?.(f);
+    const raw = typeof text === "string" ? body("v132", text)
+      : JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "v132", from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: text.listId, title: "x" } } }] } }] }] });
+    await post(f, raw, live);
+    return sent;
+  } finally { globalThis.fetch = orig; }
+}
+const ctaUrls = (sent: any[]) => sent.filter((s) => s.interactive?.type === "cta_url").map((s) => s.interactive.action.parameters.url as string);
+const textOf = (s: any) => s.text?.body ?? s.interactive?.body?.text ?? "";
+
+Deno.test("v132: 'nurse' (nothing else takes it) → one Bharose Jobs button filtered to Nursing", async () => {
+  const sent = await v132Send("nurse");
+  assertEquals(ctaUrls(sent), ["https://karimnagar-health-connect.lovable.app/jobs?group=nursing"]);
+});
+
+Deno.test("v132: JOBS LOGIN <code> → the Bharose Jobs login reply, even with a waiting step in another module", async () => {
+  let paniAsked = 0;
+  const sent = await v132Send("JOBS LOGIN AB12CD34EF", (f) => {
+    // A module that would swallow any text while its step waits must never see the login message.
+    (f.deps as any).pani = new Proxy({}, { get: () => () => { paniAsked++; return Promise.resolve(null); } });
+  });
+  assertEquals(sent.length, 1);
+  assert(/భరోసే హెల్త్ జాబ్స్|Bharose Health Jobs/.test(textOf(sent[0])), textOf(sent[0]));
+  assertEquals(paniAsked, 0);
+});
+
+Deno.test("v132: Hi lists 🏥 Hospital jobs; its tap, BHAROSE JOBS and the old HCJOBS word open the app", async () => {
+  const hi = await v132Send("Hi");
+  const ids = hi[0].interactive.action.sections.flatMap((s: any) => s.rows.map((r: any) => r.id));
+  assert(ids.includes("hm.r.health"));
+  for (const t of [{ listId: "hm.r.health" }, "Bharose Jobs", "HCJOBS"] as const) {
+    assertEquals(ctaUrls(await v132Send(t as any)), ["https://karimnagar-health-connect.lovable.app/jobs"], JSON.stringify(t));
+  }
+});
+
+Deno.test("v132: 'doctor' and 'hospital' stay patient help (no Bharose Jobs button)", async () => {
+  for (const w of ["doctor", "hospital", "ambulance"]) {
+    const urls = ctaUrls(await v132Send(w));
+    assert(!urls.some((u) => u.includes("karimnagar-health-connect")), w);
+  }
+});
+
+Deno.test("v132: 'I give jobs' keeps the general employer screen and adds Post a job (Bharose Health Jobs)", async () => {
+  const urls = ctaUrls(await v132Send({ listId: "hm.r.employer" }));
+  assert(urls.includes("https://rx-fingertip.lovable.app/jobzone"), JSON.stringify(urls));
+  assertEquals(urls.at(-1), "https://karimnagar-health-connect.lovable.app/employer");
+});
+
+// v132 one-tap sign-in (owner, 13 Dec 2026: from the bot to the app, the app asked to log in with WhatsApp again).
+const WL = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+function hjWith(calls: string[], answer: string | null | Error) {
+  return (f: ReturnType<typeof fake>) => {
+    (f.deps as any).hj = {
+      appUrl: "https://karimnagar-health-connect.lovable.app",
+      state: () => Promise.resolve({ hj: null, other: false }), set: () => Promise.resolve(), clear: () => Promise.resolve(),
+      read: () => Promise.resolve(null), finish: () => Promise.reject(new Error("no")),
+      loginLink: (n: string, _name: string, role: string) => { calls.push(`${n}:${role}`); return answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer); },
+    };
+  };
+}
+
+// v133: one-tap is OFF (HJ_ONE_TAP = false) until the security rework is approved: no secret is asked for, plain links only.
+Deno.test("v133 one-tap off: Health Jobs and Post a job buttons ask for no secret and carry none", async () => {
+  const calls: string[] = [];
+  assertEquals(ctaUrls(await v132Send("nurse", hjWith(calls, WL))), ["https://karimnagar-health-connect.lovable.app/jobs?group=nursing"]);
+  assertEquals(ctaUrls(await v132Send({ listId: "hm.r.health" }, hjWith(calls, WL))), ["https://karimnagar-health-connect.lovable.app/jobs"]);
+  const urls = ctaUrls(await v132Send({ listId: "hm.r.employer" }, hjWith(calls, WL)));
+  assertEquals(urls.at(-1), "https://karimnagar-health-connect.lovable.app/employer");
+  assertEquals(calls, []);
+});
+
+Deno.test("v132 one-tap: no secret, a failure or a wrong-looking secret → the plain link (login as before)", async () => {
+  for (const a of [null, new Error("db down"), "short", "abcdefghjklmnpqrstuvwxyz"] as const) {
+    assertEquals(ctaUrls(await v132Send("nurse", hjWith([], a))), ["https://karimnagar-health-connect.lovable.app/jobs?group=nursing"], String(a));
+  }
+});
+
+Deno.test("v132 one-tap: the JOBS LOGIN reply asks for no secret", async () => {
+  const calls: string[] = [];
+  await v132Send("JOBS LOGIN AB12CD34EF", hjWith(calls, WL));
+  assertEquals(calls, []);
+});
+
+// Supervisor 7677413447: the JOBS LOGIN reply is neutral (the app, not the bot, checks the code), STOP / opt-out come
+// first, and the code is never logged.
+Deno.test("v132: any JOBS LOGIN code (valid, expired, replayed, wrong role) gets the same neutral reply", async () => {
+  const texts = new Set<string>();
+  for (const code of ["AB12CD34EF", "ZZZZZZZZZZ", "0000000000"]) {
+    const sent = await v132Send(`JOBS LOGIN ${code}`);
+    assertEquals(sent.length, 1);
+    texts.add(textOf(sent[0]));
+  }
+  assertEquals(texts.size, 1);
+  const t = [...texts][0]!;
+  assert(!/Logged in|✅|లాగిన్ అయింది/.test(t) && /Login message received|లాగిన్ మెసేజ్ అందింది/.test(t), t);
+});
+
+Deno.test("v132: an opted-out number gets nothing for JOBS LOGIN; STOP still opts out; the code is not logged", async () => {
+  const f = fake();
+  f.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() };
+  await post(f, body("o1", "STOP"));
+  const before = f.out.length;
+  await post(f, body("o2", "JOBS LOGIN AB12CD34EF"));
+  assertEquals(f.out.length, before);
+  assertEquals(f.contacts.get("919000000001")!.opted_in, false);
+  assert(!f.logs.some((l) => l.includes("AB12CD34EF")), JSON.stringify(f.logs));
+});
