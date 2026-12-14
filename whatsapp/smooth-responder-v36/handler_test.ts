@@ -346,7 +346,7 @@ Deno.test("v18 guard: an ok number runs as before; a failing check holds nothing
   const f = fake(); const c = counting(); let checks = 0;
   f.deps.ops = c.ops;
   f.deps.guard = { check: () => { checks++; return Promise.resolve("ok"); }, held: () => Promise.resolve(false) };
-  await post(f, body("m1", "stock"));   // a non-menu word still runs the service steps
+  await post(f, body("m1", "parcel"));   // a non-menu word still runs the service steps (v133: "stock" is now a Bharose Pharma word)
   assertEquals(checks, 1); assertEquals(c.calls() > 0, true);   // the steps ran as before (the stub then failed the row)
   const g = fake();
   g.deps.guard = { check: () => Promise.reject(new Error("db down")), held: () => Promise.reject(new Error("db down")) };
@@ -414,12 +414,14 @@ Deno.test("v87 a wa.me link 'Hi Chemist AI' and the typed word both reach Chemis
     async goCode(_n, path) { asked.push(path); return "abc123"; },
     async busy() { return false; },
   };
+  // v133: the chemist words open Bharose Pharma (no Rx Desk link is made); RX DESK still makes its one-time Rx Desk link.
   for (const [id, t] of [["c1", "Hi Chemist AI"], ["c2", "హాయ్ మెడికల్ షాప్"], ["c3", "chemist"], ["c5", "RX desk"]] as const) {
     assertEquals(await post(f, body(id, t)), 200);
   }
-  assertEquals(asked, ["/rx-desk", "/rx-desk", "/rx-desk", "/rx-desk"]);
+  assertEquals(asked, ["/rx-desk"]);
+  assertEquals(f.out.length >= 4, true);   // every word still got a reply (Bharose Pharma; Rx Desk for RX desk)
   await post(f, body("c4", "hi"));
-  assertEquals(asked.length, 4);
+  assertEquals(asked.length, 1);
 });
 
 Deno.test("shop status: MY CHEMIST asks the joined shops' hours once, after the link, and still sends ONE reply", async () => {
@@ -760,4 +762,19 @@ Deno.test("v127: the 💡 Business opportunities row opens the trade board menu 
   try { assertEquals(await post(f, tap, live), 200); } finally { globalThis.fetch = orig; }
   const all = JSON.stringify(sent);
   assert(all.includes("BO_K:offer") && all.includes("BO_K:need") && all.includes("BO_SEE"), all);
+});
+
+Deno.test("v133 STOCK / BILLING reach the Bharose Pharma button; a waiting step keeps the word", async () => {
+  const f = fake();
+  let busy = false;
+  f.deps.chemai = {
+    appBase: "https://rx-fingertip.lovable.app",
+    async linked() { return true; }, async shops() { return []; }, async goCode() { return null; },
+    async busy() { return busy; },
+  };
+  await post(f, body("s1", "STOCK")); await post(f, body("s2", "బిల్లింగ్"));
+  assertEquals(f.logs.filter((l) => l === "pharma_link").length, 2);
+  busy = true;
+  await post(f, body("s3", "billing"));
+  assertEquals(f.logs.filter((l) => l === "pharma_link").length, 2);
 });

@@ -59,7 +59,8 @@ import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
 import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
 import type { Inbound, Out } from "./bot.ts";
-import { chemistAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
+import { chemistAi, isRxDeskWord, rxDesk, wantsChemAi, type ChemAiOps } from "./chemai.ts";
+import { pharmaOut, pharmaWord } from "./pharma.ts";
 import { type BizBotOps } from "./bizbot.ts"; // v105: bizOpen / handleBizBot kept in bizbot.ts but no longer called (X1)
 /** v105 (X1): v102 Business menu button ids that may still sit in old chats. */
 const BIZ_OLD_TAP = /^biz\.(menu|cat|catlink|ord|kh|sh|help|[por]\.[0-9a-f-]{36})$/;
@@ -630,6 +631,16 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         deps.log(id ? "voice_test_sent" : "voice_test_none");
         return voiceTestOut(lang === "en" ? "en" : "te", id);
       }
+      // v133: STOCK / BILLING (whole message) → one button to that screen in Bharose Pharma. Left alone while another step
+      // waits for this number's answer (e.g. "billing" typed as a job title inside Job Zone).
+      const pw = pharmaWord(rid0);
+      if (pw && !held.has(m.from)) {
+        const busy = deps.chemai?.busy ? await deps.chemai.busy(m.from).catch(() => false) : false;
+        if (!busy) {
+          deps.log("pharma_link", { screen: pw });
+          return [pharmaOut(pw, lang)];
+        }
+      }
       // v86 (#595): typed CHEMIST / కెమిస్ట్ keep their chat menu and add Rx Desk; RX / RX DESK send Rx Desk alone. Rx Desk is the
       // Chemist AI reply (one-time signed-in link for a shop member) when it can be made, else the plain Rx Desk button.
       if (CHEMIST_MENU_WORD.test(rid) || CHEMIST_DESK_WORD.test(rid)) {
@@ -637,7 +648,9 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         // also walked the whole legacy chain (~25 saved-state reads, ~14 s) only to add the old chat menu above the link.
         const logged = deps.roleLog ? deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" })) : null;
         const busy = deps.chemai?.busy ? await deps.chemai.busy(m.from).catch(() => false) : false;
-        const ai = deps.chemai && !busy && !held.has(m.from) ? await chemistAi(m.from, lang, deps.chemai).catch(() => null) : null;
+        // v133: RX / RX DESK open Rx Desk; the chemist words open Bharose Pharma (chemai.ts CHEMIST_OPENS).
+        const ai = deps.chemai && !busy && !held.has(m.from)
+          ? await (CHEMIST_DESK_WORD.test(rid) ? rxDesk : chemistAi)(m.from, lang, deps.chemai).catch(() => null) : null;
         const page = ai ?? roleScreen("hm.r.chemist", lang, appUrl);
         await logged;
         if (page) return page;
@@ -645,7 +658,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       // v87: 💊 Chemist AI — the role row, "Hi Chemist AI", or Chemist AI / 💊 (typed or spoken) → Rx Desk alone.
       if (rid && deps.chemai && !held.has(m.from) && await wantsChemAi(m.from, rid, deps.chemai)) {
         if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" }));
-        return await chemistAi(m.from, lang, deps.chemai);
+        return await (isRxDeskWord(rid) ? rxDesk : chemistAi)(m.from, lang, deps.chemai);
       }
       // v104: the 💊 My chemist row (or "Hi my chemist") is the MY CHEMIST word: one signed-in link to My shops.
       if (rid === "hm.r.mychemist" && deps.entry) {
