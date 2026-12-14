@@ -670,7 +670,7 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         if (!(await pharmaBusy(deps.chemai?.busy, m.from))) {
           if (!deps.pharma) { deps.log("pharma_pin_no_gate", {}); return [pinOut(lang, "error")]; }
           const pin = await deps.pharma.pin(m.from).then((p) => p, (e) => { deps.log("pharma_gate_error", { e: String((e as Error)?.message ?? e).slice(0, 80) }); return "error" as const; });
-          deps.log("pharma_pin", { result: pin === "error" ? "error" : pin === null ? "none" : "sent" });
+          deps.log("pharma_pin", { result: pin === "error" ? "error" : pin === null ? "null" : /^\d{6}$/.test(pin) ? "sent" : pin });
           return [pinOut(lang, pin)];
         }
         deps.log("pharma_pin_left_to_step", {});

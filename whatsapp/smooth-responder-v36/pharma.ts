@@ -56,7 +56,7 @@ export function pharmaOut(screen: PharmaScreen, lang: Lang, signedUrl?: string):
 export const PHARMA_GATEWAY_URL = "https://xeedfxkxecegmkxuqpti.supabase.co/functions/v1/bot-gateway";
 export type PharmaGate = {
   /** A one-use 6-digit PIN (5 minutes), null = no single account / rate limit; throws on any other failure. */
-  pin(n: string): Promise<string | null>;
+  pin(n: string): Promise<string | null | PinMiss>;
   /** A one-time signed-in link for that screen (10 minutes) or the plain link; throws on failure. */
   link(n: string, open: "stock" | "billing"): Promise<{ url: string; signed_in: boolean }>;
 };
@@ -68,7 +68,12 @@ export function pinWord(text: string | undefined | null): boolean {
   return PIN_WORDS.has(s);
 }
 
-export function pinOut(lang: Lang, pin: string | null | "error"): Out {
+/** v135: why the gateway gave no PIN (old gateway: no reason → null). */
+export type PinMiss = "many" | "none" | "rate";
+export function pinOut(lang: Lang, pin: string | null | "error" | PinMiss): Out {
+  if (pin === "many") return { text: T(lang, "ఈ నంబర్‌కు ఒకటి కంటే ఎక్కువ ఖాతాలు ఉన్నాయి. భరోసే ఫార్మాలో Email ట్యాబ్ వాడండి.", "This number has more than one account. Use the Email tab in Bharose Pharma.") };
+  if (pin === "none") return { text: T(lang, "ఈ నంబర్‌కు భరోసే ఫార్మా ఖాతా లేదు.", "There is no Bharose Pharma account on this number.") };
+  if (pin === "rate") return { text: T(lang, "చాలాసార్లు అడిగారు. 10 నిమిషాల తర్వాత మళ్ళీ PIN అని పంపండి.", "Asked too many times. Send PIN again after 10 minutes.") };
   if (pin === "error") return { text: T(lang, "ఇప్పుడు PIN ఇవ్వలేకపోయాం. కొద్దిసేపట్లో మళ్ళీ PIN అని పంపండి.", "Could not get a PIN right now. Send PIN again in a little while.") };
   if (pin === null) return { text: T(lang, "ఈ నంబర్‌కు ఒక్క ఖాతా లేదు. భరోసే ఫార్మాలో Email ట్యాబ్ వాడండి.", "No single account on this number. Use the Email tab in Bharose Pharma.") };
   return { text: T(lang, `🔑 భరోసే ఫార్మా PIN: *${pin}*\n5 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది. ఎవరికీ చెప్పకండి.`,
@@ -76,13 +81,13 @@ export function pinOut(lang: Lang, pin: string | null | "error"): Out {
 }
 
 /** The live gateway client; undefined when the key is not set (then plain links, and PIN says it cannot right now). */
-export function pharmaGate(key: string | undefined, fetchFn: typeof fetch = fetch, ms = 4000): PharmaGate | undefined {
+export function pharmaGate(key: string | undefined, fetchFn: typeof fetch = fetch, ms = 10000): PharmaGate | undefined {
   if (!key) return undefined;
   const call = async (body: Record<string, string>): Promise<Record<string, unknown>> => {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), ms);
     try {
-      const r = await fetchFn(PHARMA_GATEWAY_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, ...body }), signal: ctl.signal });
+      const r = await fetchFn(PHARMA_GATEWAY_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-region": "ap-south-1" }, body: JSON.stringify({ key, ...body }), signal: ctl.signal });
       if (!r.ok) throw new Error("gateway " + r.status);
       return await r.json() as Record<string, unknown>;
     } finally { clearTimeout(t); }
@@ -90,7 +95,7 @@ export function pharmaGate(key: string | undefined, fetchFn: typeof fetch = fetc
   return {
     async pin(n) {
       const j = await call({ action: "pin", phone: n });
-      if (j.pin === null) return null;
+      if (j.pin === null) return j.reason === "many" || j.reason === "none" || j.reason === "rate" ? j.reason : null;
       if (typeof j.pin === "string" && /^\d{6}$/.test(j.pin)) return j.pin;
       throw new Error("gateway bad pin");
     },

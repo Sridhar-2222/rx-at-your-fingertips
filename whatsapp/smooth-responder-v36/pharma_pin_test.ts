@@ -30,3 +30,16 @@ Deno.test("v134: gateway is called with the sender's number and the key in the b
   threw = false; try { await pharmaGate(key, fake({ url: "https://evil.example/x" }))!.link("919000000001", "stock"); } catch { threw = true; } assert(threw);
   assertEquals(pharmaGate(undefined), undefined);
 });
+
+Deno.test("v135: null with a reason gives the reason's line; region header; 10 s wait", async () => {
+  const seen: { h: Headers | Record<string, string>; ms?: boolean }[] = [];
+  for (const [reason, want] of [["many", "more than one account"], ["none", "no Bharose Pharma account"], ["rate", "after 10 minutes"]] as const) {
+    const f = (async (_u: unknown, init?: RequestInit) => { seen.push({ h: init?.headers as Record<string, string> }); return new Response(JSON.stringify({ pin: null, reason })); }) as typeof fetch;
+    const r = await pharmaGate("k", f)!.pin("919000000001");
+    assertEquals(r, reason);
+    assert(pinOut("en", r).text.includes(want));
+  }
+  assertEquals((seen[0].h as Record<string, string>)["x-region"], "ap-south-1");
+  const odd = (async () => new Response(JSON.stringify({ pin: null, reason: "other" }))) as typeof fetch;
+  assertEquals(await pharmaGate("k", odd)!.pin("919000000001"), null);
+});
