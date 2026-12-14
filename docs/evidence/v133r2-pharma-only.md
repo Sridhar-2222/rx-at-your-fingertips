@@ -82,3 +82,20 @@ Test: a role log that takes 10 s still gets the Pharma button out within the bou
 Local: 511 passed, 3 known failures. Bundle built twice, identical.
 Package **v133r4**: CODE_SHA256 `a9c0f3c581d56b19f2458c8058877465f3ce48e2d9905e21bf01aa477cbcd22c`, CLIENT `Ay`, 266080 chars, md5 `2b7b1117ba2b3965653d5284546ca4c1`.
 Not stored, not deployed. v133r4 supersedes v133r3, which was never stored.
+
+---
+
+# v133r4 navigation-only candidate (branch `claude/bot-v133r4-nav-only`, review 7701498824)
+
+Another session pushed `8edd6a11` ("bot v134: PIN reply and signed-in Stock/Billing links") onto the #839 branch. That is new scope (v134), so #839 no longer holds only v133r4. **The v133r4 candidate is kept on its own branch, starting from `36ec05ad`, the last v133r4 commit.**
+This branch changes only `scripts/ci-bot.sh` and evidence files. The bot source and bundle are byte-identical to `36ec05ad`, so the package sha is still `a9c0f3c5…d22c`.
+
+**CI script now fails closed:**
+- it records Deno's exit status itself instead of letting a pipe hide it;
+- it fails when there is no summary line, the summary can't be parsed, or zero tests ran;
+- it fails when the number of parsed failure names differs from the summary's failed count;
+- it fails when the exit status and the failure count disagree, or when any failing test is not in the known list;
+- the bundle must be built twice identically and must equal the committed bundle.
+
+**Negative check:** with one deliberately failing test added, the script exits 1 with `NEW failing bot test: zz deliberate new failure` and `RESULT: FAIL`.
+**Main baseline** (`4ade1ea0`, same script): `488 passed | 3 failed`, all three known, RESULT PASS. The log is in `docs/evidence/logs/v133r4-main-baseline.txt`.
