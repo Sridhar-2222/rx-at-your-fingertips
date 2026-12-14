@@ -99,3 +99,32 @@ This branch changes only `scripts/ci-bot.sh` and evidence files. The bot source 
 
 **Negative check:** with one deliberately failing test added, the script exits 1 with `NEW failing bot test: zz deliberate new failure` and `RESULT: FAIL`.
 **Main baseline** (`4ade1ea0`, same script): `488 passed | 3 failed`, all three known, RESULT PASS. The log is in `docs/evidence/logs/v133r4-main-baseline.txt`.
+
+---
+
+# Release evidence for review 7705254237 (PR #840)
+
+**CI script (`scripts/ci-bot.sh`):**
+- Deno's exit status must be exactly 0 (no failures) or exactly 1 (test failures); any other value is an abnormal end and fails the job.
+- At least `MIN_TESTS` = 514 tests must run (511 passed + 3 known).
+- **Typecheck baseline:** `deno check` runs on index.ts (production code and every file it imports) and on the Pharma, chemai and entry-register tests. The only error allowed is `TS2871 later.ts:87`, which is pre-existing on main. The bot test files that already have type errors on main are outside this check.
+- Deno is pinned to v2.9.9 in CI.
+
+**Negative checks (run locally):**
+- A deliberate type error in pharma.ts → `type errors: TS2322 pharma.ts:52`, `RESULT: FAIL`, exit 1.
+- A test that calls `Deno.exit(3)` → Deno reports it as a failed test → `NEW failing bot test: zz abnormal end`, `RESULT: FAIL`, exit 1.
+- Earlier: one extra failing test → FAIL.
+
+**Destination sign-in and shop isolation (independent, read-only, 16:30 UTC):**
+- A fresh browser at 360 px opened `/app/`, `/app/?open=stock` and `/app/?open=billing`. Each showed only the sign-in form, and none requested `stock_batches`, `sales_bills` or `customers`. The `?open=` value was saved for after sign-in as `stock` and `bill`.
+- Pharma database (xeedfxkxecegmkxuqpti), checked from its catalog:
+  - businesses, business_members, stock_batches, customers, sales_bills, stock_ledger, schedule_register and helpdesk_admins all have RLS on;
+  - `anon` has no SELECT grant on any of them, and there are 0 anon or public policies;
+  - read policies are `authenticated` only, using `is_member(business_id)` (businesses: `is_member(id) OR is_helpdesk()`), so a signed-in user sees only shops they belong to.
+- Gap found: the live sign-in page now offers "Mobile + PIN — ask for your PIN on WhatsApp". v131 (live) and v133r4 do not answer PIN; that is the unreviewed v134 scope. Email sign-in works. This is recorded in the phone-test sheet.
+
+**Package, loader and rollback (readback 16:32 UTC):**
+- `v133r4_b64`: 266080 chars, md5 2b7b1117ba2b3965653d5284546ca4c1, gunzip sha256 **a9c0f3c581d56b19f2458c8058877465f3ce48e2d9905e21bf01aa477cbcd22c**. This equals the gunzip of the committed `bundle/v133r4.b64`.
+- `v131_b64`: gunzip sha256 **6ceafc9effae5ec96c1888cdc9cebade30ae7ab93b4158a2cb79c9e6e04d88ad**, the rollback target, which equals what the live loader expects.
+- `v130_b64`: 61dcdbf5ebe2461abd17dd7df45b29a7ceede23d0a5307c930376d98ce11d6b4.
+- Live loader `smooth-responder`: version 195, ACTIVE, ezbr 3212b5c4c8ae6aae2e5cc2f66baf7d1bd20fd33152c4123ba5be0f3f5b12dcb9, `CODE_ID "v131_b64"`, `CODE_SHA256 6ceafc9e…88ad`, `CLIENT_NAME "f_"`. **Live = v131.**

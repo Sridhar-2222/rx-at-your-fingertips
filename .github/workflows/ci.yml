@@ -35,7 +35,7 @@ jobs:
           node-version: 20
       - uses: denoland/setup-deno@v2
         with:
-          deno-version: v2.x
+          deno-version: v2.9.9
       - name: Bot tests + reproducible bundle
         run: bash scripts/ci-bot.sh
   database:
