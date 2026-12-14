@@ -605,6 +605,7 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
   - Deno 513 pass / 3 failures, the same three as the v130 baseline.
   - READY FOR REVIEW: #743 comment 7685699164.
   - WAITING: supervisor APPROVED DEPLOY + owner "Approved to write bot v133 to the bot database".
+- 14 Dec 2026 (Claude, same session): supervisor review 7688181878 REJECTED v133/#837 (it carried the v132 Health Jobs slice + migration; database CI failed; busy check not fail-closed). Replacement **v133r2 = PR #839**, head 2315f596, built from main (live v131-r2 source), Pharma only, no SQL. Package v133r2 sha 01d06ac4…67fd, client Oy, b64 md5 e08e19dd…6011 (built twice, identical). database + app CI green; Cloudflare "Workers Builds" fails on every branch (pre-existing). READY FOR REVIEW posted on #743 (comment 7688341591). Stored row `v133_b64` = rejected candidate, do not deploy. Loader still v193 → v131. WAITING: supervisor review of #839, then owner "apply" to store v133r2_b64, then APPROVED DEPLOY. Evidence: docs/evidence/v133r2-pharma-only.md.
   - Branch claude/bot-v132-on-v130 is superseded; do not deploy v132.
 
   Also this day:
