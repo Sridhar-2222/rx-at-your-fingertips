@@ -53,10 +53,10 @@ Report: phone model, Android version, which rows failed, screenshots of any fail
 
 | # | Check | How | Expected | ✓ |
 |---|---|---|---|---|
-| 17 | STOP | send `STOP`, then `STOCK` | after STOP, NOTHING arrives for STOCK; send `START` (or Hi, per the opt-in rule) to resume | |
+| 17 | STOP and consent (actual rule: `bot.ts` intentOf + processPayload) | send `STOP` → then `STOCK`, `Hi`, `CHEMIST`, a 💊 row tap → then `START` | STOP gets ONE confirmation ("…Send START to opt back in"). After it, STOCK / Hi / CHEMIST / taps get NOTHING (Hi does **not** re-consent). Only the whole word `START` (or `SUBSCRIBE`) opts back in and shows the home list; STOCK then works again | |
 | 18 | Held number | only if the help desk has a held test number: send `CHEMIST` / `STOCK` from it | nothing arrives | |
 | 19 | Waiting step | start any step that asks a question (e.g. a shop sign-up asking the name), then send `STOCK` | the step takes "STOCK" as its answer; NO Pharma button | |
-| 20 | Wrong shop (signed in) | sign in to Bharose Pharma as staff of Shop A; open the STOCK button; try to view Shop B (shop picker / change the shop in any way) | only Shop A (and shops you belong to) appear; Shop B's stock, bills and customers never show | |
+| 20 | Wrong shop (signed in): picker **and direct API** | (a) staff of Shop A: picker/screens show only own shops. (b) **Direct API**, same signed-in test account, laptop Chrome on the Pharma page → F12 Console → paste the snippet below with Shop B's id | (a) Shop B never listed. (b) every line prints `200 []` (empty) — never a row of Shop B; a non-200 is also a pass (no data). Any row of Shop B = FAIL → stop the release | |
 | 21 | Two shops | a user who is member of 2 shops taps STOCK | shop picker first, then stock of the chosen shop only | |
 | 22 | Old Rx Desk buttons | in an OLD chat, tap an old Rx Desk / Chemist AI button from before | it does not open Bharose Pharma by mistake and does not crash; RX DESK still opens Rx Desk | |
 | 23 | Old roles | `Hi` → each role row once (worker, job, employer, business, temple, my chemist) | each opens exactly what it opened on v131 (compare with a screenshot taken BEFORE the switch) | |
@@ -64,3 +64,21 @@ Report: phone model, Android version, which rows failed, screenshots of any fail
 
 **Before the switch:** take screenshots of rows 10–12 and 23–24 on v131, so after the switch you compare like with like.
 **Sign-in:** the Pharma sign-in page shows "Mobile + PIN — ask for your PIN on WhatsApp". v133r4 does not give PINs. Until the owner decides (hide the PIN tab via a separately reviewed Pharma change, or accept an email-only pilot), testers must use the **Email** tab, and the test result must record that PIN was not available.
+
+### Row 20(b) snippet — direct API, authenticated test account only (read-only)
+Use a TEST account and TEST shops only. Replace `SHOP_B_ID` with the id of a shop this account does NOT belong to (the help desk can give it).
+```js
+(async () => {
+  const k = Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x));
+  const tok = JSON.parse(localStorage.getItem(k)).access_token;
+  const base = 'https://xeedfxkxecegmkxuqpti.supabase.co/rest/v1/';
+  const key = (window.BHAROSE_CONFIG || {}).supabaseKey || prompt('publishable key from app/config.js');
+  const B = 'SHOP_B_ID';
+  for (const q of [`businesses?id=eq.${B}`, `stock_batches?business_id=eq.${B}`, `sales_bills?business_id=eq.${B}`,
+                   `customers?business_id=eq.${B}`, `stock_ledger?business_id=eq.${B}`, `schedule_register?business_id=eq.${B}`]) {
+    const r = await fetch(base + q + '&select=*&limit=1', { headers: { apikey: key, Authorization: 'Bearer ' + tok } });
+    console.log(r.status, q.split('?')[0], (await r.text()).slice(0, 80));
+  }
+})();
+```
+Expected: `200 []` on every line (row-level security: `is_member(business_id)`). The token stays in the tester's browser; do not paste it anywhere else.
