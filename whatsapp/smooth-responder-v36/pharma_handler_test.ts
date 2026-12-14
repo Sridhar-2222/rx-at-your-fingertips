@@ -292,3 +292,34 @@ Deno.test("v133r4 a slow role log cannot delay the Pharma button (bounded)", asy
   assertEquals(await pharmaBounded(new Promise((r) => { t2 = setTimeout(r, 500); }), 20), "slow");
   clearTimeout(t2);
 });
+
+// v134: PIN reply and signed-in Stock/Billing links through the Pharma gateway
+function gate(pin: string | null | "throw", link: "ok" | "throw" = "ok", calls: string[] = []) {
+  return {
+    async pin(n: string) { calls.push("pin:" + n); if (pin === "throw") throw new Error("down"); return pin; },
+    async link(n: string, open: string) { calls.push("link:" + n + ":" + open); if (link === "throw") throw new Error("down"); return { url: PHARMA_BASE + "?open=" + open + "#bh=zz", signed_in: true }; },
+  };
+}
+const texts = (sent: any[]) => sent.map((s) => s.text?.body ?? s.interactive?.body?.text ?? "").join("\n");
+Deno.test("v134: PIN replies with the gateway PIN for the sender's number", async () => {
+  const calls: string[] = [];
+  const { sent } = await run(body("p1", "PIN"), (f) => { f.deps.chemai = chemai("free", []); f.deps.pharma = gate("482913", "ok", calls); });
+  assertEquals(calls, ["pin:919000000001"]);
+  assert(texts(sent).includes("482913"));
+});
+Deno.test("v134: PIN with no single account says to use the Email tab", async () => {
+  const { sent } = await run(body("p2", "pin"), (f) => { f.deps.chemai = chemai("free", []); f.deps.pharma = gate(null); f.contacts.set("919000000001", { opted_in: true, lang: "en" }); });
+  assert(texts(sent).includes("No single account on this number. Use the Email tab in Bharose Pharma."));
+});
+Deno.test("v134: PIN when the gateway fails or is not set up gives a calm retry line", async () => {
+  for (const g of [gate("throw"), undefined]) {
+    const { sent } = await run(body("p3" + (g ? "a" : "b"), "PIN"), (f) => { f.deps.chemai = chemai("free", []); f.deps.pharma = g; });
+    assert(texts(sent).includes("PIN ఇవ్వలేకపోయాం"));
+  }
+});
+Deno.test("v134: STOCK uses the signed-in link, and falls back to the plain link on error", async () => {
+  const a = await run(body("s1", "STOCK"), (f) => { f.deps.chemai = chemai("free", []); f.deps.pharma = gate("1", "ok"); });
+  assertEquals(urls(a.sent).filter(Boolean), [PHARMA_BASE + "?open=stock#bh=zz"]);
+  const b = await run(body("s2", "BILLING"), (f) => { f.deps.chemai = chemai("free", []); f.deps.pharma = gate("1", "throw"); });
+  assertEquals(urls(b.sent).filter(Boolean), [BILLING]);
+});

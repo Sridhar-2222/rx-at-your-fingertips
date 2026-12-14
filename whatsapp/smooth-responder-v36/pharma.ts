@@ -32,8 +32,8 @@ export function pharmaWord(text: string | undefined | null): Exclude<PharmaScree
 const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);
 
 /** One message with one button (WhatsApp button text ≤ 20 characters). */
-export function pharmaOut(screen: PharmaScreen, lang: Lang): Out {
-  const url = pharmaUrl(screen);
+export function pharmaOut(screen: PharmaScreen, lang: Lang, signedUrl?: string): Out {
+  const url = signedUrl ?? pharmaUrl(screen);
   if (screen === "stock") {
     return { text: T(lang, "📦 స్టాక్ — భరోసే ఫార్మా\nకింద నొక్కండి. అడిగితే సైన్ ఇన్ చేయండి; ఒకటి కంటే ఎక్కువ షాపులు ఉంటే ముందు షాప్ ఎంచుకోండి.",
       "📦 Stock — Bharose Pharma\nTap below. Sign in if asked; with more than one shop, pick the shop first."),
@@ -48,4 +48,57 @@ export function pharmaOut(screen: PharmaScreen, lang: Lang): Out {
   return { text: T(lang, "💊 భరోసే ఫార్మా — మీ షాప్ డెస్క్. కింద నొక్కండి; నేరుగా స్టాక్‌కు: STOCK అని పంపండి.",
     "💊 Bharose Pharma — your shop desk. Tap below, or send STOCK to go straight to stock."),
     cta: { button: T(lang, "భరోసే ఫార్మా", "Open Bharose Pharma"), url } };
+}
+
+// v134 (owner, 14 Dec 2026, via the Pharma session: "When a user types PIN … reply with the 6-digit PIN"; sign-in
+// buttons use the gateway's "open-link"). The Pharma bot-gateway is called ONLY with the SENDER's own WhatsApp number
+// (WhatsApp proves the number), never a number typed in a message. No medicine, stock or bill data in any reply.
+export const PHARMA_GATEWAY_URL = "https://xeedfxkxecegmkxuqpti.supabase.co/functions/v1/bot-gateway";
+export type PharmaGate = {
+  /** A one-use 6-digit PIN (5 minutes), null = no single account / rate limit; throws on any other failure. */
+  pin(n: string): Promise<string | null>;
+  /** A one-time signed-in link for that screen (10 minutes) or the plain link; throws on failure. */
+  link(n: string, open: "stock" | "billing"): Promise<{ url: string; signed_in: boolean }>;
+};
+
+const PIN_WORDS = new Set(["pin", "my pin", "pin please", "pharma pin", "పిన్", "నా పిన్", "పిన్ కావాలి", "pin కావాలి"]);
+/** "PIN" as the whole message (any case, end marks ignored). */
+export function pinWord(text: string | undefined | null): boolean {
+  const s = (text ?? "").trim().toLowerCase().replace(/[.!?।,]+$/u, "").replace(/\s+/g, " ").trim();
+  return PIN_WORDS.has(s);
+}
+
+export function pinOut(lang: Lang, pin: string | null | "error"): Out {
+  if (pin === "error") return { text: T(lang, "ఇప్పుడు PIN ఇవ్వలేకపోయాం. కొద్దిసేపట్లో మళ్ళీ PIN అని పంపండి.", "Could not get a PIN right now. Send PIN again in a little while.") };
+  if (pin === null) return { text: T(lang, "ఈ నంబర్‌కు ఒక్క ఖాతా లేదు. భరోసే ఫార్మాలో Email ట్యాబ్ వాడండి.", "No single account on this number. Use the Email tab in Bharose Pharma.") };
+  return { text: T(lang, `🔑 భరోసే ఫార్మా PIN: *${pin}*\n5 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది. ఎవరికీ చెప్పకండి.`,
+    `🔑 Bharose Pharma PIN: *${pin}*\nWorks once, for 5 minutes. Do not share it.`) };
+}
+
+/** The live gateway client; undefined when the key is not set (then plain links, and PIN says it cannot right now). */
+export function pharmaGate(key: string | undefined, fetchFn: typeof fetch = fetch, ms = 4000): PharmaGate | undefined {
+  if (!key) return undefined;
+  const call = async (body: Record<string, string>): Promise<Record<string, unknown>> => {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetchFn(PHARMA_GATEWAY_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, ...body }), signal: ctl.signal });
+      if (!r.ok) throw new Error("gateway " + r.status);
+      return await r.json() as Record<string, unknown>;
+    } finally { clearTimeout(t); }
+  };
+  return {
+    async pin(n) {
+      const j = await call({ action: "pin", phone: n });
+      if (j.pin === null) return null;
+      if (typeof j.pin === "string" && /^\d{6}$/.test(j.pin)) return j.pin;
+      throw new Error("gateway bad pin");
+    },
+    async link(n, open) {
+      const j = await call({ action: "open-link", phone: n, open });
+      const url = typeof j.url === "string" ? j.url : "";
+      if (!url.startsWith(PHARMA_BASE)) throw new Error("gateway bad url");
+      return { url, signed_in: j.signed_in === true };
+    },
+  };
 }

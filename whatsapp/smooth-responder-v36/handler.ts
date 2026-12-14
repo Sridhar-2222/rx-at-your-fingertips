@@ -60,7 +60,7 @@ import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
 import type { Inbound, Out } from "./bot.ts";
 import { CHEM_AI_ROW, CHEMIST_OPENS, chemistAi, isChemAi, isRxDeskWord, rxDesk, wantsChemAi, type ChemAiOps } from "./chemai.ts";
-import { pharmaOut, pharmaWord, type PharmaScreen } from "./pharma.ts";
+import { pharmaGate, pharmaOut, pharmaWord, pinOut, pinWord, type PharmaGate, type PharmaScreen } from "./pharma.ts";
 import { type BizBotOps } from "./bizbot.ts"; // v105: bizOpen / handleBizBot kept in bizbot.ts but no longer called (X1)
 /** v105 (X1): v102 Business menu button ids that may still sit in old chats. */
 const BIZ_OLD_TAP = /^biz\.(menu|cat|catlink|ord|kh|sh|help|[por]\.[0-9a-f-]{36})$/;
@@ -139,6 +139,8 @@ export type Deps = {
   newMessage?(): void;
   /** v87: Chemist AI entry (Hi row + chemist words) → Rx Desk. */
   chemai?: ChemAiOps;
+  /** v134: Bharose Pharma bot-gateway (PIN and signed-in links); absent when PHARMA_BOT_GATEWAY_KEY is not set. */
+  pharma?: PharmaGate;
   /** Dept 02: the Business menu in chat (bizbot.ts; wa_biz_* functions, migration 20261207120000). */
   bizbot?: BizBotOps;
   /** v71 (issue #516): the saved Bharose Auto / Bharose Jobs role for a WhatsApp number (wa_entry_prefs). Best effort. */
@@ -661,6 +663,18 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       const explicitChem = rid === CHEM_AI_ROW && !rxNamed;
       const pharmaScreen: PharmaScreen | null = pharmaWord(rid0) ??
         (CHEMIST_OPENS === "pharma" && !rxNamed && (explicitChem || CHEMIST_MENU_WORD.test(rid0) || isChemAi(rid0)) ? "home" : null);
+      // v134: "PIN" (whole message) → a one-use Bharose Pharma sign-in PIN for THIS sender's own number only.
+      // A typed word: left to a waiting step exactly like STOCK / BILLING (fail closed).
+      if (!pharmaScreen && pinWord(rid0)) {
+        if (held.has(m.from)) return null;
+        if (!(await pharmaBusy(deps.chemai?.busy, m.from))) {
+          if (!deps.pharma) { deps.log("pharma_pin_no_gate", {}); return [pinOut(lang, "error")]; }
+          const pin = await deps.pharma.pin(m.from).then((p) => p, (e) => { deps.log("pharma_gate_error", { e: String((e as Error)?.message ?? e).slice(0, 80) }); return "error" as const; });
+          deps.log("pharma_pin", { result: pin === "error" ? "error" : pin === null ? "none" : "sent" });
+          return [pinOut(lang, pin)];
+        }
+        deps.log("pharma_pin_left_to_step", {});
+      }
       if (pharmaScreen) {
         if (held.has(m.from)) return null;
         const waiting = explicitChem ? false : await pharmaBusy(deps.chemai?.busy, m.from);
@@ -670,8 +684,13 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
             const done = await pharmaBounded(Promise.resolve().then(() => roleLog(m.from, "chemist")));
             if (done !== "ok") deps.log(done === "slow" ? "role_log_slow" : "role_log_failed", { role: "chemist" });
           }
-          deps.log("pharma_link", { screen: pharmaScreen });
-          return [pharmaOut(pharmaScreen, lang)];
+          // v134: STOCK / BILLING get a one-time signed-in link from the Pharma gateway; any failure → the plain link.
+          let signed: string | undefined;
+          if (pharmaScreen !== "home" && deps.pharma) {
+            signed = await deps.pharma.link(m.from, pharmaScreen).then((r) => r.url, (e) => { deps.log("pharma_gate_error", { e: String((e as Error)?.message ?? e).slice(0, 80) }); return undefined; });
+          }
+          deps.log("pharma_link", { screen: pharmaScreen, signed: !!signed });
+          return [pharmaOut(pharmaScreen, lang, signed)];
         }
         deps.log("pharma_word_left_to_step", { screen: pharmaScreen });
       }
@@ -2269,6 +2288,8 @@ export function supabaseDeps(db: any, background: (p: Promise<unknown>) => void,
     chem,
     mock,
     // v87: Chemist AI → Rx Desk (one-time signed-in link for a linked shop member; words wait for any open step).
+    // v134: Bharose Pharma gateway; the key is read exactly as stored (it may contain line breaks), never trimmed.
+    pharma: pharmaGate(env?.("PHARMA_BOT_GATEWAY_KEY") || undefined),
     chemai: {
       appBase: chem.appBase,
       linked: chem.linked,
