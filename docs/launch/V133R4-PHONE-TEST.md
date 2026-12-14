@@ -1,5 +1,8 @@
 # Bot v133r4 — deploy, rollback and real-phone test sheet (Bharose Pharma entries)
 
+**Release candidate (immutable):** PR #840 commit `82c5e382037337f7dd3116cea059719576dff316` (CI run 49336717221, all green). Package CODE_SHA256 `a9c0f3c581d56b19f2458c8058877465f3ce48e2d9905e21bf01aa477cbcd22c`, CLIENT `Ay`, stored row `v133r4_b64`.
+Later commits on #840 change only this sheet and evidence files (`git diff 82c5e382 <head> -- whatsapp` must be empty). The package SHA is the identity of what goes live.
+
 **State (14 Dec 2026, 10:46 UTC):**
 - Row `v133r4_b64` is stored in `bot_code_store` with the owner's "apply". Read back: 266080 chars, md5 `2b7b1117ba2b3965653d5284546ca4c1`, gunzip sha256 `a9c0f3c581d56b19f2458c8058877465f3ce48e2d9905e21bf01aa477cbcd22c` = the bot source of **PR #840** (`claude/bot-v133r4-nav-only`; source identical to `8ada22db`/`36ec05ad`). PR #839 now carries v134 from another session and is NOT this release.
 - **Live is still v131.** The loader `smooth-responder` (version 195, unchanged code `3212b5c4…`) reads `v131_b64` / `6ceafc9e…88ad` / `f_`.
@@ -45,3 +48,19 @@ Before you start: install nothing. **Sign-in note:** the live Bharose Pharma sig
 | 15 | Android phone with the Bharose Pharma app installed: tap 2/4/6 | opens in the app (App Link) instead of the browser; if it opens in the browser, note it — that is the app's App Link setup, not the bot | |
 
 Report: phone model, Android version, which rows failed, screenshots of any failure. Any failure on 1–6 or 14 → roll back first, then investigate.
+
+## Extra checks (supervisor review 7710551050)
+
+| # | Check | How | Expected | ✓ |
+|---|---|---|---|---|
+| 17 | STOP | send `STOP`, then `STOCK` | after STOP, NOTHING arrives for STOCK; send `START` (or Hi, per the opt-in rule) to resume | |
+| 18 | Held number | only if the help desk has a held test number: send `CHEMIST` / `STOCK` from it | nothing arrives | |
+| 19 | Waiting step | start any step that asks a question (e.g. a shop sign-up asking the name), then send `STOCK` | the step takes "STOCK" as its answer; NO Pharma button | |
+| 20 | Wrong shop (signed in) | sign in to Bharose Pharma as staff of Shop A; open the STOCK button; try to view Shop B (shop picker / change the shop in any way) | only Shop A (and shops you belong to) appear; Shop B's stock, bills and customers never show | |
+| 21 | Two shops | a user who is member of 2 shops taps STOCK | shop picker first, then stock of the chosen shop only | |
+| 22 | Old Rx Desk buttons | in an OLD chat, tap an old Rx Desk / Chemist AI button from before | it does not open Bharose Pharma by mistake and does not crash; RX DESK still opens Rx Desk | |
+| 23 | Old roles | `Hi` → each role row once (worker, job, employer, business, temple, my chemist) | each opens exactly what it opened on v131 (compare with a screenshot taken BEFORE the switch) | |
+| 24 | Patient words | `MY CHEMIST`, `HOSPITALS`, `108` | unchanged from v131 | |
+
+**Before the switch:** take screenshots of rows 10–12 and 23–24 on v131, so after the switch you compare like with like.
+**Sign-in:** the Pharma sign-in page shows "Mobile + PIN — ask for your PIN on WhatsApp". v133r4 does not give PINs. Until the owner decides (hide the PIN tab via a separately reviewed Pharma change, or accept an email-only pilot), testers must use the **Email** tab, and the test result must record that PIN was not available.
