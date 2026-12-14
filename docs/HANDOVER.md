@@ -615,3 +615,9 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
   - Health Jobs device-caps: karimnagar-health-connect PR #7, open.
   - The Pharma QR codes and ?open handling are owned by the Pharma session (Medical-Store-Final-Complete). This session checked them independently.
   - Environment allows sridhar-2222.github.io (owner permitted).
+- 2026-12-14 (Claude): row `v133r4_b64` stored, package sha a9c0f3c5…, storage only. The loader is still v131. PR #840 head a60a9f0a: phone sheet with own-shop positive control and a wider rollback rule; CI bot/app/database green. Health Jobs (karimnagar-health-connect):
+  - PR #9: assetlinks.
+  - PR #10, cce8c253: recovery plan revised for supervisor review 7715373316.
+  - PR #11, 95f4c4e8: local synthetic backup/restore rehearsal PASS and node-server portable build. Nothing merged or deployed.
+  - WAITING-SUPERVISOR: APPROVED DEPLOY for #840.
+  - WAITING-OWNER: Health Jobs Cloud paused message; 4 Android signing secrets; PIN tab decision; merges for HJ #9 / #11.
