@@ -36,3 +36,38 @@ Built from `origin/main` (verified live v131-r2 source). **Not deployed. No prod
 
 ## Still needed before live
 Storing `v133r2_b64` (owner "apply"), then supervisor APPROVED DEPLOY for this SHA, then real-phone test.
+
+---
+
+# v133r3 — revisions for supervisor review 7690476574 (14 Dec 2026)
+
+v133r2 was accepted for scope only. v133r3 is the release candidate. **Not deployed, not stored, no production writes.**
+The stored rows `v133_b64` (rejected) and `v133r2_b64` (superseded) must not be deployed.
+
+| Review point | Fix | Test |
+|---|---|---|
+| `WORDS[s]` plain object | `pharma.ts` uses a `Map` and `.get()` | `pharma_test.ts`: constructor, `__proto__`, toString, hasOwnProperty, valueOf, … (any case, with "please") → null; unrelated text → null |
+| "Hi links always answer" unproven | Explicit = 💊 row **or "Hi/Hello/హాయ్/నమస్తే + chemist word"**. `roleFromWords` maps both to `hm.r.chemist`. A waiting step is left as it was, not cleared. | 8 Hi aliases (EN/TE) × free/busy/throws/throwsNow/missing/notBoolean → exact Pharma URL. "Hi RX desk" → Rx Desk. |
+| real waiting-step preservation | A bare word with a waiting step is passed on unchanged | Shop sign-up waiting for NAME + "STOCK" → the step stores `{step:"area", name:"STOCK"}` (busy, throws, throwsNow, missing). The 💊 row with the same step waiting → Pharma button, step untouched. |
+| synchronous throws | `pharmaBusy()` wraps the call in `Promise.resolve().then`; roleLog likewise | busy throws at once → waiting; roleLog throws at once or later → button still sent, `role_log_failed` logged |
+| bounded latency | busy check limited to `PHARMA_BUSY_MS` = 2500 ms; slower → waiting (fail closed); non-boolean → waiting | `pharmaBusy` unit test: a 1 s lookup with a 30 ms limit → waiting in < 500 ms |
+| CI evidence for bot tests | New CI job **`bot`** (`scripts/ci-bot.sh`): Deno tests, the 3 known failures listed by name (they also fail on main), any other failure fails the job; bundle built twice must match, and must equal the committed bundle | see the job log on the PR head |
+
+## Package v133r3 (built twice, identical)
+CODE_SHA256 `cdb2c1ae5b78b233f8c5e702f143bea2d2811c8840c19cb996f09e959714d1f5`, CLIENT_NAME `Py`, b64 chars 266052,
+b64 md5 `d67970ae8fdb48400ea74cf464782fed`.
+
+## Local test log
+Branch: 510 passed, 3 failed. The 3 failures are the known ones above and are the same on main (488 passed, 3 failed).
+
+## Live destinations (read-only, 14 Dec 2026 ~07:40 UTC)
+- `…/Medical-Store-Final-Complete/app/` 200; `…/app/?open=stock` 200; `…/app/?open=billing` 200. The tests assert these exact URLs for each alias.
+- `https://sridhar-2222.github.io/.well-known/assetlinks.json` returns 200, `application/json`, and lists `in.bharose.pharma`, SHA-256 `8E:C1:C6:7B:…:89:81`. This is the Pharma session's app. A real-phone test is still needed for App Link opening.
+
+## Rollback readback (read-only, ~07:40 UTC)
+- Edge function `smooth-responder`: **version 193**, ACTIVE, `CODE_ID "v131_b64"`, `CODE_SHA256 6ceafc9e…88ad`, `CLIENT_NAME "f_"`; ezbr_sha256 `3212b5c4c8ae6aae2e5cc2f66baf7d1bd20fd33152c4123ba5be0f3f5b12dcb9`.
+- `bot_code_store` rows, each decoded (gunzip) and hashed here:
+  - `v131_b64`: 264904 chars, md5 45278a89…, code sha 6ceafc9e…88ad = live
+  - `v130_b64`: 264832 chars, md5 054f091c…, code sha 61dcdbf5…d6b4 (older rollback)
+  - `v133_b64`: rejected, code sha e63d744d…
+  - `v133r2_b64`: superseded, code sha 01d06ac4…, stored 05:58 UTC after the owner's "apply"

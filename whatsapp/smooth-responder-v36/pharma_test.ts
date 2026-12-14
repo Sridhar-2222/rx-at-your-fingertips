@@ -41,3 +41,13 @@ Deno.test("handler: STOCK and BILLING send the one Bharose Pharma button", async
   assertEquals(po("stock", "en").cta!.button, "Open Stock");
   assertEquals(po("billing", "te").cta!.url.endsWith("?open=billing"), true);
 });
+
+Deno.test("v133r2 pharmaWord: inherited object keys and unrelated text are never screens (review 7690476574)", () => {
+  for (const w of ["constructor", "Constructor", "__proto__", "__PROTO__", "toString", "tostring", "hasOwnProperty", "valueOf",
+    "isPrototypeOf", "propertyIsEnumerable", "toLocaleString", "__defineGetter__", "constructor please", "__proto__ please",
+    "prototype", "stocks", "stock market", "billing problem", "bill", "hello", "", "   "]) {
+    assertEquals(pharmaWord(w), null, JSON.stringify(w));
+  }
+  assertEquals(pharmaWord("Stock please"), "stock");
+  assertEquals(pharmaWord("BILLING."), "billing");
+});

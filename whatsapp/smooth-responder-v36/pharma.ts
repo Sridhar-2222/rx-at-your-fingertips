@@ -13,18 +13,20 @@ export function pharmaUrl(screen: PharmaScreen): string {
   return screen === "home" ? PHARMA_BASE : `${PHARMA_BASE}?open=${screen}`;
 }
 
-const WORDS: Record<string, Exclude<PharmaScreen, "home">> = {
-  "stock": "stock", "my stock": "stock", "open stock": "stock", "స్టాక్": "stock", "నా స్టాక్": "stock",
-  "billing": "billing", "open billing": "billing", "బిల్లింగ్": "billing",
-};
+// A Map, not a plain object: "constructor", "__proto__", "toString" etc. must never look like a screen (review 7690476574).
+const WORDS: ReadonlyMap<string, Exclude<PharmaScreen, "home">> = new Map([
+  ["stock", "stock"], ["my stock", "stock"], ["open stock", "stock"], ["స్టాక్", "stock"], ["నా స్టాక్", "stock"],
+  ["billing", "billing"], ["open billing", "billing"], ["బిల్లింగ్", "billing"],
+]);
 
 /** STOCK / BILLING as the whole message (any case, end marks and a polite word ignored), else null. */
 export function pharmaWord(text: string | undefined | null): Exclude<PharmaScreen, "home"> | null {
   const s = (text ?? "").trim().toLowerCase().replace(/[.!?।,]+$/u, "").replace(/\s+/g, " ").trim();
   if (!s || s.length > 30) return null;
-  if (WORDS[s]) return WORDS[s];
+  const hit = WORDS.get(s);
+  if (hit) return hit;
   const core = s.replace(/\s+(please|plz|కావాలి|తెరవండి|ఓపెన్)$/u, "").trim();
-  return WORDS[core] ?? null;
+  return WORDS.get(core) ?? null;
 }
 
 const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);

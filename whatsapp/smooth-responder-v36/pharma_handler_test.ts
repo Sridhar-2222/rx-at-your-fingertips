@@ -1,5 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { handle, type Deps } from "./handler.ts";
+import { handle, pharmaBusy, type Deps } from "./handler.ts";
+import type { ShopOps, ShopState } from "./shops.ts";
 import { hmacHex, type BotStore } from "./bot.ts";
 import { PHARMA_BASE } from "./pharma.ts";
 
@@ -45,7 +46,7 @@ const LIVE = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP
 const tapList = (id: string, rowId: string, title = "x") => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: rowId, title } } }] } }] }] });
 const tapButton = (id: string, bid: string) => JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id, from: "919000000001", type: "interactive", interactive: { type: "button_reply", button_reply: { id: bid, title: "x" } } }] } }] }] });
 
-type Busy = "free" | "busy" | "throws" | "missing";
+type Busy = "free" | "busy" | "throws" | "throwsNow" | "missing" | "notBoolean";
 function chemai(busy: Busy, asked: string[]): Deps["chemai"] {
   const ops: any = {
     appBase: "https://rx-fingertip.lovable.app",
@@ -57,6 +58,8 @@ function chemai(busy: Busy, asked: string[]): Deps["chemai"] {
   if (busy === "free") ops.busy = async () => false;
   if (busy === "busy") ops.busy = async () => true;
   if (busy === "throws") ops.busy = async () => { throw new Error("state read failed"); };
+  if (busy === "throwsNow") ops.busy = () => { throw new Error("thrown before any promise"); };
+  if (busy === "notBoolean") ops.busy = async () => undefined;
   return ops;
 }
 async function run(raw: string, setup: (f: ReturnType<typeof fake>) => void = () => {}) {
@@ -103,7 +106,7 @@ Deno.test("v133r2 every Pharma alias sends exactly ONE message with the exact Bh
 });
 
 Deno.test("v133r2 the 💊 row tap opens Bharose Pharma even when a step is waiting (an explicit choice)", async () => {
-  for (const b of ["free", "busy", "throws", "missing"] as Busy[]) {
+  for (const b of ["free", "busy", "throws", "throwsNow", "missing", "notBoolean"] as Busy[]) {
     const asked: string[] = [];
     const { sent } = await run(tapList("row-" + b, "hm.r.chemist", "💊 Chemist"), (f) => { if (b !== "missing") f.deps.chemai = chemai(b, asked); });
     assertEquals(urls(sent), [PHARMA_BASE], b);
@@ -112,8 +115,8 @@ Deno.test("v133r2 the 💊 row tap opens Bharose Pharma even when a step is wait
 });
 
 Deno.test("v133r2 fail closed: a typed word is left to the waiting step when busy, when the read fails, or when it cannot be read", async () => {
-  for (const b of ["busy", "throws", "missing"] as Busy[]) {
-    for (const word of ["STOCK", "BILLING", "CHEMIST", "Chemist AI"]) {
+  for (const b of ["busy", "throws", "throwsNow", "missing", "notBoolean"] as Busy[]) {
+    for (const word of ["STOCK", "BILLING", "CHEMIST", "Chemist AI", "కెమిస్ట్", "స్టాక్"]) {
       const asked: string[] = [];
       const { f, sent } = await run(body(`w-${b}-${word}`, word), (g) => { if (b !== "missing") g.deps.chemai = chemai(b, asked); });
       assert(f.logs.includes("pharma_word_left_to_step"), `${b} ${word}`);
@@ -189,5 +192,85 @@ Deno.test("v133r2 words that merely contain stock/billing are not Pharma entries
   for (const word of ["stock market news", "billing problem at shop yesterday please help", "parcel"]) {
     const { f } = await run(body("n-" + word, word), (g) => { g.deps.chemai = chemai("free", []); });
     assert(!f.logs.includes("pharma_link"), word);
+  }
+});
+
+// ---- review 7690476574 ----
+const HI_ALIASES = ["Hi Chemist AI", "Hi Chemist", "hi chemist.", "Hello Medical shop", "హాయ్ కెమిస్ట్", "హాయ్ మెడికల్ షాప్", "నమస్తే కెమిస్ట్ ఏఐ", "Hi Pharmacy"];
+Deno.test("v133r2 'Hi <chemist word>' (wa.me link / QR start word) is explicit: it answers under every busy state", async () => {
+  for (const b of ["free", "busy", "throws", "throwsNow", "missing", "notBoolean"] as Busy[]) {
+    for (const hi of HI_ALIASES) {
+      const asked: string[] = [];
+      const { f, sent } = await run(body(`hi-${b}-${hi}`, hi), (g) => { if (b !== "missing") g.deps.chemai = chemai(b, asked); });
+      assertEquals(urls(sent), [PHARMA_BASE], `${b} ${hi}`);
+      assert(f.logs.includes("pharma_link"), `${b} ${hi}`);
+      assertEquals(asked, [], `${b} ${hi}`);
+    }
+  }
+  // "Hi RX desk" names Rx Desk itself: still Rx Desk, never Bharose Pharma
+  const asked: string[] = [];
+  const { sent } = await run(body("hi-rx", "Hi RX desk"), (g) => { g.deps.chemai = chemai("free", asked); });
+  assertEquals(asked, ["/rx-desk"]);
+  for (const u of urls(sent)) assert(!u || !u.startsWith(PHARMA_BASE));
+});
+
+function shopsWaiting(s: { state: ShopState | null; seen: ShopState[] }): ShopOps {
+  return {
+    botNumber: "917842449808",
+    async state() { return { shop: s.state, other: false }; },
+    async setState(_n: string, x: ShopState) { s.state = x; s.seen.push(x); },
+    async clearState() { s.state = null; },
+    async me() { return null; },
+    async create() { return "X"; },
+    async keepPhoto() { return null; },
+    async addProduct() { return "p"; },
+    async myProducts() { return []; },
+    async hide() { return true; },
+    async myRequests() { return []; },
+    async shopByWord() { return null; },
+    async sections() { return []; },
+    async products() { return []; },
+    async request() { return null; },
+    photoUrl(p: string) { return p; },
+  } as unknown as ShopOps;
+}
+Deno.test("v133r2 real waiting-step preservation: a shop sign-up waiting for the NAME receives 'STOCK' as the name", async () => {
+  for (const b of ["busy", "throws", "throwsNow", "missing"] as Busy[]) {
+    const s = { state: { step: "name" } as ShopState | null, seen: [] as ShopState[] };
+    const { f, sent } = await run(body("keep-" + b, "STOCK"), (g) => { g.deps.shops = shopsWaiting(s); if (b !== "missing") g.deps.chemai = chemai(b, []); });
+    assert(f.logs.includes("pharma_word_left_to_step"), b);
+    assertEquals(s.seen[0], { step: "area", name: "STOCK" } as ShopState, b + ": the waiting step took the word and moved on");
+    for (const u of urls(sent)) assert(!u || !u.startsWith(PHARMA_BASE), b);
+  }
+  // the 💊 row is explicit: it answers and the waiting step is left exactly as it was
+  const s = { state: { step: "name" } as ShopState | null, seen: [] as ShopState[] };
+  const { sent } = await run(tapList("keep-row", "hm.r.chemist"), (g) => { g.deps.shops = shopsWaiting(s); g.deps.chemai = chemai("busy", []); });
+  assertEquals(urls(sent), [PHARMA_BASE]);
+  assertEquals([s.state, s.seen], [{ step: "name" }, []]);
+});
+
+Deno.test("v133r2 pharmaBusy: bounded and fail closed", async () => {
+  assertEquals(await pharmaBusy(undefined, "n"), true);
+  assertEquals(await pharmaBusy(async () => false, "n"), false);
+  assertEquals(await pharmaBusy(async () => true, "n"), true);
+  assertEquals(await pharmaBusy(async () => { throw new Error("x"); }, "n"), true);
+  assertEquals(await pharmaBusy(() => { throw new Error("sync"); }, "n"), true);
+  assertEquals(await pharmaBusy(async () => undefined as unknown as boolean, "n"), true);
+  const t0 = Date.now();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const slow = (_n: string) => new Promise<boolean>((r) => { timer = setTimeout(() => r(false), 1000); });
+  assertEquals(await pharmaBusy(slow, "n", 30), true, "too slow → waiting");
+  assert(Date.now() - t0 < 500, "the lookup is bounded");
+  clearTimeout(timer);
+});
+
+Deno.test("v133r2 a role log that throws (at once or later) never blocks the Pharma button", async () => {
+  for (const kind of ["now", "later"]) {
+    const { f, sent } = await run(body("rl-" + kind, "CHEMIST"), (g) => {
+      g.deps.chemai = chemai("free", []);
+      g.deps.roleLog = kind === "now" ? (() => { throw new Error("sync"); }) as any : async () => { throw new Error("async"); };
+    });
+    assertEquals(urls(sent), [PHARMA_BASE], kind);
+    assert(f.logs.includes("role_log_failed"), kind);
   }
 });
