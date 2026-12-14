@@ -596,3 +596,19 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
 - 13 Dec 2026 (Claude, Health Jobs session): karimnagar-health-connect PR #2, head 90492d50. Two closed boxes on home that open into picture circles. (1) Services hospitals need: AC technician, electrician, plumber, carpenter, generator/lift operator, babysitter for doctors' families. They are permanent jobs on /jobs; on /urgent the box says "Emergency repair". (2) MARKETING & REFERRALS, title highlighted, for any business (Hospitals · Pharmacies · Labs · Diagnostics), with roles marketing (MK) and referral (RF). Security and computer operator already existed. Code only; 42 tests pass. WAITING: APPROVED MERGE for #1, then #2; the owner then publishes.
 - 13 Dec 2026 (Claude, Health Jobs session): Bot v132 SOURCE ONLY, draft PR #831 (head 23f596f6). Owner: "yes, prepare the bot fix". Health jobs lead to Bharose Jobs (healthjobs.ts): JOBS LOGIN reply first; 🏥 Hospital jobs Hi row; BHAROSE JOBS and HCJOBS → app; job names (nurse, pharmacist…) → app filtered, only when nothing else took them; employer gets a second Post on Bharose Jobs button; the HEALTH JOBS card gets an app button. Deno 498 pass, 3 known fails. WAITING: owner "deploy" + APPROVED DEPLOY; publish Health Jobs #1/#2 first. Also Health Jobs PR #3 (WhatsApp help chip, verified number +91 78424 49808: Meta phone_number_id 1306304762575933). Health Jobs #2 head is now e82ceb2b (sign-up groups).
 - 14 Dec 2026 (Claude, Health Jobs session): Owner "APPROVED MERGE for #6": karimnagar-health-connect PR #6 (no Karimnagar anywhere; blank town until the member picks one; nearest-first only when a town is set) merged at head 271af983 as 4324770a; Lovable synced. Android app: rx PR #834 merged (93fd6567). It adds android-health-jobs/ (Capacitor 7 shell, app id com.rxfingertip.healthjobs, opens the published site with ?source=android) and the workflow "Bharose Health Jobs Android app" (debug APK artifact health-jobs-debug-apk). The owner was sent a debug APK. WAITING: owner Publish → Update in Lovable (live site still shows the old BharoSearch build); bot v132 (head 5ed77000) needs "Approved to write bot v132 to the bot database" + APPROVED DEPLOY; secure one-tap rework needs owner "Yes, add the app key"; no Play Store release without owner approval.
+- 14 Dec 2026 (Claude, Health Jobs + Meta bot session): LIVE bot is v131-r2 (loader v193 → v131_b64, sha 6ceafc9e…88ad, client f_), not v130. Owner FINAL DECISION (Bharose Pharma & WhatsApp): bot **v133** built on it, PR #837 head 628f070e, NOT deployed. Contents:
+  - CHEMIST (words, 💊 Hi row) → one Bharose Pharma button (https://sridhar-2222.github.io/Medical-Store-Final-Complete/app/).
+  - STOCK / BILLING → ?open=stock / ?open=billing buttons.
+  - RX DESK keeps Rx Desk. Rollback: `CHEMIST_OPENS = "rxdesk"`.
+  - v132 Health Jobs work is merged in, with one-tap OFF (`HJ_ONE_TAP = false`).
+  - Package: sha e63d744d…5c55, client K_.
+  - Deno 513 pass / 3 failures, the same three as the v130 baseline.
+  - READY FOR REVIEW: #743 comment 7685699164.
+  - WAITING: supervisor APPROVED DEPLOY + owner "Approved to write bot v133 to the bot database".
+  - Branch claude/bot-v132-on-v130 is superseded; do not deploy v132.
+
+  Also this day:
+  - Android App Links framework for every app: PR #836 merged.
+  - Health Jobs device-caps: karimnagar-health-connect PR #7, open.
+  - The Pharma QR codes and ?open handling are owned by the Pharma session (Medical-Store-Final-Complete). This session checked them independently.
+  - Environment allows sridhar-2222.github.io (owner permitted).
