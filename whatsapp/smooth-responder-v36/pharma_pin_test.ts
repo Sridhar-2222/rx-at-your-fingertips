@@ -26,7 +26,7 @@ Deno.test("v134: gateway is called with the sender's number and the key in the b
   threw = false; try { await pharmaGate(key, fake({ pin: "12ab" }))!.pin("919000000001"); } catch { threw = true; } assert(threw);
   const l = await pharmaGate(key, fake({ url: "https://sridhar-2222.github.io/Medical-Store-Final-Complete/app/?open=stock#bh=x", signed_in: true }))!.link("919000000001", "stock");
   assertEquals(l.signed_in, true);
-  assertEquals(seen.at(-1)!.body, { key, action: "open-link", phone: "919000000001", open: "stock" });
+  assertEquals(seen.at(-1)!.body, { key, action: "signin-link", phone: "919000000001", open: "stock" });
   threw = false; try { await pharmaGate(key, fake({ url: "https://evil.example/x" }))!.link("919000000001", "stock"); } catch { threw = true; } assert(threw);
   assertEquals(pharmaGate(undefined), undefined);
 });

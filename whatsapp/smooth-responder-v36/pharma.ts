@@ -51,7 +51,7 @@ export function pharmaOut(screen: PharmaScreen, lang: Lang, signedUrl?: string):
 }
 
 // v134 (owner, 14 Dec 2026, via the Pharma session: "When a user types PIN … reply with the 6-digit PIN"; sign-in
-// buttons use the gateway's "open-link"). The Pharma bot-gateway is called ONLY with the SENDER's own WhatsApp number
+// buttons use the gateway's "signin-link" (v137)). The Pharma bot-gateway is called ONLY with the SENDER's own WhatsApp number
 // (WhatsApp proves the number), never a number typed in a message. No medicine, stock or bill data in any reply.
 export const PHARMA_GATEWAY_URL = "https://xeedfxkxecegmkxuqpti.supabase.co/functions/v1/bot-gateway";
 export type PharmaGate = {
@@ -100,7 +100,8 @@ export function pharmaGate(key: string | undefined, fetchFn: typeof fetch = fetc
       throw new Error("gateway bad pin");
     },
     async link(n, open) {
-      const j = await call({ action: "open-link", phone: n, open });
+      // v137 (owner "Go", 14 Dec 2026): Stock/Billing open the sign-in page with the number filled in; the chemist types the PIN there.
+      const j = await call({ action: "signin-link", phone: n, open });
       const url = typeof j.url === "string" ? j.url : "";
       if (!url.startsWith(PHARMA_BASE)) throw new Error("gateway bad url");
       return { url, signed_in: j.signed_in === true };
