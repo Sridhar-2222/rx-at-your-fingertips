@@ -41,6 +41,7 @@
 // smooth-responder v7 — v6 plus forward-to-save (links and notes → Bharose AI Store → Saved via wa_save_items).
 // v6 — v5 plus account actions for LINKED numbers (ops.ts) through the service-role wa_* functions.
 // Still fail-closed, idempotent, queued, and live replies OFF by default (WA_LIVE_SEND + WA_TEST_RECIPIENTS).
+const PIN_REPLY = false as boolean;
 import { intentOf, nextStatus, outBody, parsePayload, processPayload, verifyChallenge, verifySignature, type BotStore, type Lang, type Sender, type VoiceHook } from "./bot.ts";
 import { handleOps, VAULT_MIME, type Ops, type Pending } from "./ops.ts";
 import { handleSeva, phoneOf, type SevaKind, type SevaOps, type SevaState } from "./seva.ts";
@@ -665,7 +666,8 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         (CHEMIST_OPENS === "pharma" && !rxNamed && (explicitChem || CHEMIST_MENU_WORD.test(rid0) || isChemAi(rid0)) ? "home" : null);
       // v134: "PIN" (whole message) → a one-use Bharose Pharma sign-in PIN for THIS sender's own number only.
       // A typed word: left to a waiting step exactly like STOCK / BILLING (fail closed).
-      if (!pharmaScreen && pinWord(rid0)) {
+      // v136 (owner, 14 Dec 2026: "New users will be scared ... Just cancel it"): PIN reply switched off; "PIN" is ordinary text.
+      if (PIN_REPLY && !pharmaScreen && pinWord(rid0)) {
         if (held.has(m.from)) return null;
         if (!(await pharmaBusy(deps.chemai?.busy, m.from))) {
           if (!deps.pharma) { deps.log("pharma_pin_no_gate", {}); return [pinOut(lang, "error")]; }
