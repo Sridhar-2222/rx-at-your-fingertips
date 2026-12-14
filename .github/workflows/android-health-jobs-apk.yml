@@ -1,0 +1,42 @@
+# Builds the Bharose Health Jobs Android test app (debug APK) from android-health-jobs/. Debug builds need no signing key.
+# Separate app id (com.rxfingertip.healthjobs), so it installs next to the other Rx apps and never replaces them.
+name: Bharose Health Jobs Android app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["android-health-jobs/**", ".github/workflows/android-health-jobs-apk.yml"]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android-health-jobs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Install Capacitor
+        run: |
+          npm init -y >/dev/null
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --no-save @capacitor/assets@3
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Health Jobs icon and splash
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff' --splashBackgroundColor '#0F766E' --splashBackgroundColorDark '#0F766E'
+      - name: Build debug APK
+        run: |
+          npx cap sync android
+          cd android && ./gradlew --no-daemon assembleDebug
+          ls -la app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: health-jobs-debug-apk
+          path: android-health-jobs/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
