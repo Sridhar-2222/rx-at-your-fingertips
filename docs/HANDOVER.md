@@ -621,3 +621,9 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
   - PR #11, 95f4c4e8: local synthetic backup/restore rehearsal PASS and node-server portable build. Nothing merged or deployed.
   - WAITING-SUPERVISOR: APPROVED DEPLOY for #840.
   - WAITING-OWNER: Health Jobs Cloud paused message; 4 Android signing secrets; PIN tab decision; merges for HJ #9 / #11.
+- 2026-12-15 (Claude): Health Jobs, synthetic only.
+  - PR #11 at 6c20dd14 (CI run 49438680337 green): rollback reverse delta, PostgREST API checks (65), 139 SET ROLE checks, 27 fingerprint negative controls.
+  - PR #10 at e5f22d80: sequence claim fixed; export-access gate added.
+  - Docker images cannot be pulled from this session (CDN not allowed). Local Supabase (storage, gateway, mock bot RPC, end-to-end) is the next slice, as a CI job.
+  - Temple is owned by the Temple session, not this one.
+  - Nothing merged or deployed.
