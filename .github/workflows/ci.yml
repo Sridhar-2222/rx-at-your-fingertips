@@ -24,6 +24,22 @@ jobs:
         run: bun run typecheck
       - name: Production build
         run: bun run build
+  bot:
+    # WhatsApp bot (smooth-responder-v36): Deno tests (known failures listed in the script) + reproducible bundle.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile   # deno check resolves npm: imports from node_modules, as locally
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.9
+      - name: Bot tests + reproducible bundle
+        run: bash scripts/ci-bot.sh
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 15

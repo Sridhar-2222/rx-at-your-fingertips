@@ -59,7 +59,8 @@ import { isHeldStatus, signalsOf, type Signal } from "./guard.ts";
 import { handleBizMenu, type BizMenuOps, type BizSession } from "./bizmenu.ts";
 import type { EntryRow, StaffRow } from "./real.ts";
 import type { Inbound, Out } from "./bot.ts";
-import { chemistAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
+import { CHEM_AI_ROW, CHEMIST_OPENS, chemistAi, isChemAi, isRxDeskWord, rxDesk, wantsChemAi, type ChemAiOps } from "./chemai.ts";
+import { pharmaOut, pharmaWord, type PharmaScreen } from "./pharma.ts";
 import { type BizBotOps } from "./bizbot.ts"; // v105: bizOpen / handleBizBot kept in bizbot.ts but no longer called (X1)
 /** v105 (X1): v102 Business menu button ids that may still sit in old chats. */
 const BIZ_OLD_TAP = /^biz\.(menu|cat|catlink|ord|kh|sh|help|[por]\.[0-9a-f-]{36})$/;
@@ -298,6 +299,26 @@ export async function jobsFirst(m: { from: string; text: string; kind: string },
   if (w?.st) return true;
   const h = deps.hj ? await deps.hj.state(m.from).catch(() => null) : null;
   return !!h?.hj;
+}
+
+/** v133r2: is a step waiting for this number? Unknown counts as waiting (fail closed): no check wired, a check that
+ *  throws (at once or later), or one slower than PHARMA_BUSY_MS. */
+export const PHARMA_BUSY_MS = 2500;
+/** v133r4 (review 14 Dec): the role log may not hold up the Pharma button; it is waited for at most PHARMA_LOG_MS. */
+export const PHARMA_LOG_MS = 1500;
+export function pharmaBounded(p: Promise<unknown>, ms = PHARMA_LOG_MS): Promise<"ok" | "failed" | "slow"> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve("slow"), ms);
+    p.then(() => resolve("ok"), () => resolve("failed")).finally(() => clearTimeout(timer));
+  });
+}
+export function pharmaBusy(busy: ((n: string) => Promise<boolean>) | undefined, n: string, ms = PHARMA_BUSY_MS): Promise<boolean> {
+  if (!busy) return Promise.resolve(true);
+  return new Promise<boolean>((resolve) => {
+    const timer = setTimeout(() => resolve(true), ms);
+    Promise.resolve().then(() => busy(n)).then((b) => resolve(b === false ? false : true), () => resolve(true))
+      .finally(() => clearTimeout(timer));
+  });
 }
 
 export async function processRow(id: number, deps0: Deps, env: Env) {
@@ -630,22 +651,44 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         deps.log(id ? "voice_test_sent" : "voice_test_none");
         return voiceTestOut(lang === "en" ? "en" : "te", id);
       }
-      // v86 (#595): typed CHEMIST / కెమిస్ట్ keep their chat menu and add Rx Desk; RX / RX DESK send Rx Desk alone. Rx Desk is the
-      // Chemist AI reply (one-time signed-in link for a shop member) when it can be made, else the plain Rx Desk button.
-      if (CHEMIST_MENU_WORD.test(rid) || CHEMIST_DESK_WORD.test(rid)) {
-        // v130 (speed + one role): the role log runs alongside, and the reply is Rx Desk alone. Before v130 typed CHEMIST
-        // also walked the whole legacy chain (~25 saved-state reads, ~14 s) only to add the old chat menu above the link.
+      // v133 (owner FINAL DECISION 14 Dec 2026): Bharose Pharma entries. STOCK / BILLING, the chemist words, the 💊 row and
+      // "Hi <chemist word>" answer with ONE Bharose Pharma button and never fall back to the old Rx Desk destination.
+      // Explicit = the 💊 row tap or "Hi <chemist word>" (a wa.me link / QR start word; roleFromWords turns both into
+      // CHEM_AI_ROW): always answers, and a waiting step stays as it was (not cleared). A bare typed word is left to this
+      // number's waiting step when one is waiting, when the check fails or throws, when no check is wired, or when the
+      // check takes longer than PHARMA_BUSY_MS (fail closed, review 7690476574). Held numbers get nothing.
+      const rxNamed = /\brx\s*desk\b|\brxdesk\b|ఆర్ఎక్స్ డెస్క్/iu.test(rid0) || CHEMIST_DESK_WORD.test(rid0) || isRxDeskWord(rid0);
+      const explicitChem = rid === CHEM_AI_ROW && !rxNamed;
+      const pharmaScreen: PharmaScreen | null = pharmaWord(rid0) ??
+        (CHEMIST_OPENS === "pharma" && !rxNamed && (explicitChem || CHEMIST_MENU_WORD.test(rid0) || isChemAi(rid0)) ? "home" : null);
+      if (pharmaScreen) {
+        if (held.has(m.from)) return null;
+        const waiting = explicitChem ? false : await pharmaBusy(deps.chemai?.busy, m.from);
+        if (!waiting) {
+          if (pharmaScreen === "home" && deps.roleLog) {
+            const roleLog = deps.roleLog;
+            const done = await pharmaBounded(Promise.resolve().then(() => roleLog(m.from, "chemist")));
+            if (done !== "ok") deps.log(done === "slow" ? "role_log_slow" : "role_log_failed", { role: "chemist" });
+          }
+          deps.log("pharma_link", { screen: pharmaScreen });
+          return [pharmaOut(pharmaScreen, lang)];
+        }
+        deps.log("pharma_word_left_to_step", { screen: pharmaScreen });
+      }
+      // RX / RX DESK (and, on rollback CHEMIST_OPENS = "rxdesk", the chemist words): the Rx Desk reply as before.
+      if (!pharmaScreen && (CHEMIST_MENU_WORD.test(rid) || CHEMIST_DESK_WORD.test(rid))) {
+        // v130 (speed + one role): the role log runs alongside, and the reply is Rx Desk alone.
         const logged = deps.roleLog ? deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" })) : null;
         const busy = deps.chemai?.busy ? await deps.chemai.busy(m.from).catch(() => false) : false;
-        const ai = deps.chemai && !busy && !held.has(m.from) ? await chemistAi(m.from, lang, deps.chemai).catch(() => null) : null;
+        const ai = deps.chemai && !busy && !held.has(m.from) ? await rxDesk(m.from, lang, deps.chemai).catch(() => null) : null;
         const page = ai ?? roleScreen("hm.r.chemist", lang, appUrl);
         await logged;
         if (page) return page;
       }
-      // v87: 💊 Chemist AI — the role row, "Hi Chemist AI", or Chemist AI / 💊 (typed or spoken) → Rx Desk alone.
-      if (rid && deps.chemai && !held.has(m.from) && await wantsChemAi(m.from, rid, deps.chemai)) {
+      // v87: Chemist AI words / row (on rollback) and RX DESK names → the Rx Desk reply.
+      if (!pharmaScreen && rid && deps.chemai && !held.has(m.from) && await wantsChemAi(m.from, rid, deps.chemai)) {
         if (deps.roleLog) await deps.roleLog(m.from, "chemist").catch(() => deps.log("role_log_failed", { role: "chemist" }));
-        return await chemistAi(m.from, lang, deps.chemai);
+        return await rxDesk(m.from, lang, deps.chemai);
       }
       // v104: the 💊 My chemist row (or "Hi my chemist") is the MY CHEMIST word: one signed-in link to My shops.
       if (rid === "hm.r.mychemist" && deps.entry) {

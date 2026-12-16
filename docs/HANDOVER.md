@@ -605,6 +605,9 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
   - Deno 513 pass / 3 failures, the same three as the v130 baseline.
   - READY FOR REVIEW: #743 comment 7685699164.
   - WAITING: supervisor APPROVED DEPLOY + owner "Approved to write bot v133 to the bot database".
+- 14 Dec 2026 (Claude, same session): supervisor review 7688181878 REJECTED v133/#837 (it carried the v132 Health Jobs slice + migration; database CI failed; busy check not fail-closed). Replacement **v133r2 = PR #839**, head 2315f596, built from main (live v131-r2 source), Pharma only, no SQL. Package v133r2 sha 01d06ac4…67fd, client Oy, b64 md5 e08e19dd…6011 (built twice, identical). database + app CI green; Cloudflare "Workers Builds" fails on every branch (pre-existing). READY FOR REVIEW posted on #743 (comment 7688341591). Stored row `v133_b64` = rejected candidate, do not deploy. Loader still v193 → v131. WAITING: supervisor review of #839, then owner "apply" to store v133r2_b64, then APPROVED DEPLOY. Evidence: docs/evidence/v133r2-pharma-only.md.
+- 14 Dec 2026: owner "apply" → row `v133r2_b64` INSERTED in bot_code_store (md5 e08e19dd…6011, 265972 chars, decodes to sha 01d06ac4…67fd). Storage only: loader NOT switched, still v193 → v131. Owner "Yes, create the Android signing key" → key made (alias bharose, PKCS12, RSA 4096, to ~2057), public SHA-256 48:96:C0:8A:39:DE:64:9A:63:83:ED:8E:6E:FB:F5:0C:B3:D3:D7:65:E7:83:06:EC:9F:BF:65:DA:8C:3D:95:AF. Files handed to the owner privately; this proxy cannot write Actions secrets. WAITING-OWNER: add the 4 ANDROID_KEYSTORE_* / ANDROID_KEY_* repository secrets (GitHub → Settings → Secrets → Actions) and keep two backups of bharose-upload.jks. Then: assetlinks.json on each app host gets this fingerprint, and the download page + ANDROID bot word are built.
+- 14 Dec 2026 10:46 UTC: v133r3 → v133r4 (role log bounded). Owner "Apply v133r4 to the bot database only" → row `v133r4_b64` INSERTED, read back md5 2b7b1117…a4c1, code sha a9c0f3c5…d22c = PR #839 head 8ada22db. Live still v131 (loader version 195, code unchanged 3212b5c4…). Deploy/rollback steps + phone test sheet: docs/launch/V133R4-PHONE-TEST.md. WAITING: supervisor APPROVED DEPLOY for 8ada22db.
   - Branch claude/bot-v132-on-v130 is superseded; do not deploy v132.
 
   Also this day:
@@ -612,3 +615,15 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
   - Health Jobs device-caps: karimnagar-health-connect PR #7, open.
   - The Pharma QR codes and ?open handling are owned by the Pharma session (Medical-Store-Final-Complete). This session checked them independently.
   - Environment allows sridhar-2222.github.io (owner permitted).
+- 2026-12-14 (Claude): row `v133r4_b64` stored, package sha a9c0f3c5…, storage only. The loader is still v131. PR #840 head a60a9f0a: phone sheet with own-shop positive control and a wider rollback rule; CI bot/app/database green. Health Jobs (karimnagar-health-connect):
+  - PR #9: assetlinks.
+  - PR #10, cce8c253: recovery plan revised for supervisor review 7715373316.
+  - PR #11, 95f4c4e8: local synthetic backup/restore rehearsal PASS and node-server portable build. Nothing merged or deployed.
+  - WAITING-SUPERVISOR: APPROVED DEPLOY for #840.
+  - WAITING-OWNER: Health Jobs Cloud paused message; 4 Android signing secrets; PIN tab decision; merges for HJ #9 / #11.
+- 2026-12-15 (Claude): Health Jobs, synthetic only.
+  - PR #11 at 6c20dd14 (CI run 49438680337 green): rollback reverse delta, PostgREST API checks (65), 139 SET ROLE checks, 27 fingerprint negative controls.
+  - PR #10 at e5f22d80: sequence claim fixed; export-access gate added.
+  - Docker images cannot be pulled from this session (CDN not allowed). Local Supabase (storage, gateway, mock bot RPC, end-to-end) is the next slice, as a CI job.
+  - Temple is owned by the Temple session, not this one.
+  - Nothing merged or deployed.
