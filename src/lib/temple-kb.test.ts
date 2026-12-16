@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { DOORS, TITLES, VIEWS } from "./sanatana";
 import {
   MA_GUDI_NAME,
+  mapSearchUrl,
+  webSearchUrl,
   expShareText,
   placeFromUrl,
   placeLink,
@@ -182,5 +184,32 @@ describe("share and listen text (16 Dec 2026)", () => {
     expect(t).toContain("కొండగట్టు");
     expect(t).toContain("…");
     expect(t).toContain("v=magudi");
+  });
+});
+
+describe("temple descriptions (16 Dec 2026)", () => {
+  const about = JSON.parse(readFileSync("src/data/temple-about.te.json", "utf8")) as Record<
+    string,
+    string
+  >;
+  const kb = JSON.parse(readFileSync("docs/sanatana/db/temple-knowledge.json", "utf8")) as {
+    places: { id: string }[];
+  };
+  test("every temple has a description of at least 5 sentences", () => {
+    for (const p of kb.places) {
+      expect(about[p.id]).toBeTruthy();
+      expect((about[p.id].match(/[.!?]/g) ?? []).length).toBeGreaterThanOrEqual(5);
+    }
+  });
+  test("no phone numbers or medicine words in descriptions", () => {
+    for (const t of Object.values(about))
+      expect(/\d{10}|tablet|medicine|మందు/i.test(t)).toBe(false);
+  });
+  test("listen reads name plus description; web search links for temples not in our list", () => {
+    expect(
+      placeSpeech({ name_te: "బాసర", deity_te: null, state_te: null, summary_te: null }, "వివరం."),
+    ).toBe("బాసర. వివరం.");
+    expect(webSearchUrl("చిల్కూరు")).toContain("google.com/search?q=");
+    expect(mapSearchUrl("చిల్కూరు")).toContain("google.com/maps/search");
   });
 });

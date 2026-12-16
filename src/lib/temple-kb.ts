@@ -254,12 +254,24 @@ export function expShareText(
     .filter(Boolean)
     .join("\n");
 }
+/** Text read aloud: the temple name and its short description (src/data/temple-about.te.json). */
 export const placeSpeech = (
-  p: Pick<KbPlace, "name_te" | "deity_te" | "place_en" | "state_te" | "summary_te">,
+  p: Pick<KbPlace, "name_te" | "deity_te" | "state_te" | "summary_te">,
+  about?: string | null,
 ) =>
-  [p.name_te, p.deity_te ? `దైవం ${p.deity_te}` : null, p.state_te, p.summary_te]
-    .filter(Boolean)
-    .join(". ");
+  about
+    ? `${p.name_te}. ${about}`
+    : [p.name_te, p.deity_te ? `దైవం ${p.deity_te}` : null, p.state_te, p.summary_te]
+        .filter(Boolean)
+        .join(". ");
+/** About 5 sentences per temple, built by scripts/temple-about-build.py from our collected data. Loaded only when a temple opens. */
+export const loadAbout = () =>
+  import("@/data/temple-about.te.json").then((m) => m.default as Record<string, string>);
+/** For a temple not in our list: search the web or the map by the name the person typed or said. */
+export const webSearchUrl = (q: string) =>
+  `https://www.google.com/search?q=${encodeURIComponent(`${q.trim()} temple`)}`;
+export const mapSearchUrl = (q: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${q.trim()} temple`)}`;
 export const expSpeech = (e: Pick<Experience, "temple_name" | "deity" | "body">) =>
   [e.temple_name, e.deity, e.body].filter(Boolean).join(". ");
 /** ?p=<place id> opens that place directly (shared links). */
