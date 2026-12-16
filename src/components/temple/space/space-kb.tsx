@@ -26,6 +26,8 @@ import {
   type KbPlace,
   type KbPlaceFull,
 } from "@/lib/temple-kb";
+import type { View } from "@/lib/sanatana";
+import { VoiceBar } from "./space-app-tools";
 import { Card, Empty, FIELD, GO, Row, SOFT } from "./space-ui";
 import { BigButton, ListenButton, SearchBox, ShareButton, useBigText } from "./space-tools";
 
@@ -39,8 +41,13 @@ export function KbView({ keyId }: { keyId: string | null }) {
   const big = useBigText();
   // A shared link (?p=<place id>) opens that temple straight away.
   useEffect(() => {
+    const u = new URLSearchParams(window.location.search);
     const p = placeFromUrl(window.location.search);
+    const g = u.get("g");
     if (p) setOpen({ kind: "place", id: p });
+    else if (g && /^[a-z0-9][a-z0-9-]{1,59}$/.test(g)) setOpen({ kind: "group", id: g });
+    const q0 = u.get("q");
+    if (q0) setQ(q0.slice(0, 60));
   }, []);
   const editor = useQuery({
     queryKey: ["kb-editor", keyId],
@@ -461,5 +468,75 @@ function EditorBox({ keyId, place }: { keyId: string; place: KbPlaceFull }) {
         </p>
       )}
     </Card>
+  );
+}
+
+/** Open the temple lists screen with a search (q) or one list (g) already open. */
+export function openKb(go: (v: View) => void, args: { q?: string; g?: string }) {
+  go("kbgroups");
+  const u = new URL(window.location.href);
+  if (args.q) u.searchParams.set("q", args.q);
+  if (args.g) u.searchParams.set("g", args.g);
+  window.history.replaceState(null, "", u.toString());
+}
+
+/** పుణ్యక్షేత్రాలు header (owner, 16 Dec 2026): 🔊 reads what is here, 🎤 opens a screen or searches a temple name. */
+export function YatraTalk({
+  go,
+  onSignIn,
+  onLocation,
+}: {
+  go: (v: View) => void;
+  onSignIn: () => void;
+  onLocation: () => void;
+}) {
+  const counts = useQuery({ queryKey: ["kb-counts"], queryFn: () => kbRead<KbCounts>("counts") });
+  const groups = useQuery({
+    queryKey: ["kb-groups", false],
+    queryFn: () => kbRead<KbGroupRow[]>("groups"),
+  });
+  const kinds = (groups.data ?? [])
+    .filter((g) => g.kind === "traditional")
+    .map((g) => g.name_te.replace(/\s*\(.*?\)/g, ""));
+  const speech = [
+    "పుణ్యక్షేత్రాల విభాగానికి స్వాగతం",
+    `ఇక్కడ ${counts.data?.places ?? "వందల"} క్షేత్రాల వివరాలు ఉన్నాయి`,
+    kinds.length ? `యాత్రల రకాలు: ${kinds.slice(0, 8).join(", ")}, ఇంకా మరెన్నో` : null,
+    "మైక్ నొక్కి ఏ గుడి పేరైనా చెప్పండి, ఆ గుడి వివరాలు చూపిస్తాం",
+  ]
+    .filter(Boolean)
+    .join(". ");
+  return (
+    <VoiceBar
+      go={go}
+      onSignIn={onSignIn}
+      onLocation={onLocation}
+      yatra={{ speech, onUnknown: (heard) => openKb(go, { q: heard }) }}
+    />
+  );
+}
+
+/** The later part of the పుణ్యక్షేత్రాలు screen: every traditional pilgrimage list with its count. */
+export function YatraKinds({ go }: { go: (v: View) => void }) {
+  const groups = useQuery({
+    queryKey: ["kb-groups", false],
+    queryFn: () => kbRead<KbGroupRow[]>("groups"),
+  });
+  const list = (groups.data ?? []).filter((g) => g.kind === "traditional");
+  if (!list.length) return null;
+  return (
+    <section className="mt-6 space-y-2">
+      <h2 className="text-xl font-bold">🕉 యాత్రల రకాలు</h2>
+      {list.map((g) => (
+        <Row
+          key={g.id}
+          icon="🛕"
+          label={g.name_te}
+          sub={`${g.members} క్షేత్రాలు${g.expected_count && g.members < g.expected_count ? ` (మొత్తం ${g.expected_count}లో)` : ""}`}
+          onClick={() => openKb(go, { g: g.id })}
+        />
+      ))}
+      <Row icon="📍" label="రాష్ట్రాలు, జిల్లాల వారీ · మరిన్ని" onClick={() => go("kbgroups")} />
+    </section>
   );
 }
