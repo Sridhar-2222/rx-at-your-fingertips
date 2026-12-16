@@ -6,7 +6,7 @@ import { PALETTES } from "@/lib/sanatana";
 import { DISCOVERY_PARENT } from "./discover-closed";
 import { Card, Empty, GO, SOFT, FIELD, vars } from "./space/space-ui";
 import {
-  DISCOVERY_NAME, discoveryCounts, groupsInOrder, groupsOfTemple, hasDirections, isListVariant, mapUrl, samePlaceAs, photoSearchUrl, routeUrl, searchTemples, templeById, MA_GUDI_NAME,
+  DISCOVERY_NAME, discoveryCounts, groupsInOrder, groupsOfTemple, hasDirections, isListVariant, mapUrl, samePlaceAs, photoSearchUrl, routeUrl, searchTemples, templeById, MA_GUDI_NAME, visitFor,
 } from "@/lib/temple-discovery";
 
 const KIND_TE = { traditional: "సంప్రదాయ జాబితా", regional: "ప్రాంతీయ", curated: "ఎంపిక చేసినది" } as const;
@@ -34,7 +34,7 @@ export function DiscoverPage() {
         </header>
         <main className="space-y-4 px-4 py-4">
           <div data-draft-banner className="rounded-xl border border-dashed border-[var(--line)] px-3 py-2 text-sm">
-            సమీక్షలో ఉన్న ప్రాథమిక జాబితా. ఇంకా ఏ వివరమూ ధృవీకరించలేదు ({counts.staged} దేవాలయాలు). ఫోటోలు, దూరాలు ఇవ్వలేదు. · Draft list under review; nothing verified yet.
+            సమీక్షలో ఉన్న ప్రాథమిక జాబితా. క్షేత్ర రికార్డులు సమీక్షలో ఉన్నాయి ({counts.staged}). ప్రయాణానికి అధికారిక మూల లింకులు కొన్ని జోడించాం; ఫోటోలు, దూరాలు, లైవ్ బుకింగ్ లభ్యత నిర్ధారించలేదు.
           </div>
           {open ? (
             <Detail id={open.id} photo={photo} onPhoto={() => setPhoto(true)} onOpen={(i) => { setPhoto(false); setOpenId(i); }} />
@@ -77,6 +77,7 @@ export function DiscoverPage() {
 function Detail({ id, photo, onPhoto, onOpen }: { id: string; photo: boolean; onPhoto: () => void; onOpen: (id: string) => void }) {
   const t = templeById(id)!;
   const lists = groupsOfTemple(id);
+  const visit=visitFor(t);
   return (
     <Card className="space-y-3">
       <h2 className="text-2xl font-bold">{t.te}</h2>
@@ -91,6 +92,32 @@ function Detail({ id, photo, onPhoto, onOpen }: { id: string; photo: boolean; on
           {samePlaceAs(t).map((o) => <button key={o.id} className="underline" onClick={() => onOpen(o.id)}>{o.te}</button>)}
         </div>
       )}
+      {t.knowledge && <section className="space-y-2 rounded-xl border border-[var(--line)] p-3">
+        <h3 className="font-bold">క్షేత్ర విశిష్టత</h3>
+        <p>{t.knowledge.deity_te}</p><p>{t.knowledge.summary_te}</p><p>{t.knowledge.significance_te}</p>
+        <p className="text-xs opacity-70">సంప్రదాయ సమాచారం · పాఠ సమీక్ష పెండింగ్</p>
+        <details className="text-xs"><summary>మూల సూచన</summary>{t.knowledge.source}</details>
+      </section>}
+      {visit && <section className="space-y-3 rounded-xl border border-[var(--line)] p-3" aria-label="క్షేత్ర యాత్ర ప్యాకేజీ">
+        <h3 className="text-lg font-bold">క్షేత్ర యాత్ర ప్యాకేజీ</h3>
+        <p className="text-xs opacity-75">అధికారిక వనరుల పరిశోధన: {visit.checkedOn} · ప్రత్యక్ష బుకింగ్ లభ్యత లేదా ఫోన్ కాల్ ధృవీకరణ కాదు.</p>
+        {visit.review==="location_unresolved" ? <p>క్షేత్ర స్థానం నిర్ధారణ కాలేదు. ప్రయాణం లేదా వసతి సూచనలు ఇవ్వడం లేదు.</p> : <>
+          {t.visit?.sharedVisit && <p className="text-sm">ఒకే ఆలయ ప్రాంగణానికి సంబంధించిన ప్రయాణ, వసతి సమాచారం.</p>}
+          <p>{t.visit?.sharedVisit?t.visit.access_te:visit.access_te}</p>
+          {visit.links.length>0 && <div className="space-y-2"><h4 className="font-semibold">దర్శనం · వసతి · స్థానిక సమాచారం</h4>{visit.links.map(l=><a key={l.url} className={SOFT+" block"} href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>)}</div>}
+          {visit.contacts.length>0 && <div className="space-y-2"><h4 className="font-semibold">ప్రచురించిన సంప్రదింపు నంబర్లు</h4>{visit.contacts.map(p=><div key={p.number}><a className="underline" href={"tel:"+p.number}>{p.label} · {p.number}</a> <a className="text-xs underline" href={p.source} target="_blank" rel="noopener noreferrer">మూలం</a></div>)}</div>}
+          {visit.nearby.length>0 && <div><h4 className="font-semibold">పరిసర సందర్శన స్థలాలు</h4><ul className="list-disc pl-5">{visit.nearby.map(n=><li key={n}>{n}</li>)}</ul></div>}
+          <details><summary className="font-semibold">ప్రయాణం, హోటళ్లు, గైడ్లు — బాహ్య సేవలు</summary>
+            <div className="mt-2 grid gap-2">
+              <a className={SOFT} href="https://www.irctc.co.in/" target="_blank" rel="noopener noreferrer">రైలు — IRCTC</a>
+              <a className={SOFT} href="https://www.redbus.in/" target="_blank" rel="noopener noreferrer">బస్సులు — redBus</a>
+              <a className={SOFT} href="https://www.booking.com/" target="_blank" rel="noopener noreferrer">హోటళ్లు — Booking.com (ప్రాంతం ఎంచుకోండి)</a>
+              <a className={SOFT} href="https://www.incredibleindia.gov.in/en" target="_blank" rel="noopener noreferrer">పర్యాటక సేవలు, గైడ్ల సమాచారం</a>
+              <p className="text-xs">స్థానిక గైడ్లు, టాక్సీ నంబర్లు, ధరలు ఇంకా ప్రత్యేకంగా ధృవీకరించలేదు. బయట సేవల్లో నగరాన్ని ఎంచుకోండి; ఆలయ సేవలకు అధికారిక లింకులే వాడండి.</p>
+            </div>
+          </details>
+        </>}
+      </section>}
       {photo ? (
         (
           <div className="rounded-xl border border-dashed border-[var(--line)] p-4 text-center text-sm">
