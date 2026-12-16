@@ -1,0 +1,940 @@
+{
+  "version": "7.1",
+  "screens": [
+    {
+      "id": "MENU",
+      "title": "Rx Fingertip",
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextSubheading",
+            "text": "మీకు ఏం కావాలి? ఒకటి నొక్కండి."
+          },
+          {
+            "type": "NavigationList",
+            "name": "menu",
+            "list-items": [
+              {
+                "id": "seeker",
+                "main-content": {
+                  "title": "👷 పని / ఉద్యోగం కావాలి",
+                  "description": "పని కోసం నమోదు"
+                },
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": {
+                    "type": "screen",
+                    "name": "SEEKER"
+                  },
+                  "payload": {}
+                }
+              },
+              {
+                "id": "employer",
+                "main-content": {
+                  "title": "📢 పనివారు కావాలి",
+                  "description": "పని ఇచ్చేవారి నమోదు"
+                },
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": {
+                    "type": "screen",
+                    "name": "EMPLOYER"
+                  },
+                  "payload": {}
+                }
+              },
+              {
+                "id": "temple_group",
+                "main-content": {
+                  "title": "🛕 గుడి గ్రూప్",
+                  "description": "మీ గుడి / భక్తుల గ్రూప్‌లో చేరండి"
+                },
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": {
+                    "type": "screen",
+                    "name": "TEMPLE_GROUP"
+                  },
+                  "payload": {}
+                }
+              },
+              {
+                "id": "temple_ai",
+                "main-content": {
+                  "title": "🙏 గుడి AI",
+                  "description": "గుడి గురించి ఒక ప్రశ్న అడగండి"
+                },
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": {
+                    "type": "screen",
+                    "name": "TEMPLE_AI"
+                  },
+                  "payload": {}
+                }
+              },
+              {
+                "id": "chemist",
+                "main-content": {
+                  "title": "💊 భరోసే ఫార్మా (కెమిస్ట్)",
+                  "description": "మెడికల్ షాప్ నమోదు"
+                },
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": {
+                    "type": "screen",
+                    "name": "CHEMIST"
+                  },
+                  "payload": {}
+                }
+              },
+              {
+                "id": "patient",
+                "main-content": {
+                  "title": "🧑‍⚕️ పేషెంట్",
+                  "description": "పేషెంట్‌గా నమోదు"
+                },
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": {
+                    "type": "screen",
+                    "name": "PATIENT"
+                  },
+                  "payload": {}
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "SEEKER",
+      "title": "పని కోసం నమోదు",
+      "terminal": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "మీ ఫోన్ నంబర్ మీరు ఒప్పుకున్నాకే ఇతరులకు కనిపిస్తుంది."
+          },
+          {
+            "type": "TextInput",
+            "name": "name",
+            "label": "మీ పేరు",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "age",
+            "label": "వయసు",
+            "input-type": "number",
+            "required": false,
+            "helper-text": "18 నుండి 70"
+          },
+          {
+            "type": "TextInput",
+            "name": "village",
+            "label": "ఊరు / ఏరియా",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "Dropdown",
+            "name": "work",
+            "label": "ఏ పని చేస్తారు?",
+            "required": true,
+            "data-source": [
+              {
+                "id": "build",
+                "title": "🧱 కట్టడం పని"
+              },
+              {
+                "id": "paint",
+                "title": "🎨 పెయింటింగ్"
+              },
+              {
+                "id": "carpenter",
+                "title": "🪚 వడ్రంగి పని"
+              },
+              {
+                "id": "electric",
+                "title": "💡 ఎలక్ట్రికల్"
+              },
+              {
+                "id": "plumb",
+                "title": "🚰 ప్లంబింగ్"
+              },
+              {
+                "id": "farm",
+                "title": "🌾 పొలం పని"
+              },
+              {
+                "id": "loading",
+                "title": "📦 లోడింగ్ / అన్‌లోడింగ్"
+              },
+              {
+                "id": "house",
+                "title": "🧹 ఇంటి పని"
+              },
+              {
+                "id": "cook",
+                "title": "🍳 వంట / హోటల్"
+              },
+              {
+                "id": "shop",
+                "title": "🏪 షాప్ పని"
+              },
+              {
+                "id": "driver",
+                "title": "🚙 డ్రైవర్"
+              },
+              {
+                "id": "welder",
+                "title": "🔥 వెల్డింగ్"
+              },
+              {
+                "id": "tiles",
+                "title": "🟫 టైల్స్ / మార్బుల్"
+              },
+              {
+                "id": "tailor",
+                "title": "🧵 టైలరింగ్"
+              },
+              {
+                "id": "watchman",
+                "title": "🛡️ వాచ్‌మెన్"
+              },
+              {
+                "id": "garden",
+                "title": "🌳 తోట పని"
+              },
+              {
+                "id": "clean",
+                "title": "🧽 క్లీనింగ్"
+              },
+              {
+                "id": "delivery",
+                "title": "🛵 డెలివరీ"
+              },
+              {
+                "id": "mechanic",
+                "title": "🔧 మెకానిక్"
+              },
+              {
+                "id": "ac",
+                "title": "❄️ AC / ఫ్రిజ్ రిపేర్"
+              },
+              {
+                "id": "catering",
+                "title": "🍲 క్యాటరింగ్ / వడ్డన"
+              },
+              {
+                "id": "tent",
+                "title": "⛺ టెంట్ / డెకరేషన్"
+              },
+              {
+                "id": "cattle",
+                "title": "🐄 పశువుల పని"
+              },
+              {
+                "id": "care",
+                "title": "👶 పిల్లలు / పెద్దల సంరక్షణ"
+              },
+              {
+                "id": "rodbend",
+                "title": "🔩 రాడ్ బెండింగ్"
+              },
+              {
+                "id": "pop",
+                "title": "🏠 POP / సీలింగ్"
+              },
+              {
+                "id": "glass",
+                "title": "🪟 గ్లాస్ / అల్యూమినియం"
+              },
+              {
+                "id": "borewell",
+                "title": "🕳️ బోర్‌వెల్ పని"
+              },
+              {
+                "id": "granite",
+                "title": "🪨 గ్రానైట్ పని"
+              },
+              {
+                "id": "brick",
+                "title": "🧱 ఇటుక బట్టీ"
+              },
+              {
+                "id": "quarry",
+                "title": "⛏️ క్వారీ / రాళ్ల పని"
+              },
+              {
+                "id": "tractor",
+                "title": "🚜 ట్రాక్టర్ పని"
+              },
+              {
+                "id": "jcb",
+                "title": "🏗️ JCB ఆపరేటర్"
+              },
+              {
+                "id": "cotton",
+                "title": "☁️ పత్తి ఏరడం"
+              },
+              {
+                "id": "spray",
+                "title": "🌿 స్ప్రే పని"
+              },
+              {
+                "id": "poultry",
+                "title": "🐔 కోళ్ల ఫారం"
+              },
+              {
+                "id": "fish",
+                "title": "🐟 చేపల పని"
+              },
+              {
+                "id": "beedi",
+                "title": "🚬 బీడీ పని"
+              },
+              {
+                "id": "weaver",
+                "title": "🧶 చేనేత / మగ్గం"
+              },
+              {
+                "id": "barber",
+                "title": "💈 బార్బర్ / సెలూన్"
+              },
+              {
+                "id": "iron",
+                "title": "👔 ఇస్త్రీ / లాండ్రీ"
+              },
+              {
+                "id": "beauty",
+                "title": "💄 బ్యూటీ పార్లర్"
+              },
+              {
+                "id": "mobile",
+                "title": "📱 మొబైల్ రిపేర్"
+              },
+              {
+                "id": "photo",
+                "title": "📷 ఫోటో / వీడియో"
+              },
+              {
+                "id": "computer",
+                "title": "💻 కంప్యూటర్ / DTP"
+              },
+              {
+                "id": "petrol",
+                "title": "⛽ పెట్రోల్ బంక్"
+              },
+              {
+                "id": "packing",
+                "title": "📦 ప్యాకింగ్ పని"
+              },
+              {
+                "id": "sales",
+                "title": "🗣️ సేల్స్ / మార్కెటింగ్"
+              },
+              {
+                "id": "puncture",
+                "title": "🛞 టైర్ / పంక్చర్"
+              },
+              {
+                "id": "any",
+                "title": "👍 ఏ పని అయినా"
+              },
+              {
+                "id": "other",
+                "title": "➕ వేరే పని"
+              },
+              {
+                "id": "today",
+                "title": "ఈరోజు"
+              },
+              {
+                "id": "tomorrow",
+                "title": "రేపు"
+              },
+              {
+                "id": "daily",
+                "title": "ప్రతి రోజు"
+              },
+              {
+                "id": "qualified",
+                "title": "🎓 చదువుతో ఉద్యోగం"
+              },
+              {
+                "id": "professional",
+                "title": "💼 ప్రొఫెషనల్"
+              },
+              {
+                "id": "business",
+                "title": "🤝 వ్యాపార అవకాశాలు"
+              }
+            ]
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "avail",
+            "label": "ఎప్పుడు పనికి రాగలరు?",
+            "required": true,
+            "data-source": [
+              {
+                "id": "today",
+                "title": "ఈ రోజు"
+              },
+              {
+                "id": "tomorrow",
+                "title": "రేపు"
+              },
+              {
+                "id": "daily",
+                "title": "రోజూ"
+              }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "నమోదు చేయండి",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "form": "pn_signup",
+                "name": "${form.name}",
+                "age": "${form.age}",
+                "village": "${form.village}",
+                "work": "${form.work}",
+                "avail": "${form.avail}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "EMPLOYER",
+      "title": "పనివారు కావాలి",
+      "terminal": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "మీ ఫోన్ నంబర్ మీరు ఒప్పుకున్నాకే ఇతరులకు కనిపిస్తుంది."
+          },
+          {
+            "type": "TextInput",
+            "name": "name",
+            "label": "మీ పేరు / సంస్థ పేరు",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "village",
+            "label": "ఊరు / ఏరియా",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "Dropdown",
+            "name": "work",
+            "label": "ఏ పని కోసం?",
+            "required": true,
+            "data-source": [
+              {
+                "id": "build",
+                "title": "🧱 కట్టడం పని"
+              },
+              {
+                "id": "paint",
+                "title": "🎨 పెయింటింగ్"
+              },
+              {
+                "id": "carpenter",
+                "title": "🪚 వడ్రంగి పని"
+              },
+              {
+                "id": "electric",
+                "title": "💡 ఎలక్ట్రికల్"
+              },
+              {
+                "id": "plumb",
+                "title": "🚰 ప్లంబింగ్"
+              },
+              {
+                "id": "farm",
+                "title": "🌾 పొలం పని"
+              },
+              {
+                "id": "loading",
+                "title": "📦 లోడింగ్ / అన్‌లోడింగ్"
+              },
+              {
+                "id": "house",
+                "title": "🧹 ఇంటి పని"
+              },
+              {
+                "id": "cook",
+                "title": "🍳 వంట / హోటల్"
+              },
+              {
+                "id": "shop",
+                "title": "🏪 షాప్ పని"
+              },
+              {
+                "id": "driver",
+                "title": "🚙 డ్రైవర్"
+              },
+              {
+                "id": "welder",
+                "title": "🔥 వెల్డింగ్"
+              },
+              {
+                "id": "tiles",
+                "title": "🟫 టైల్స్ / మార్బుల్"
+              },
+              {
+                "id": "tailor",
+                "title": "🧵 టైలరింగ్"
+              },
+              {
+                "id": "watchman",
+                "title": "🛡️ వాచ్‌మెన్"
+              },
+              {
+                "id": "garden",
+                "title": "🌳 తోట పని"
+              },
+              {
+                "id": "clean",
+                "title": "🧽 క్లీనింగ్"
+              },
+              {
+                "id": "delivery",
+                "title": "🛵 డెలివరీ"
+              },
+              {
+                "id": "mechanic",
+                "title": "🔧 మెకానిక్"
+              },
+              {
+                "id": "ac",
+                "title": "❄️ AC / ఫ్రిజ్ రిపేర్"
+              },
+              {
+                "id": "catering",
+                "title": "🍲 క్యాటరింగ్ / వడ్డన"
+              },
+              {
+                "id": "tent",
+                "title": "⛺ టెంట్ / డెకరేషన్"
+              },
+              {
+                "id": "cattle",
+                "title": "🐄 పశువుల పని"
+              },
+              {
+                "id": "care",
+                "title": "👶 పిల్లలు / పెద్దల సంరక్షణ"
+              },
+              {
+                "id": "rodbend",
+                "title": "🔩 రాడ్ బెండింగ్"
+              },
+              {
+                "id": "pop",
+                "title": "🏠 POP / సీలింగ్"
+              },
+              {
+                "id": "glass",
+                "title": "🪟 గ్లాస్ / అల్యూమినియం"
+              },
+              {
+                "id": "borewell",
+                "title": "🕳️ బోర్‌వెల్ పని"
+              },
+              {
+                "id": "granite",
+                "title": "🪨 గ్రానైట్ పని"
+              },
+              {
+                "id": "brick",
+                "title": "🧱 ఇటుక బట్టీ"
+              },
+              {
+                "id": "quarry",
+                "title": "⛏️ క్వారీ / రాళ్ల పని"
+              },
+              {
+                "id": "tractor",
+                "title": "🚜 ట్రాక్టర్ పని"
+              },
+              {
+                "id": "jcb",
+                "title": "🏗️ JCB ఆపరేటర్"
+              },
+              {
+                "id": "cotton",
+                "title": "☁️ పత్తి ఏరడం"
+              },
+              {
+                "id": "spray",
+                "title": "🌿 స్ప్రే పని"
+              },
+              {
+                "id": "poultry",
+                "title": "🐔 కోళ్ల ఫారం"
+              },
+              {
+                "id": "fish",
+                "title": "🐟 చేపల పని"
+              },
+              {
+                "id": "beedi",
+                "title": "🚬 బీడీ పని"
+              },
+              {
+                "id": "weaver",
+                "title": "🧶 చేనేత / మగ్గం"
+              },
+              {
+                "id": "barber",
+                "title": "💈 బార్బర్ / సెలూన్"
+              },
+              {
+                "id": "iron",
+                "title": "👔 ఇస్త్రీ / లాండ్రీ"
+              },
+              {
+                "id": "beauty",
+                "title": "💄 బ్యూటీ పార్లర్"
+              },
+              {
+                "id": "mobile",
+                "title": "📱 మొబైల్ రిపేర్"
+              },
+              {
+                "id": "photo",
+                "title": "📷 ఫోటో / వీడియో"
+              },
+              {
+                "id": "computer",
+                "title": "💻 కంప్యూటర్ / DTP"
+              },
+              {
+                "id": "petrol",
+                "title": "⛽ పెట్రోల్ బంక్"
+              },
+              {
+                "id": "packing",
+                "title": "📦 ప్యాకింగ్ పని"
+              },
+              {
+                "id": "sales",
+                "title": "🗣️ సేల్స్ / మార్కెటింగ్"
+              },
+              {
+                "id": "puncture",
+                "title": "🛞 టైర్ / పంక్చర్"
+              },
+              {
+                "id": "any",
+                "title": "👍 ఏ పని అయినా"
+              },
+              {
+                "id": "other",
+                "title": "➕ వేరే పని"
+              },
+              {
+                "id": "today",
+                "title": "ఈరోజు"
+              },
+              {
+                "id": "tomorrow",
+                "title": "రేపు"
+              },
+              {
+                "id": "daily",
+                "title": "ప్రతి రోజు"
+              },
+              {
+                "id": "qualified",
+                "title": "🎓 చదువుతో ఉద్యోగం"
+              },
+              {
+                "id": "professional",
+                "title": "💼 ప్రొఫెషనల్"
+              },
+              {
+                "id": "business",
+                "title": "🤝 వ్యాపార అవకాశాలు"
+              }
+            ]
+          },
+          {
+            "type": "TextInput",
+            "name": "count",
+            "label": "ఎంత మంది కావాలి?",
+            "input-type": "number",
+            "required": true
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "when",
+            "label": "ఎప్పుడు కావాలి?",
+            "required": true,
+            "data-source": [
+              {
+                "id": "today",
+                "title": "ఈ రోజు"
+              },
+              {
+                "id": "tomorrow",
+                "title": "రేపు"
+              },
+              {
+                "id": "later",
+                "title": "తర్వాత"
+              }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "పంపండి",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "form": "employer_signup",
+                "name": "${form.name}",
+                "village": "${form.village}",
+                "work": "${form.work}",
+                "count": "${form.count}",
+                "when": "${form.when}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "TEMPLE_GROUP",
+      "title": "గుడి గ్రూప్",
+      "terminal": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextInput",
+            "name": "name",
+            "label": "మీ పేరు",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "temple",
+            "label": "గుడి పేరు",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "village",
+            "label": "ఊరు",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "role",
+            "label": "మీరు ఎవరు?",
+            "required": true,
+            "data-source": [
+              {
+                "id": "devotee",
+                "title": "భక్తుడు / భక్తురాలు"
+              },
+              {
+                "id": "pujari",
+                "title": "పూజారి"
+              },
+              {
+                "id": "committee",
+                "title": "ఆలయ కమిటీ"
+              }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "పంపండి",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "form": "temple_group",
+                "name": "${form.name}",
+                "temple": "${form.temple}",
+                "village": "${form.village}",
+                "role": "${form.role}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "TEMPLE_AI",
+      "title": "గుడి AI",
+      "terminal": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "గుడి, పూజ, పండుగ సమయాల గురించి అడగండి. జవాబు ఈ చాట్‌లో వస్తుంది."
+          },
+          {
+            "type": "TextInput",
+            "name": "temple",
+            "label": "గుడి పేరు (ఉంటే)",
+            "input-type": "text",
+            "required": false,
+            "max-chars": 40
+          },
+          {
+            "type": "TextArea",
+            "name": "question",
+            "label": "మీ ప్రశ్న",
+            "required": true,
+            "max-length": 300
+          },
+          {
+            "type": "Footer",
+            "label": "అడగండి",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "form": "temple_ask",
+                "temple": "${form.temple}",
+                "question": "${form.question}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CHEMIST",
+      "title": "భరోసే ఫార్మా",
+      "terminal": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "మెడికల్ షాప్ నమోదు మాత్రమే. స్టాక్, బిల్లులు భరోసే ఫార్మాలోనే."
+          },
+          {
+            "type": "TextInput",
+            "name": "shop",
+            "label": "షాప్ పేరు",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "name",
+            "label": "యజమాని పేరు",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "village",
+            "label": "ఊరు / ఏరియా",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "Footer",
+            "label": "పంపండి",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "form": "chemist_signup",
+                "shop": "${form.shop}",
+                "name": "${form.name}",
+                "village": "${form.village}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "PATIENT",
+      "title": "పేషెంట్ నమోదు",
+      "terminal": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "పేరు, ఊరు మాత్రమే. ఆరోగ్య వివరాలు ఇక్కడ అడగము."
+          },
+          {
+            "type": "TextInput",
+            "name": "name",
+            "label": "మీ పేరు",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "village",
+            "label": "ఊరు / ఏరియా",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "Footer",
+            "label": "పంపండి",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "form": "patient_signup",
+                "name": "${form.name}",
+                "village": "${form.village}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

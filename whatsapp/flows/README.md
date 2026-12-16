@@ -18,3 +18,10 @@ and tested after the Flow is published and its Flow ID is known. Regenerate afte
 3. In the editor, replace all JSON with the contents of `job-seeker-signup.json`. Check the preview on the right.
 4. Save → Publish. (A published Flow cannot be edited; changes need a new Flow.)
 5. Send the Flow ID (a number shown on the Flow's page) to CLAUDE X. Never send tokens or keys.
+
+## rx-fingertip.json (owner, 16 Dec 2026: one "Rx Fingertip" form with all sections; "Also add temple AI")
+
+Replaces job-seeker-signup.json as the one Flow to publish. MENU screen (NavigationList) → SEEKER (form pn_signup),
+EMPLOYER (employer_signup), TEMPLE_GROUP (temple_group), TEMPLE_AI (temple_ask: a question, answered in chat),
+CHEMIST (chemist_signup: shop, owner, area only), PATIENT (patient_signup: name, area only). No health, medicine,
+stock or bill fields. Publish as `rx_fingertip`, category Sign up. Regenerate after changing WORKS.
