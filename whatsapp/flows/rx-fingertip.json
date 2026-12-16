@@ -14,49 +14,19 @@
           },
           {
             "type": "NavigationList",
-            "name": "menu",
+            "name": "menu_menu",
             "list-items": [
               {
-                "id": "seeker",
+                "id": "work",
                 "main-content": {
-                  "title": "👷 పని / ఉద్యోగం కావాలి",
-                  "description": "పని కోసం నమోదు"
+                  "title": "💼 పని & బిజినెస్",
+                  "description": "పని, ఉద్యోగం, బిజినెస్ గ్రూప్"
                 },
                 "on-click-action": {
                   "name": "navigate",
                   "next": {
                     "type": "screen",
-                    "name": "SEEKER"
-                  },
-                  "payload": {}
-                }
-              },
-              {
-                "id": "employer",
-                "main-content": {
-                  "title": "📢 పనివారు కావాలి",
-                  "description": "పని ఇచ్చేవారి నమోదు"
-                },
-                "on-click-action": {
-                  "name": "navigate",
-                  "next": {
-                    "type": "screen",
-                    "name": "EMPLOYER"
-                  },
-                  "payload": {}
-                }
-              },
-              {
-                "id": "temple_group",
-                "main-content": {
-                  "title": "🛕 గుడి గ్రూప్",
-                  "description": "మీ గుడి / భక్తుల గ్రూప్‌లో చేరండి"
-                },
-                "on-click-action": {
-                  "name": "navigate",
-                  "next": {
-                    "type": "screen",
-                    "name": "TEMPLE_GROUP"
+                    "name": "WORK_MENU"
                   },
                   "payload": {}
                 }
@@ -77,9 +47,139 @@
                 }
               },
               {
+                "id": "pharma",
+                "main-content": {
+                  "title": "💊 భరోసే ఫార్మా",
+                  "description": "కెమిస్ట్, డిస్ట్రిబ్యూటర్"
+                },
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": {
+                    "type": "screen",
+                    "name": "PHARMA_MENU"
+                  },
+                  "payload": {}
+                }
+              },
+              {
+                "id": "patient",
+                "main-content": {
+                  "title": "🧑‍⚕️ భరోసే పేషెంట్",
+                  "description": "పేషెంట్‌గా నమోదు"
+                },
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": {
+                    "type": "screen",
+                    "name": "PATIENT"
+                  },
+                  "payload": {}
+                }
+              },
+              {
+                "id": "hospital",
+                "main-content": {
+                  "title": "🏥 భరోసే హాస్పిటల్",
+                  "description": "హాస్పిటల్ నమోదు"
+                },
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": {
+                    "type": "screen",
+                    "name": "HOSPITAL"
+                  },
+                  "payload": {}
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "WORK_MENU",
+      "title": "పని & బిజినెస్",
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextSubheading",
+            "text": "ఒకటి నొక్కండి."
+          },
+          {
+            "type": "NavigationList",
+            "name": "menu_work_menu",
+            "list-items": [
+              {
+                "id": "seeker",
+                "main-content": {
+                  "title": "👷 పని కావాలి",
+                  "description": "రోజు పని / కూలీ పని"
+                },
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": {
+                    "type": "screen",
+                    "name": "SEEKER"
+                  },
+                  "payload": {}
+                }
+              },
+              {
+                "id": "job",
+                "main-content": {
+                  "title": "🎓 ఉద్యోగం కావాలి",
+                  "description": "చదువుకున్న వారికి ఉద్యోగం"
+                },
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": {
+                    "type": "screen",
+                    "name": "JOB"
+                  },
+                  "payload": {}
+                }
+              },
+              {
+                "id": "business",
+                "main-content": {
+                  "title": "🤝 బిజినెస్ గ్రూప్",
+                  "description": "వ్యాపారుల గ్రూప్‌లో చేరండి"
+                },
+                "on-click-action": {
+                  "name": "navigate",
+                  "next": {
+                    "type": "screen",
+                    "name": "BUSINESS"
+                  },
+                  "payload": {}
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "PHARMA_MENU",
+      "title": "భరోసే ఫార్మా",
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextSubheading",
+            "text": "మీరు ఎవరు? ఒకటి నొక్కండి."
+          },
+          {
+            "type": "NavigationList",
+            "name": "menu_pharma_menu",
+            "list-items": [
+              {
                 "id": "chemist",
                 "main-content": {
-                  "title": "💊 భరోసే ఫార్మా (కెమిస్ట్)",
+                  "title": "🏪 కెమిస్ట్ / మెడికల్ షాప్",
                   "description": "మెడికల్ షాప్ నమోదు"
                 },
                 "on-click-action": {
@@ -92,16 +192,16 @@
                 }
               },
               {
-                "id": "patient",
+                "id": "distributor",
                 "main-content": {
-                  "title": "🧑‍⚕️ పేషెంట్",
-                  "description": "పేషెంట్‌గా నమోదు"
+                  "title": "🚚 డిస్ట్రిబ్యూటర్",
+                  "description": "డిస్ట్రిబ్యూటర్ నమోదు"
                 },
                 "on-click-action": {
                   "name": "navigate",
                   "next": {
                     "type": "screen",
-                    "name": "PATIENT"
+                    "name": "DISTRIBUTOR"
                   },
                   "payload": {}
                 }
@@ -113,7 +213,7 @@
     },
     {
       "id": "SEEKER",
-      "title": "పని కోసం నమోదు",
+      "title": "పని కావాలి",
       "terminal": true,
       "data": {},
       "layout": {
@@ -422,8 +522,8 @@
       }
     },
     {
-      "id": "EMPLOYER",
-      "title": "పనివారు కావాలి",
+      "id": "JOB",
+      "title": "ఉద్యోగం కావాలి",
       "terminal": true,
       "data": {},
       "layout": {
@@ -436,7 +536,7 @@
           {
             "type": "TextInput",
             "name": "name",
-            "label": "మీ పేరు / సంస్థ పేరు",
+            "label": "మీ పేరు",
             "input-type": "text",
             "required": true,
             "max-chars": 40
@@ -451,279 +551,55 @@
           },
           {
             "type": "Dropdown",
-            "name": "work",
-            "label": "ఏ పని కోసం?",
+            "name": "study",
+            "label": "చదువు",
             "required": true,
             "data-source": [
               {
-                "id": "build",
-                "title": "🧱 కట్టడం పని"
+                "id": "10th",
+                "title": "10వ తరగతి"
               },
               {
-                "id": "paint",
-                "title": "🎨 పెయింటింగ్"
+                "id": "inter",
+                "title": "ఇంటర్"
               },
               {
-                "id": "carpenter",
-                "title": "🪚 వడ్రంగి పని"
+                "id": "iti",
+                "title": "ITI / డిప్లొమా"
               },
               {
-                "id": "electric",
-                "title": "💡 ఎలక్ట్రికల్"
+                "id": "degree",
+                "title": "డిగ్రీ"
               },
               {
-                "id": "plumb",
-                "title": "🚰 ప్లంబింగ్"
-              },
-              {
-                "id": "farm",
-                "title": "🌾 పొలం పని"
-              },
-              {
-                "id": "loading",
-                "title": "📦 లోడింగ్ / అన్‌లోడింగ్"
-              },
-              {
-                "id": "house",
-                "title": "🧹 ఇంటి పని"
-              },
-              {
-                "id": "cook",
-                "title": "🍳 వంట / హోటల్"
-              },
-              {
-                "id": "shop",
-                "title": "🏪 షాప్ పని"
-              },
-              {
-                "id": "driver",
-                "title": "🚙 డ్రైవర్"
-              },
-              {
-                "id": "welder",
-                "title": "🔥 వెల్డింగ్"
-              },
-              {
-                "id": "tiles",
-                "title": "🟫 టైల్స్ / మార్బుల్"
-              },
-              {
-                "id": "tailor",
-                "title": "🧵 టైలరింగ్"
-              },
-              {
-                "id": "watchman",
-                "title": "🛡️ వాచ్‌మెన్"
-              },
-              {
-                "id": "garden",
-                "title": "🌳 తోట పని"
-              },
-              {
-                "id": "clean",
-                "title": "🧽 క్లీనింగ్"
-              },
-              {
-                "id": "delivery",
-                "title": "🛵 డెలివరీ"
-              },
-              {
-                "id": "mechanic",
-                "title": "🔧 మెకానిక్"
-              },
-              {
-                "id": "ac",
-                "title": "❄️ AC / ఫ్రిజ్ రిపేర్"
-              },
-              {
-                "id": "catering",
-                "title": "🍲 క్యాటరింగ్ / వడ్డన"
-              },
-              {
-                "id": "tent",
-                "title": "⛺ టెంట్ / డెకరేషన్"
-              },
-              {
-                "id": "cattle",
-                "title": "🐄 పశువుల పని"
-              },
-              {
-                "id": "care",
-                "title": "👶 పిల్లలు / పెద్దల సంరక్షణ"
-              },
-              {
-                "id": "rodbend",
-                "title": "🔩 రాడ్ బెండింగ్"
-              },
-              {
-                "id": "pop",
-                "title": "🏠 POP / సీలింగ్"
-              },
-              {
-                "id": "glass",
-                "title": "🪟 గ్లాస్ / అల్యూమినియం"
-              },
-              {
-                "id": "borewell",
-                "title": "🕳️ బోర్‌వెల్ పని"
-              },
-              {
-                "id": "granite",
-                "title": "🪨 గ్రానైట్ పని"
-              },
-              {
-                "id": "brick",
-                "title": "🧱 ఇటుక బట్టీ"
-              },
-              {
-                "id": "quarry",
-                "title": "⛏️ క్వారీ / రాళ్ల పని"
-              },
-              {
-                "id": "tractor",
-                "title": "🚜 ట్రాక్టర్ పని"
-              },
-              {
-                "id": "jcb",
-                "title": "🏗️ JCB ఆపరేటర్"
-              },
-              {
-                "id": "cotton",
-                "title": "☁️ పత్తి ఏరడం"
-              },
-              {
-                "id": "spray",
-                "title": "🌿 స్ప్రే పని"
-              },
-              {
-                "id": "poultry",
-                "title": "🐔 కోళ్ల ఫారం"
-              },
-              {
-                "id": "fish",
-                "title": "🐟 చేపల పని"
-              },
-              {
-                "id": "beedi",
-                "title": "🚬 బీడీ పని"
-              },
-              {
-                "id": "weaver",
-                "title": "🧶 చేనేత / మగ్గం"
-              },
-              {
-                "id": "barber",
-                "title": "💈 బార్బర్ / సెలూన్"
-              },
-              {
-                "id": "iron",
-                "title": "👔 ఇస్త్రీ / లాండ్రీ"
-              },
-              {
-                "id": "beauty",
-                "title": "💄 బ్యూటీ పార్లర్"
-              },
-              {
-                "id": "mobile",
-                "title": "📱 మొబైల్ రిపేర్"
-              },
-              {
-                "id": "photo",
-                "title": "📷 ఫోటో / వీడియో"
-              },
-              {
-                "id": "computer",
-                "title": "💻 కంప్యూటర్ / DTP"
-              },
-              {
-                "id": "petrol",
-                "title": "⛽ పెట్రోల్ బంక్"
-              },
-              {
-                "id": "packing",
-                "title": "📦 ప్యాకింగ్ పని"
-              },
-              {
-                "id": "sales",
-                "title": "🗣️ సేల్స్ / మార్కెటింగ్"
-              },
-              {
-                "id": "puncture",
-                "title": "🛞 టైర్ / పంక్చర్"
-              },
-              {
-                "id": "any",
-                "title": "👍 ఏ పని అయినా"
+                "id": "pg",
+                "title": "PG"
               },
               {
                 "id": "other",
-                "title": "➕ వేరే పని"
-              },
-              {
-                "id": "today",
-                "title": "ఈరోజు"
-              },
-              {
-                "id": "tomorrow",
-                "title": "రేపు"
-              },
-              {
-                "id": "daily",
-                "title": "ప్రతి రోజు"
-              },
-              {
-                "id": "qualified",
-                "title": "🎓 చదువుతో ఉద్యోగం"
-              },
-              {
-                "id": "professional",
-                "title": "💼 ప్రొఫెషనల్"
-              },
-              {
-                "id": "business",
-                "title": "🤝 వ్యాపార అవకాశాలు"
+                "title": "ఇతర"
               }
             ]
           },
           {
             "type": "TextInput",
-            "name": "count",
-            "label": "ఎంత మంది కావాలి?",
-            "input-type": "number",
-            "required": true
-          },
-          {
-            "type": "RadioButtonsGroup",
-            "name": "when",
-            "label": "ఎప్పుడు కావాలి?",
+            "name": "want",
+            "label": "ఏ ఉద్యోగం కావాలి?",
+            "input-type": "text",
             "required": true,
-            "data-source": [
-              {
-                "id": "today",
-                "title": "ఈ రోజు"
-              },
-              {
-                "id": "tomorrow",
-                "title": "రేపు"
-              },
-              {
-                "id": "later",
-                "title": "తర్వాత"
-              }
-            ]
+            "max-chars": 40
           },
           {
             "type": "Footer",
-            "label": "పంపండి",
+            "label": "నమోదు చేయండి",
             "on-click-action": {
               "name": "complete",
               "payload": {
-                "form": "employer_signup",
+                "form": "job_signup",
                 "name": "${form.name}",
                 "village": "${form.village}",
-                "work": "${form.work}",
-                "count": "${form.count}",
-                "when": "${form.when}"
+                "study": "${form.study}",
+                "want": "${form.want}"
               }
             }
           }
@@ -731,13 +607,17 @@
       }
     },
     {
-      "id": "TEMPLE_GROUP",
-      "title": "గుడి గ్రూప్",
+      "id": "BUSINESS",
+      "title": "బిజినెస్ గ్రూప్",
       "terminal": true,
       "data": {},
       "layout": {
         "type": "SingleColumnLayout",
         "children": [
+          {
+            "type": "TextBody",
+            "text": "మీ ఫోన్ నంబర్ మీరు ఒప్పుకున్నాకే ఇతరులకు కనిపిస్తుంది."
+          },
           {
             "type": "TextInput",
             "name": "name",
@@ -748,8 +628,16 @@
           },
           {
             "type": "TextInput",
-            "name": "temple",
-            "label": "గుడి పేరు",
+            "name": "business",
+            "label": "బిజినెస్ పేరు",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "kind",
+            "label": "ఏ బిజినెస్? (ఉదా: కిరాణా, హోటల్)",
             "input-type": "text",
             "required": true,
             "max-chars": 40
@@ -757,42 +645,22 @@
           {
             "type": "TextInput",
             "name": "village",
-            "label": "ఊరు",
+            "label": "ఊరు / ఏరియా",
             "input-type": "text",
             "required": true,
             "max-chars": 40
           },
           {
-            "type": "RadioButtonsGroup",
-            "name": "role",
-            "label": "మీరు ఎవరు?",
-            "required": true,
-            "data-source": [
-              {
-                "id": "devotee",
-                "title": "భక్తుడు / భక్తురాలు"
-              },
-              {
-                "id": "pujari",
-                "title": "పూజారి"
-              },
-              {
-                "id": "committee",
-                "title": "ఆలయ కమిటీ"
-              }
-            ]
-          },
-          {
             "type": "Footer",
-            "label": "పంపండి",
+            "label": "చేరండి",
             "on-click-action": {
               "name": "complete",
               "payload": {
-                "form": "temple_group",
+                "form": "business_signup",
                 "name": "${form.name}",
-                "temple": "${form.temple}",
-                "village": "${form.village}",
-                "role": "${form.role}"
+                "business": "${form.business}",
+                "kind": "${form.kind}",
+                "village": "${form.village}"
               }
             }
           }
@@ -843,7 +711,7 @@
     },
     {
       "id": "CHEMIST",
-      "title": "భరోసే ఫార్మా",
+      "title": "కెమిస్ట్ నమోదు",
       "terminal": true,
       "data": {},
       "layout": {
@@ -851,7 +719,7 @@
         "children": [
           {
             "type": "TextBody",
-            "text": "మెడికల్ షాప్ నమోదు మాత్రమే. స్టాక్, బిల్లులు భరోసే ఫార్మాలోనే."
+            "text": "నమోదు మాత్రమే. స్టాక్, బిల్లులు భరోసే ఫార్మాలోనే."
           },
           {
             "type": "TextInput",
@@ -894,8 +762,60 @@
       }
     },
     {
+      "id": "DISTRIBUTOR",
+      "title": "డిస్ట్రిబ్యూటర్ నమోదు",
+      "terminal": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "నమోదు మాత్రమే. ఆర్డర్లు, బిల్లులు భరోసే ఫార్మాలోనే."
+          },
+          {
+            "type": "TextInput",
+            "name": "firm",
+            "label": "సంస్థ పేరు",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "name",
+            "label": "యజమాని పేరు",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "village",
+            "label": "ఊరు / ఏరియా",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "Footer",
+            "label": "పంపండి",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "form": "distributor_signup",
+                "firm": "${form.firm}",
+                "name": "${form.name}",
+                "village": "${form.village}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "PATIENT",
-      "title": "పేషెంట్ నమోదు",
+      "title": "భరోసే పేషెంట్",
       "terminal": true,
       "data": {},
       "layout": {
@@ -928,6 +848,58 @@
               "name": "complete",
               "payload": {
                 "form": "patient_signup",
+                "name": "${form.name}",
+                "village": "${form.village}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "HOSPITAL",
+      "title": "భరోసే హాస్పిటల్",
+      "terminal": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "హాస్పిటల్ నమోదు మాత్రమే. పేషెంట్ వివరాలు ఇక్కడ అడగము."
+          },
+          {
+            "type": "TextInput",
+            "name": "hospital",
+            "label": "హాస్పిటల్ పేరు",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "name",
+            "label": "సంప్రదించే వ్యక్తి పేరు",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "TextInput",
+            "name": "village",
+            "label": "ఊరు / ఏరియా",
+            "input-type": "text",
+            "required": true,
+            "max-chars": 40
+          },
+          {
+            "type": "Footer",
+            "label": "పంపండి",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "form": "hospital_signup",
+                "hospital": "${form.hospital}",
                 "name": "${form.name}",
                 "village": "${form.village}"
               }

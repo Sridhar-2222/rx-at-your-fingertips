@@ -21,7 +21,7 @@ and tested after the Flow is published and its Flow ID is known. Regenerate afte
 
 ## rx-fingertip.json (owner, 16 Dec 2026: one "Rx Fingertip" form with all sections; "Also add temple AI")
 
-Replaces job-seeker-signup.json as the one Flow to publish. MENU screen (NavigationList) → SEEKER (form pn_signup),
+Menu changed by owner 16 Dec: పని & బిజినెస్ (పని కావాలి, ఉద్యోగం కావాలి, బిజినెస్ గ్రూప్), గుడి AI, భరోసే ఫార్మా (కెమిస్ట్, డిస్ట్రిబ్యూటర్), భరోసే పేషెంట్, భరోసే హాస్పిటల్.
 EMPLOYER (employer_signup), TEMPLE_GROUP (temple_group), TEMPLE_AI (temple_ask: a question, answered in chat),
 CHEMIST (chemist_signup: shop, owner, area only), PATIENT (patient_signup: name, area only). No health, medicine,
 stock or bill fields. Publish as `rx_fingertip`, category Sign up. Regenerate after changing WORKS.
