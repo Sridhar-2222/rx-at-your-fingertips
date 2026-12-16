@@ -145,6 +145,7 @@ import { Route as ApiRxReadRouteImport } from './routes/api/rx-read'
 import { Route as ApiSanataniAssistRouteImport } from './routes/api/sanatani-assist'
 import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
 import { Route as ApiTempleAskRouteImport } from './routes/api/temple-ask'
+import { Route as ApiTempleFindRouteImport } from './routes/api/temple-find'
 import { Route as ApiVaultAskRouteImport } from './routes/api/vault-ask'
 import { Route as ApiVaultBillReadRouteImport } from './routes/api/vault-bill-read'
 import { Route as ApiVisionReadRouteImport } from './routes/api/vision-read'
@@ -956,6 +957,11 @@ const ApiTempleAskRoute = ApiTempleAskRouteImport.update({
   path: '/api/temple-ask',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTempleFindRoute = ApiTempleFindRouteImport.update({
+  id: '/api/temple-find',
+  path: '/api/temple-find',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiVaultAskRoute = ApiVaultAskRouteImport.update({
   id: '/api/vault-ask',
   path: '/api/vault-ask',
@@ -1627,6 +1633,7 @@ export interface FileRoutesByFullPath {
   '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/temple-ask': typeof ApiTempleAskRoute
+  '/api/temple-find': typeof ApiTempleFindRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
@@ -1864,6 +1871,7 @@ export interface FileRoutesByTo {
   '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/temple-ask': typeof ApiTempleAskRoute
+  '/api/temple-find': typeof ApiTempleFindRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
@@ -2103,6 +2111,7 @@ export interface FileRoutesById {
   '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/temple-ask': typeof ApiTempleAskRoute
+  '/api/temple-find': typeof ApiTempleFindRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
@@ -2342,6 +2351,7 @@ export interface FileRouteTypes {
     | '/api/sanatani-assist'
     | '/api/shortage-read'
     | '/api/temple-ask'
+    | '/api/temple-find'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
@@ -2579,6 +2589,7 @@ export interface FileRouteTypes {
     | '/api/sanatani-assist'
     | '/api/shortage-read'
     | '/api/temple-ask'
+    | '/api/temple-find'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
@@ -2817,6 +2828,7 @@ export interface FileRouteTypes {
     | '/api/sanatani-assist'
     | '/api/shortage-read'
     | '/api/temple-ask'
+    | '/api/temple-find'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
@@ -2986,6 +2998,7 @@ export interface RootRouteChildren {
   ApiSanataniAssistRoute: typeof ApiSanataniAssistRoute
   ApiShortageReadRoute: typeof ApiShortageReadRoute
   ApiTempleAskRoute: typeof ApiTempleAskRoute
+  ApiTempleFindRoute: typeof ApiTempleFindRoute
   ApiVaultAskRoute: typeof ApiVaultAskRoute
   ApiVaultBillReadRoute: typeof ApiVaultBillReadRoute
   ApiVisionReadRoute: typeof ApiVisionReadRoute
@@ -3993,6 +4006,13 @@ declare module '@tanstack/react-router' {
       path: '/api/temple-ask'
       fullPath: '/api/temple-ask'
       preLoaderRoute: typeof ApiTempleAskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/temple-find': {
+      id: '/api/temple-find'
+      path: '/api/temple-find'
+      fullPath: '/api/temple-find'
+      preLoaderRoute: typeof ApiTempleFindRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/vault-ask': {
@@ -5009,6 +5029,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSanataniAssistRoute: ApiSanataniAssistRoute,
   ApiShortageReadRoute: ApiShortageReadRoute,
   ApiTempleAskRoute: ApiTempleAskRoute,
+  ApiTempleFindRoute: ApiTempleFindRoute,
   ApiVaultAskRoute: ApiVaultAskRoute,
   ApiVaultBillReadRoute: ApiVaultBillReadRoute,
   ApiVisionReadRoute: ApiVisionReadRoute,

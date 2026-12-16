@@ -2,7 +2,7 @@
 // sign-in inside the installed app (paste the WhatsApp link), consent-based location sharing, Knowledge Library search
 // with sources, and the delegated temple roles panel. Rules: src/lib/sanatani-app.ts; database: 20261205120000.
 // Every network call goes through the existing checked RPCs; a function that is not switched on yet says so plainly.
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,7 +28,7 @@ function say(text: string) {
  *  and a temple name the bar does not know opens the temple search with those words. */
 export function VoiceBar({ go, onSignIn, onLocation, yatra }: {
   go: (v: View) => void; onSignIn: () => void; onLocation: () => void;
-  yatra?: { speech: string; onUnknown: (heard: string) => void };
+  yatra?: { speech: string; title: string; onUnknown: (heard: string) => void; children?: ReactNode };
 }) {
   const [heard, setHeard] = useState<string | null>(null);
   const [act, setAct] = useState<VoiceAction | null>(null);
@@ -51,7 +51,7 @@ export function VoiceBar({ go, onSignIn, onLocation, yatra }: {
   if (yatra)
     return (
       <div className="space-y-3 rounded-2xl border-4 border-[var(--accent)] bg-[var(--card,white)] p-4 shadow-md" data-testid="sanatani-voice">
-        <h2 className="text-2xl font-bold leading-snug">🚩 మీ యాత్ర గురించి వినండి, మాట్లాడండి</h2>
+        <h2 className="text-2xl font-bold leading-snug">{yatra.title}</h2>
         <div className="grid grid-cols-2 gap-3">
           <button type="button" className={`${GO} text-xl`} onClick={() => say(yatra.speech)}>🔊 వినండి</button>
           <button type="button" className={`${GO} text-xl`} onClick={() => (v.listening ? v.stop() : v.listen())}>
@@ -60,6 +60,7 @@ export function VoiceBar({ go, onSignIn, onLocation, yatra }: {
         </div>
         <OnlineAsk v={v} />
         {heard !== null && <p className="text-sm">మీరు అన్నది: “{heard}”</p>}
+        {yatra.children}
       </div>
     );
   return (

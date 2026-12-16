@@ -28,6 +28,7 @@ import {
 } from "@/lib/temple-kb";
 import type { View } from "@/lib/sanatana";
 import { VoiceBar } from "./space-app-tools";
+import { TempleFind } from "./space-find";
 import { Card, Empty, FIELD, GO, Row, SOFT } from "./space-ui";
 import { BigButton, ListenButton, SearchBox, ShareButton, useBigText } from "./space-tools";
 
@@ -490,6 +491,7 @@ export function YatraTalk({
   onSignIn: () => void;
   onLocation: () => void;
 }) {
+  const [ask, setAsk] = useState<{ q: string; n: number } | null>(null);
   const counts = useQuery({ queryKey: ["kb-counts"], queryFn: () => kbRead<KbCounts>("counts") });
   const groups = useQuery({
     queryKey: ["kb-groups", false],
@@ -502,7 +504,7 @@ export function YatraTalk({
     "పుణ్యక్షేత్రాల విభాగానికి స్వాగతం",
     `ఇక్కడ ${counts.data?.places ?? "వందల"} క్షేత్రాల వివరాలు ఉన్నాయి`,
     kinds.length ? `యాత్రల రకాలు: ${kinds.slice(0, 8).join(", ")}, ఇంకా మరెన్నో` : null,
-    "మైక్ నొక్కి ఏ గుడి పేరైనా చెప్పండి, ఆ గుడి వివరాలు చూపిస్తాం",
+    "భారతదేశంలో ఏ ఆలయమైనా, మైక్ నొక్కి పేరు చెప్పండి. చిరునామా, ఆలయ వివరాలు, చరిత్ర, వసతి, స్థానిక ప్రయాణం వివరాలు చూపిస్తాం. దారి కోసం గూగుల్ మ్యాప్స్ బటన్ ఉంటుంది",
   ]
     .filter(Boolean)
     .join(". ");
@@ -511,7 +513,12 @@ export function YatraTalk({
       go={go}
       onSignIn={onSignIn}
       onLocation={onLocation}
-      yatra={{ speech, onUnknown: (heard) => openKb(go, { q: heard }) }}
+      yatra={{
+        speech,
+        title: "🚩 మీ ఆలయాల గురించి వినండి, మాట్లాడండి",
+        onUnknown: (heard) => setAsk({ q: heard, n: Date.now() }),
+        children: <TempleFind ask={ask} />,
+      }}
     />
   );
 }
