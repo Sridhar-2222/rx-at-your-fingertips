@@ -12,7 +12,10 @@ import {
   kbRead,
   mapUrl,
   photoSearchUrl,
+  loadAbout,
+  mapSearchUrl,
   placeFromUrl,
+  webSearchUrl,
   placeShareText,
   placeSpeech,
   routeLegs,
@@ -101,6 +104,11 @@ export function KbView({ keyId }: { keyId: string | null }) {
       <div className="flex justify-end">
         <BigButton big={big.big} onClick={big.toggle} />
       </div>
+      <SearchBox
+        value={q}
+        onChange={setQ}
+        placeholder="ఏ గుడి అయినా వెతకండి — పేరు, ఊరు లేదా దైవం"
+      />
       <Card>
         <p className="text-sm">
           సేకరించినవి: <b>{counts.data?.places ?? "…"}</b> క్షేత్రాలు ·{" "}
@@ -123,13 +131,20 @@ export function KbView({ keyId }: { keyId: string | null }) {
           </label>
         )}
       </Card>
-      <SearchBox value={q} onChange={setQ} placeholder="గుడి, ఊరు, జిల్లా లేదా దైవం పేరు" />
       {q.trim().length >= 2 ? (
         <div className="space-y-2">
           {found.isLoading && <p>వెతుకుతున్నాం…</p>}
           {found.error && <p role="alert">{kbErr(found.error)}</p>}
-          {found.data?.length === 0 && (
-            <Empty t={all ? "దొరకలేదు" : "సరిచూసిన క్షేత్రాలలో దొరకలేదు"} />
+          {found.data?.length === 0 && <Empty t="మా జాబితాలో ఇంకా లేదు. ఇంటర్నెట్‌లో చూడండి:" />}
+          {found.data && (
+            <div className="grid grid-cols-2 gap-2">
+              <a className={SOFT} href={webSearchUrl(q)} target="_blank" rel="noreferrer">
+                🔎 Google లో వెతకండి
+              </a>
+              <a className={SOFT} href={mapSearchUrl(q)} target="_blank" rel="noreferrer">
+                🗺 మ్యాప్‌లో చూడండి
+              </a>
+            </div>
           )}
           {found.data?.map((p) => (
             <PlaceRow
@@ -274,6 +289,7 @@ function PlacePage({
     queryKey: ["kb-place", all, id],
     queryFn: () => read<KbPlaceFull>("place", { id }),
   });
+  const about = useQuery({ queryKey: ["kb-about"], queryFn: loadAbout, staleTime: Infinity });
   if (p.isLoading) return <p>తెరుస్తున్నాం…</p>;
   if (p.error || !p.data)
     return (
@@ -293,13 +309,19 @@ function PlacePage({
       <Card>
         <h2 className="text-xl font-bold">{x.name_te}</h2>
         <p className="text-sm opacity-80">{x.name_en}</p>
-        {x.deity_te && <p className="mt-2">దైవం: {x.deity_te}</p>}
-        <p>
-          {[x.place_en, x.district_en && `${x.district_en} జిల్లా`, x.state_te ?? x.state_en]
-            .filter(Boolean)
-            .join(", ")}
-        </p>
-        {x.summary_te && <p className="mt-2">{x.summary_te}</p>}
+        {about.data?.[x.id] ? (
+          <p className="mt-2 leading-relaxed">{about.data[x.id]}</p>
+        ) : (
+          <>
+            {x.deity_te && <p className="mt-2">దైవం: {x.deity_te}</p>}
+            <p>
+              {[x.place_en, x.district_en && `${x.district_en} జిల్లా`, x.state_te ?? x.state_en]
+                .filter(Boolean)
+                .join(", ")}
+            </p>
+            {x.summary_te && <p className="mt-2">{x.summary_te}</p>}
+          </>
+        )}
         {x.doubt && <p className="mt-2 text-sm">ℹ️ {x.doubt}</p>}
         <p className="mt-2 text-sm font-semibold">
           {x.verification === "verified"
@@ -318,7 +340,7 @@ function PlacePage({
         )}
       </Card>
       <div className="grid grid-cols-2 gap-2">
-        <ListenButton text={placeSpeech(x)} />
+        <ListenButton text={placeSpeech(x, about.data?.[x.id])} />
         <ShareButton text={placeShareText(x, x.groups)} />
       </div>
       {x.entity_type !== "other" && x.state_en && (
