@@ -113,3 +113,10 @@ export const routeUrl = (t: DiscoveryTemple) => `https://www.google.com/maps/dir
 /** A licensed photo is shown only when the record carries one with its licence; none do yet, so this opens a Commons search. */
 export const photoSearchUrl = (t: DiscoveryTemple) => `https://commons.wikimedia.org/w/index.php?search=${enc(t.photoQuery)}&ns6=1`;
 export const hasLicensedPhoto = (_t: DiscoveryTemple) => false;
+
+/** Share only actual temple-complex services, not merely services of another temple in the same city. */
+export function visitFor(t: DiscoveryTemple) {
+  const v=t.visit;
+  if(!v?.sharedVisit)return v;
+  return byId.get(v.sharedVisit)?.visit;
+}
