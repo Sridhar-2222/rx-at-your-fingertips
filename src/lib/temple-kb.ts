@@ -7,24 +7,79 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
 export type KbPlace = {
-  id: string; name_te: string; name_en: string; deity_te: string | null; deity_en: string | null; state_te: string | null;
-  state_en: string | null; district_en: string | null; place_en: string | null; entity_type: string; parent_id: string | null;
-  summary_te: string | null; summary_en: string | null; lat: number | null; lng: number | null; official_url: string | null;
-  source_note: string | null; doubt: string | null; verification: "unverified" | "verified"; visibility: "hidden" | "public";
-  seq?: number; member_note?: string | null;
+  id: string;
+  name_te: string;
+  name_en: string;
+  deity_te: string | null;
+  deity_en: string | null;
+  state_te: string | null;
+  state_en: string | null;
+  district_en: string | null;
+  place_en: string | null;
+  entity_type: string;
+  parent_id: string | null;
+  summary_te: string | null;
+  summary_en: string | null;
+  lat: number | null;
+  lng: number | null;
+  official_url: string | null;
+  source_note: string | null;
+  doubt: string | null;
+  verification: "unverified" | "verified";
+  visibility: "hidden" | "public";
+  seq?: number;
+  member_note?: string | null;
 };
 export type KbPlaceFull = KbPlace & {
   groups: { id: string; name_te: string; name_en: string }[];
   topics: { id: string; kind: string; name_te: string; name_en: string }[];
   shrines: { id: string; name_te: string; name_en: string }[];
 };
-export type KbGroupRow = { id: string; kind: KbGroupKind; name_te: string; name_en: string; variant_note: string | null; expected_count: number | null; verification: string; visibility: string; members: number };
-export type KbGroup = Omit<KbGroupRow, "members"> & { about_te: string | null; about_en: string | null; source_note: string | null; places: KbPlace[] };
+export type KbGroupRow = {
+  id: string;
+  kind: KbGroupKind;
+  name_te: string;
+  name_en: string;
+  variant_note: string | null;
+  expected_count: number | null;
+  verification: string;
+  visibility: string;
+  members: number;
+};
+export type KbGroup = Omit<KbGroupRow, "members"> & {
+  about_te: string | null;
+  about_en: string | null;
+  source_note: string | null;
+  places: KbPlace[];
+};
 export type KbGroupKind = "traditional" | "curated" | "geography";
-export type KbCounts = { places: number; places_public: number; places_verified: number; groups: number; groups_public: number; memberships: number; topics: number; topics_public: number; place_topics: number; experiences: number };
+export type KbCounts = {
+  places: number;
+  places_public: number;
+  places_verified: number;
+  groups: number;
+  groups_public: number;
+  memberships: number;
+  topics: number;
+  topics_public: number;
+  place_topics: number;
+  experiences: number;
+};
 
-export const KIND_TE: Record<KbGroupKind, string> = { traditional: "సంప్రదాయ జాబితాలు", geography: "ప్రాంతాల వారీగా", curated: "ప్రత్యేక యాత్రా సముదాయాలు" };
-export const TOPIC_TE: Record<string, string> = { festival: "పండుగ", vrata: "వ్రతం", deeksha: "దీక్ష", pooja: "పూజ", philosophy: "తత్వం", river: "నది", knowledge: "జ్ఞానం" };
+export const KIND_TE: Record<KbGroupKind, string> = {
+  traditional: "సంప్రదాయ జాబితాలు",
+  geography: "ప్రాంతాల వారీగా",
+  curated: "ప్రత్యేక యాత్రా సముదాయాలు",
+};
+export const TOPIC_TE: Record<string, string> = {
+  festival: "పండుగ",
+  vrata: "వ్రతం",
+  deeksha: "దీక్ష",
+  pooja: "పూజ",
+  philosophy: "తత్వం",
+  river: "నది",
+  knowledge: "జ్ఞానం",
+};
 
 const db = () => supabase as unknown as SupabaseClient;
 async function rpc<R>(fn: string, args: Record<string, unknown>): Promise<R> {
@@ -33,16 +88,22 @@ async function rpc<R>(fn: string, args: Record<string, unknown>): Promise<R> {
   return data as R;
 }
 /** Public reader (published rows only). */
-export const kbRead = <R>(op: string, args: Record<string, unknown> = {}) => rpc<R>("temple_kb_read", { p_op: op, p_args: args });
+export const kbRead = <R>(op: string, args: Record<string, unknown> = {}) =>
+  rpc<R>("temple_kb_read", { p_op: op, p_args: args });
 /** Central editors only: drafts included, verify / hide. */
-export const kbEdit = <R>(key: string, op: string, args: Record<string, unknown> = {}) => rpc<R>("temple_kb_edit", { p_token: key, p_op: op, p_args: args });
-export const expFeed = (args: Record<string, unknown> = {}) => rpc<Experience[]>("temple_exp_feed", { p_args: args });
-export const expDo = <R>(key: string, op: string, args: Record<string, unknown> = {}) => rpc<R>("temple_exp_do", { p_token: key, p_op: op, p_args: args });
+export const kbEdit = <R>(key: string, op: string, args: Record<string, unknown> = {}) =>
+  rpc<R>("temple_kb_edit", { p_token: key, p_op: op, p_args: args });
+export const expFeed = (args: Record<string, unknown> = {}) =>
+  rpc<Experience[]>("temple_exp_feed", { p_args: args });
+export const expDo = <R>(key: string, op: string, args: Record<string, unknown> = {}) =>
+  rpc<R>("temple_exp_do", { p_token: key, p_op: op, p_args: args });
 
 export const SOON_TE = "ఈ విభాగం త్వరలో ప్రారంభమవుతుంది 🙏";
 /** True when the database functions are not there yet (migration not applied on this project). */
 export const notReady = (e: unknown) =>
-  /PGRST202|Could not find the function|function public\.temple_(kb|exp)_\w+.* does not exist/i.test(String((e as { message?: string })?.message ?? e));
+  /PGRST202|Could not find the function|function public\.temple_(kb|exp)_\w+.* does not exist/i.test(
+    String((e as { message?: string })?.message ?? e),
+  );
 export function kbErr(e: unknown): string {
   const m = String((e as { message?: string })?.message ?? e);
   // The site may be published before the database part (20261212233000) is applied: say "soon", not "error".
@@ -66,7 +127,8 @@ export const placeQuery = (p: Pick<KbPlace, "name_en" | "place_en" | "district_e
   [p.name_en, p.place_en, p.district_en, p.state_en].filter(Boolean).join(", ");
 /** Google Maps search for one place (coordinates are used only when a checked source gave them). */
 export function mapUrl(p: KbPlace): string {
-  if (p.lat !== null && p.lng !== null && p.verification === "verified") return `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+  if (p.lat !== null && p.lng !== null && p.verification === "verified")
+    return `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
   return `https://www.google.com/maps/search/?api=1&query=${enc(placeQuery(p))}`;
 }
 /** Wikimedia Commons photo search: freely licensed photos with their authors. We show none ourselves until a photo,
@@ -106,19 +168,41 @@ export const EXP_KINDS: { id: ExperienceKind; te: string; icon: string }[] = [
   { id: "seva", te: "సేవ", icon: "🤝" },
 ];
 export type Experience = {
-  id: string; temple_name: string; deity: string | null; kind: ExperienceKind; body: string; visited_on: string | null;
-  temple_id: string | null; place_id: string | null; created_at: string; by?: string; status?: "shown" | "hidden";
+  id: string;
+  temple_name: string;
+  deity: string | null;
+  kind: ExperienceKind;
+  body: string;
+  visited_on: string | null;
+  temple_id: string | null;
+  place_id: string | null;
+  created_at: string;
+  by?: string;
+  status?: "shown" | "hidden";
 };
-export type ExperienceForm = { temple_name: string; deity: string; kind: ExperienceKind; body: string; visited_on: string; temple_id: string | null };
+export type ExperienceForm = {
+  temple_name: string;
+  deity: string;
+  kind: ExperienceKind;
+  body: string;
+  visited_on: string;
+  temple_id: string | null;
+};
 export const EXP_LIMITS = { name: [2, 80], deity: [2, 60], body: [10, 1500], perDay: 5 } as const;
 
 /** Same checks as the database (it checks again). Returns a Telugu message or null. */
 export function expProblem(f: ExperienceForm, today = new Date()): string | null {
-  const name = f.temple_name.trim(), deity = f.deity.trim(), body = f.body.trim();
-  if (name.length < EXP_LIMITS.name[0] || name.length > EXP_LIMITS.name[1]) return "గుడి పేరు రాయండి";
-  if (deity && (deity.length < EXP_LIMITS.deity[0] || deity.length > EXP_LIMITS.deity[1])) return "దైవం పేరు 2 నుంచి 60 అక్షరాలు";
-  if (body.length < EXP_LIMITS.body[0] || body.length > EXP_LIMITS.body[1]) return "అనుభవం 10 నుంచి 1500 అక్షరాల మధ్య రాయండి";
-  if (/\d[\d\s-]{8,}\d/.test(`${name} ${deity} ${body}`)) return "ఫోన్ నంబర్లు వద్దు — పేర్లు మాత్రమే";
+  const name = f.temple_name.trim(),
+    deity = f.deity.trim(),
+    body = f.body.trim();
+  if (name.length < EXP_LIMITS.name[0] || name.length > EXP_LIMITS.name[1])
+    return "గుడి పేరు రాయండి";
+  if (deity && (deity.length < EXP_LIMITS.deity[0] || deity.length > EXP_LIMITS.deity[1]))
+    return "దైవం పేరు 2 నుంచి 60 అక్షరాలు";
+  if (body.length < EXP_LIMITS.body[0] || body.length > EXP_LIMITS.body[1])
+    return "అనుభవం 10 నుంచి 1500 అక్షరాల మధ్య రాయండి";
+  if (/\d[\d\s-]{8,}\d/.test(`${name} ${deity} ${body}`))
+    return "ఫోన్ నంబర్లు వద్దు — పేర్లు మాత్రమే";
   if (f.visited_on) {
     const d = new Date(`${f.visited_on}T00:00:00`);
     if (Number.isNaN(d.getTime()) || d.getTime() > today.getTime()) return "దర్శనం తేదీ సరిగా లేదు";
@@ -126,7 +210,60 @@ export function expProblem(f: ExperienceForm, today = new Date()): string | null
   return null;
 }
 export const expArgs = (f: ExperienceForm) => ({
-  temple_name: f.temple_name.trim(), deity: f.deity.trim() || null, kind: f.kind, body: f.body.trim(),
-  visited_on: f.visited_on || null, temple_id: f.temple_id,
+  temple_name: f.temple_name.trim(),
+  deity: f.deity.trim() || null,
+  kind: f.kind,
+  body: f.body.trim(),
+  visited_on: f.visited_on || null,
+  temple_id: f.temple_id,
 });
 export const kindOf = (k: string) => EXP_KINDS.find((x) => x.id === k) ?? EXP_KINDS[1]!;
+
+// ---------- share, listen (16 Dec 2026, owner "Yes": Share on WhatsApp, Listen, Mic, A+) ----------
+// Temple names and devotees' own words only; never phone numbers or medicines (WhatsApp rule).
+export const SITE = "https://rx-fingertip.lovable.app";
+export const placeLink = (id: string, origin = SITE) =>
+  `${origin}/temple/space?v=kbgroups&p=${encodeURIComponent(id)}`;
+export const maGudiLink = (origin = SITE) => `${origin}/temple/space?v=magudi`;
+export const waLink = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
+export function placeShareText(
+  p: Pick<KbPlace, "id" | "name_te" | "deity_te" | "state_te" | "state_en">,
+  groups: { name_te: string }[],
+  origin = SITE,
+): string {
+  return [
+    "🙏 " + p.name_te,
+    p.deity_te ? `దైవం: ${p.deity_te}` : null,
+    groups.length ? groups.map((g) => g.name_te).join(" · ") : null,
+    placeLink(p.id, origin),
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+export function expShareText(
+  e: Pick<Experience, "temple_name" | "deity" | "body" | "by">,
+  origin = SITE,
+): string {
+  const body = e.body.length > 400 ? `${e.body.slice(0, 400)}…` : e.body;
+  return [
+    `🌼 ${e.temple_name}${e.deity ? ` · ${e.deity}` : ""}`,
+    body,
+    e.by ? `— ${e.by}` : null,
+    `${MA_GUDI_NAME}: ${maGudiLink(origin)}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+export const placeSpeech = (
+  p: Pick<KbPlace, "name_te" | "deity_te" | "place_en" | "state_te" | "summary_te">,
+) =>
+  [p.name_te, p.deity_te ? `దైవం ${p.deity_te}` : null, p.state_te, p.summary_te]
+    .filter(Boolean)
+    .join(". ");
+export const expSpeech = (e: Pick<Experience, "temple_name" | "deity" | "body">) =>
+  [e.temple_name, e.deity, e.body].filter(Boolean).join(". ");
+/** ?p=<place id> opens that place directly (shared links). */
+export const placeFromUrl = (search: string) => {
+  const v = new URLSearchParams(search).get("p");
+  return v && /^[a-z0-9][a-z0-9-]{1,59}$/.test(v) ? v : null;
+};
