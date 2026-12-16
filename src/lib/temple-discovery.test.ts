@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { DISCOVERY_GROUPS, DISCOVERY_TEMPLES } from "./temple-discovery-data";
-import { discoveryCounts, groupById, groupsInOrder, groupsOfTemple, hasDirections, hasLicensedPhoto, isListVariant, CANONICAL_748, MA_GUDI_NAME, mapUrl, membersOf, photoSearchUrl, STATE_TE, routeUrl, samePlaceAs, searchTemples, templeById, validateDiscovery } from "./temple-discovery";
+import { discoveryCounts, groupById, groupsInOrder, groupsOfTemple, hasDirections, hasLicensedPhoto, isListVariant, CANONICAL_748, MA_GUDI_NAME, mapUrl, membersOf, photoSearchUrl, STATE_TE, routeUrl, samePlaceAs, searchTemples, templeById, validateDiscovery, visitFor } from "./temple-discovery";
 
 describe("temple discovery slice 1", () => {
   test("data is consistent: members exist, no duplicates, canonical ids unique", () => {
@@ -87,4 +87,17 @@ describe("temple discovery slice 1", () => {
     const route = await Bun.file(new URL("../routes/temple_.discover.tsx", import.meta.url)).text();
     expect(route).not.toMatch(/^import .*components\/temple\/discover"/m);
   });
+});
+
+test("all existing records have nested packages and original knowledge",()=>{
+  expect(DISCOVERY_TEMPLES.every(t=>t.knowledge?.summary_te&&t.visit)).toBe(true);
+  expect(DISCOVERY_TEMPLES.filter(t=>t.visit?.review==="source_links_checked")).toHaveLength(30);
+  expect(DISCOVERY_TEMPLES.filter(t=>t.visit?.review==="shared_site")).toHaveLength(2);
+  expect(DISCOVERY_TEMPLES.filter(t=>t.visit?.review==="location_unresolved")).toHaveLength(3);
+  expect(visitFor(templeById("bhramaramba-srisailam")!)).toBe(templeById("srisailam")!.visit);
+  expect(visitFor(templeById("manikyamba-draksharama")!)).toBe(templeById("draksharama")!.visit);
+  expect(visitFor(templeById("vishalakshi-varanasi")!)).not.toBe(templeById("kashi-vishwanath")!.visit);
+  expect(DISCOVERY_TEMPLES.flatMap(t=>t.visit?.links??[]).every(l=>l.url.startsWith("https://"))).toBe(true);
+  expect(DISCOVERY_TEMPLES.flatMap(t=>t.visit?.contacts??[])).toHaveLength(5);
+  expect(DISCOVERY_TEMPLES.every(t=>t.public===false)).toBe(true);
 });
