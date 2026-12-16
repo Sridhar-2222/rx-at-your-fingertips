@@ -3,7 +3,7 @@
   "screens": [
     {
       "id": "MENU",
-      "title": "Rx Fingertip",
+      "title": "Fingertip AI",
       "data": {},
       "layout": {
         "type": "SingleColumnLayout",
