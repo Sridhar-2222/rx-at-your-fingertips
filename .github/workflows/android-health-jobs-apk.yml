@@ -3,7 +3,7 @@
 # - WhatsApp links to https://karimnagar-health-connect.lovable.app/… (the bot's Health Jobs buttons, one-tap ?wl= sign-in
 #   included) open inside the installed app at that page (common framework: android-shell/native/patch_manifest.py
 #   health-jobs; registry docs/launch/ANDROID-APP-LINKS.md). Not installed → the same link opens the website as before.
-# - Signed with the debug key unless the four ANDROID_KEYSTORE_* repository secrets exist; then with that fixed key, whose
+# - Signed with the debug key unless the ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD repository secrets exist; then with that fixed key, whose
 #   SHA-256 goes into the Health Jobs site's public/.well-known/assetlinks.json so Android opens links without asking.
 name: Bharose Health Jobs Android app
 on:
@@ -52,6 +52,9 @@ jobs:
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           apk=android/app/build/outputs/apk/debug/app-debug.apk
+          # Only ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD are needed: the Bharose key (17 Dec 2026) uses
+          # alias "bharose" and the same password for the key (PKCS12).
+          KS_ALIAS="${KS_ALIAS:-bharose}"; KEY_PASS="${KEY_PASS:-$KS_PASS}"
           if [ -z "$KS_B64" ]; then
             echo "Signed with this run's debug key (no ANDROID_KEYSTORE_* secrets): WhatsApp links open the app only after Settings → Apps → Bharose Health Jobs → Open by default → add the link." >> "$GITHUB_STEP_SUMMARY"
             exit 0
