@@ -83,8 +83,14 @@ export const isGoEmail = (email: string | null | undefined) =>
 /** sessionStorage mark: this tab came from WhatsApp, so pages show "Back to WhatsApp". */
 export const FROM_WA_KEY = "rxf-from-wa";
 
+/** need_pin: the person already made their own PIN, so the link asks it first (owner, 17 Dec 2026). The link is used
+ *  only after the right PIN; number_end is the last 4 digits of their WhatsApp number, shown masked. */
+export type GoNeedPin = { ok: false; need_pin: true; number_end: string | null; problem?: "wrong" | "locked" };
 export type GoAnswer =
-  { ok: true; token_hash: string; path: GoPath } | { ok: false; error: GoError };
+  { ok: true; token_hash: string; path: GoPath } | { ok: false; error: GoError } | GoNeedPin;
+export const isNeedPin = (a: GoAnswer | null): a is GoNeedPin => !!a && !a.ok && "need_pin" in a && a.need_pin === true;
+/** "••••3210" for the PIN screen; never the whole number. */
+export const maskedNumber = (end: string | null) => (end && /^[0-9]{4}$/.test(end) ? `••••${end}` : "");
 export type GoError = "bad_code" | "used_or_expired" | "not_set_up" | "account" | "server";
 
 export const goText = {
@@ -99,14 +105,20 @@ export const goText = {
   },
   tryAgain: { te: "మళ్ళీ ప్రయత్నించండి", en: "Try again" },
   back: { te: "← WhatsApp కి వెళ్ళండి", en: "← Back to WhatsApp" },
+  pinTitle: { te: "మీ PIN టైప్ చేయండి", en: "Enter your PIN" },
+  pinWrong: { te: "PIN తప్పు. మళ్ళీ ప్రయత్నించండి.", en: "Wrong PIN. Try again." },
+  pinLocked: { te: "చాలా సార్లు తప్పు. 15 నిమిషాల తర్వాత ప్రయత్నించండి.", en: "Too many tries. Try again in 15 minutes." },
+  forgotPin: { te: "PIN మర్చిపోయారా? కొత్తది పెట్టుకోండి", en: "Forgot PIN? Make a new one" },
+  open: { te: "తెరవండి", en: "Open" },
 } as const;
 
 /** What the /go page shows for an answer from /api/go. A failed claim ALWAYS stays on this page with a message and the
  *  Back-to-WhatsApp button (never a redirect to another role's page, never a loop); only ok answers continue to sign-in. */
-export function goView(a: GoAnswer | null, codeIsValid: boolean): { kind: "continue" } | { kind: "message"; error: GoError; canRetry: boolean } {
+export function goView(a: GoAnswer | null, codeIsValid: boolean): { kind: "continue" } | { kind: "pin" } | { kind: "message"; error: GoError; canRetry: boolean } {
   if (!codeIsValid) return { kind: "message", error: "bad_code", canRetry: false };
   if (!a) return { kind: "message", error: "server", canRetry: true };
   if (a.ok) return { kind: "continue" };
+  if (isNeedPin(a)) return { kind: "pin" };
   return { kind: "message", error: a.error, canRetry: goCanRetry(a.error) };
 }
 
