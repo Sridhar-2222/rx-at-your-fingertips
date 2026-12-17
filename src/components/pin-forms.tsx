@@ -1,4 +1,4 @@
-// PIN sign-in screens (src/lib/pin.ts). SetPin: right after the first entry from WhatsApp. PinSignIn: number + PIN,
+// PIN sign-in screens (src/lib/pin.ts). SetPin: right after the first entry from WhatsApp (no "Later" since 17 Dec 2026). PinSignIn: number + PIN,
 // first thing on /auth, so a person never has to go back to the bot or wait for an email.
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,7 +30,6 @@ export function SetPin({ onDone }: { onDone: () => void }) {
       <input className={box} type="password" inputMode="numeric" autoComplete="new-password" aria-label={t(pinText.again)} placeholder={t(pinText.again)} value={b} onChange={(e) => setB(digits(e.target.value, 4))} />
       {err && <p role="alert" className="font-semibold text-destructive">{err}</p>}
       <button type="button" className={btn} disabled={busy || a.length < 4 || b.length < 4} onClick={() => void save()}>{t(pinText.save)}</button>
-      <button type="button" className="min-h-12 w-full font-semibold underline" onClick={onDone}>{t(pinText.later)}</button>
     </section>
   );
 }
