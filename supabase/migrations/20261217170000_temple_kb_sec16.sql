@@ -1,4 +1,4 @@
--- SEC-16 Sanatani Yatra Sahayak / Kshetra Packages (owner, 17 Dec 2026). NOT APPLIED — owner's final approval needed.
+-- SEC-16 Sanatani Yatra Sahayak / Kshetra Packages (owner, 17 Dec 2026). LIVE 17 Dec 2026 on owner "Yes, merge and publish" (ledger row recorded; checked: 112 rows, RLS on, anon reads only via temple_kb_pack).
 -- Travel details that hang off the EXISTING Temple Knowledge DB (20261212233000): nothing in temple_kb_places,
 -- temple_kb_groups or temple_kb_members is changed. One temple = one place row; a temple in several circuits
 -- (Kedarnath: Chota Char Dham + Jyotirlinga + Panch Kedar) gets ONE travel row linked to its existing place id.
