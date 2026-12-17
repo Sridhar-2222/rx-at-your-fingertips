@@ -33,6 +33,8 @@ import { OwnerModuleSwitch } from "@/components/owner-module-switch";
 import { ReadingPill } from "@/components/reading-pill";
 import { stopReading } from "@/lib/label-reader";
 import { useVertical } from "@/lib/use-vertical";
+import { useHeaderChemist } from "@/hooks/use-header-chemist";
+import { headerLines } from "@/lib/chemist-code";
 import { saveVertical, verticalName, verticalPath, verticalUi } from "@/lib/verticals";
 
 /** brand: shown instead of "Rx Fingertip" (e.g. Bharose AI Store on the vault pages). */
@@ -45,6 +47,8 @@ export function SiteShell({ children, brand: pageBrand }: { children: ReactNode;
   const brand = pageBrand ?? (vaultApp ? VAULT_BRAND : undefined);
   const app = useVertical();
   const { pathname } = useLocation();
+  const myChemist = useHeaderChemist();
+  const chemistLines = !brand && myChemist ? headerLines(myChemist.business_name) : null;
   // The Vault's pages wear the owner's Bharose design (lib/vault-app.ts).
   useEffect(() => (pathname === "/vault" || pathname.startsWith("/vault/") ? wearVaultTheme() : undefined), [pathname]);
   const focusedPage = ["/chemist", "/photo-batch", "/purchase-invoice", "/sales-bill", "/shortages", "/stock-records", "/rx-reading", "/special-drugs", "/vault/saved"].includes(pathname);
@@ -52,14 +56,22 @@ export function SiteShell({ children, brand: pageBrand }: { children: ReactNode;
     <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 text-foreground backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
-          <Link to={brand?.to ?? (app ? verticalPath(app) : "/")} aria-label={brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"} className="@container flex min-h-11 min-w-0 flex-1 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
+          <Link to={brand?.to ?? (app ? verticalPath(app) : "/")} aria-label={chemistLines ? chemistLines.join(" ") : brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"} className="@container flex min-h-11 min-w-0 flex-1 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
             <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">{brand ? (brand.to === "/transport" ? <Car className="h-5 w-5" /> : brand.to === "/seva" ? <span className="text-lg">🤝</span> : brand.to === "/shop" ? <span className="text-lg">🛍️</span> : brand.to === "/p" ? <span className="text-lg">💼</span> : brand.to === "/temple/space" ? <span className="text-lg">🙏</span> : <Lock className="h-5 w-5" />) : "Rx"}</span>
             {/* Wraps only between words, never inside one ("Fingert / ip", owner screenshot 29 Nov), up to two lines.
                 When the bell/account/language buttons leave too little room (big phone text), only the badge shows
                 instead of a clipped or broken name. The badge already says Rx, so the default name is "Fingertip". */}
+            {chemistLines ? (
+              // A customer who added their chemist's code (lib/chemist-code.ts): shop name and platform tag, two equal lines.
+              <span aria-hidden className="hidden min-w-0 @[7rem]:block max-[400px]:text-sm">
+                <span className="block truncate">{chemistLines[0]}</span>
+                <span className="block truncate">{chemistLines[1]}</span>
+              </span>
+            ) : (
             <span aria-hidden className="hidden min-w-0 [overflow-wrap:normal] @[7rem]:line-clamp-2 max-[400px]:text-sm">
               {brand ? t(brand.name) : app ? t(verticalName[app]) : "Fingertip"}
             </span>
+            )}
           </Link>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <AccountButton />

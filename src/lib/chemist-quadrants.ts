@@ -35,6 +35,7 @@ export const ENTRIES: Entry[] = [
       s("Patient orders & refills", "పేషెంట్ ఆర్డర్లు, రీఫిల్స్", "Requests from patients who joined your shop", "మీ షాప్‌లో చేరిన పేషెంట్ల అభ్యర్థనలు", "/patient-orders"),
       s("Patient register", "పేషెంట్ రిజిస్టర్", "Regular patients, with their consent", "రెగ్యులర్ పేషెంట్లు, వారి అనుమతితో", "/patient-register"),
       s("Shortage book", "కొరత పుస్తకం", "Write what was asked and not available", "అడిగి దొరకనివి రాయండి", "/shortages"),
+      s("My shop's code", "నా షాపు కోడ్", "Customers enter it once; your shop's name shows on their page", "కస్టమర్లు ఒకసారి నమోదు చేస్తారు; వారి పేజీలో మీ షాపు పేరు కనిపిస్తుంది", "/my-chemist"),
       s("Join poster", "జాయిన్ పోస్టర్", "QR at the counter so patients join your shop", "కౌంటర్ దగ్గర QR, పేషెంట్లు మీ షాప్‌లో చేరడానికి", "/shop-poster"),
       s("Read a prescription", "ప్రిస్క్రిప్షన్ చదవండి", "Read the paper, check every medicine yourself", "కాగితం చదవండి, ప్రతి మందు మీరే సరిచూడండి", "/rx-reading"),
       s("Today's list", "ఈరోజు పనుల జాబితా", "Likely refills, uncollected orders, out-of-stock items that sell", "రీఫిల్ అవకాశాలు, తీసుకెళ్లని ఆర్డర్లు, అమ్ముడయ్యే స్టాక్ లేనివి", "/today"),

@@ -68,6 +68,10 @@ export const KEPT_SECTIONS = [
   // chemist and ask "Is it available?". The medicine list stays in the app, never in WhatsApp; data access is the same RLS.
   "/join",
   "/my-shops",
+  // 8 Dec 2026 (owner "build"): a chemist's activation code. /c/<code> is the link a chemist sends; /my-chemist is where
+  // the signed-in customer adds it. It only shows the shop's name in the header; the shop sees nothing about the customer.
+  "/c",
+  "/my-chemist",
 ] as const;
 
 /** Rx Desk (owner job card "RX FINGERTIP CUSTOMER-CENTRIC REDESIGN", 4 Dec 2026): the chemist owner's and staff's
