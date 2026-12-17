@@ -1,4 +1,4 @@
--- One PIN for signing in (owner, 17 Dec 2026: "Yes, build 1 to 3"). NOT APPLIED. Needs the owner's yes before it goes live.
+-- One PIN for signing in (owner, 17 Dec 2026: "Yes, build 1 to 3", then "Put it live"). LIVE 17 Dec 2026, ledger 20261217114251.
 -- 1. check_own_pin: opening the app on a signed-in phone asks the person's OWN PIN (wa_pins, made by them),
 --    not the company-made PIN. The company PIN (user_pins) stays only as the delivery handover code.
 -- 2. wa_go_peek + wa_pin_check_user: a later bot link asks the person's own PIN before it signs them in.

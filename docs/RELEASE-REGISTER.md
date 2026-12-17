@@ -15,7 +15,7 @@ The owner's approval is needed for every production deployment, migration and pu
 5. **Repo loader file follows live.** `whatsapp/smooth-responder-v36/loader/index.js` must carry the live
    constants within one PR after a deploy.
 
-## Reserved: migration 20261217120000_one_pin_signin (Claude, chemist-ai-data-base channel, 17 Dec 2026): one PIN sign-in steps 1 to 3 (check_own_pin, wa_go_peek, wa_pin_check_user, WhatsApp number → account phone + trigger). Branch claude/one-pin-signin. NOT applied; needs the owner's yes, then a rolled-back dry run first. Rollback in the file header.
+## Live: migration 20261217114251_one_pin_signin (Claude, chemist-ai-data-base channel, 17 Dec 2026): owner "Put it live". One PIN sign-in steps 1 to 3 (check_own_pin, wa_go_peek, wa_pin_check_user, WhatsApp number -> account phone + trigger wa_links_set_phone). Rolled-back live dry run first (all checks passed, nothing kept), then applied; ledger 20261217114251. Checked: functions present, anon cannot run check_own_pin, signed-in users cannot run wa_go_peek, trigger on, 2 of 3 WhatsApp numbers now on their accounts (the third number already belongs to another account, left alone). App: branch claude/one-pin-signin merged to main and published. Rollback in the file header.
 
 ## Live: migration 20261212235500_temple_knowledge_public (CLAUDE Temple-only session, 12 Dec 2026): owner "అన్నీ పబ్లిష్ చేసేసాయి, అన్నీ లైవ్ చేసేసాయి" (no review needed). Dropped the hidden-until-verified checks; 281 places, 44 lists, 49 topics now public, all still unverified and marked "సమీక్షలో" on screen. Applied with ledger row; checked as anon (Karimnagar list = 8 places). Rollback in the file header.
 
