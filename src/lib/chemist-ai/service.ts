@@ -1,7 +1,7 @@
 // Chemist AI service (issue #847): one turn = route → ONE source adapter → typed response.
 // Dependencies are injected so every path is testable with no network, no database and no spend.
 import { EMERGENCY_REPLY } from "../ai-core/safety";
-import { CHEMIST_AI_VERSION, NOTES, SOURCE_LABEL, t, type ChemistAiResponse, type Intent, type Lang, type ProposedAction, type Section, type WriteAction } from "./contract";
+import { CHEMIST_AI_VERSION, DISCLAIMER, NOTES, SOURCE_LABEL, t, type ChemistAiResponse, type Intent, type Lang, type ProposedAction, type Section, type WriteAction } from "./contract";
 import { drugBankSection, type DrugBankStore } from "./drug-bank";
 import { looksLikeInjection, publicQuery } from "./guards";
 import { routeIntent } from "./intent";
@@ -73,7 +73,7 @@ export async function chemistAiTurn(req: TurnRequest, deps: Deps): Promise<Chemi
   const asOf = deps.now.toISOString();
   const intent = routeIntent(req.question, deps.now);
   const flags: ChemistAiResponse["flags"] = looksLikeInjection(req.question) ? ["injection_ignored"] : [];
-  const res: ChemistAiResponse = { ok: true, version: CHEMIST_AI_VERSION, lang: req.lang, intent: intent.kind, emergency: false, message: null, sections: [], proposed_action: null, flags };
+  const res: ChemistAiResponse = { ok: true, version: CHEMIST_AI_VERSION, lang: req.lang, intent: intent.kind, emergency: false, message: null, sections: [], proposed_action: null, disclaimer: DISCLAIMER, flags };
   let write: AuditEvent["write"];
 
   switch (intent.kind) {

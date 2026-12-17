@@ -33,6 +33,7 @@ Status values: ok, missing, not_connected, denied, blocked, needs_confirmation, 
 - Calculations come from existing engines (voice_* RPCs, shop-accounts.ts). No AI arithmetic.
 - No writes. `WRITES_ENABLED = false`; a confirmed proposal is audited as `executed: false`.
 - Log line: intent + statuses only, never the question or record contents.
+- Every response carries `disclaimer` {en, te}: the owner's disclaimer (17 Dec 2026), Telugu exactly as written.
 
 ## Switches and data still needed (owner)
 - Web search is off until `CHEMIST_AI_WEB_SEARCH=on` is set. It uses the existing free Google key; Google's free tier has a daily limit for grounded searches (check Google AI Studio). Quota → "free search limit used up", never a paid fallback.

@@ -75,9 +75,17 @@ export type ChemistAiResponse = {
   message: T | null;
   sections: Section[];
   proposed_action: ProposedAction | null;
+  /** The owner's disclaimer (17 Dec 2026), sent with every answer. */
+  disclaimer: T;
   /** Warnings that never change routing (e.g. instruction-like text was ignored). */
   flags: ("injection_ignored" | "private_details_removed")[];
 };
+
+/** Owner's disclaimer, Telugu exactly as the owner wrote it (17 Dec 2026), with a plain English version. */
+export const DISCLAIMER: T = t(
+  "Disclaimer: The information we give is not against any government or authority policy. If there are mistakes in updating it, we will keep correcting them from time to time.",
+  "డిస్క్లైమర్, మేము ఇస్తున్న సమాచారం ఏది ప్రభుత్వ విధానాలకు, అథారిటీ విధానాలకు వ్యతిరేకమైనది కాదు. అప్డేట్ చేయడంలో లోపాలు ఉంటే పీరియాడికల్గా మేము మారుస్తూ ఉంటాం.",
+);
 
 export const SOURCE_LABEL: Record<Source, T> = {
   business: t("Your shop records", "మీ షాప్ రికార్డులు"),

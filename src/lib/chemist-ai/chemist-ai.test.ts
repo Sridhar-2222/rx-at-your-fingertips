@@ -332,6 +332,16 @@ describe("changes need explicit confirmation and are not switched on", () => {
   });
 });
 
+describe("owner's disclaimer", () => {
+  test("every answer carries the disclaimer, Telugu exactly as written", async () => {
+    for (const q of ["Dolo stock", "What is paracetamol used for?", "Cheaper substitute for Telma 40", "Schedule H1 rule", "Add Dolo to shortage", "unconscious", ""]) {
+      const r = await ask(q, deps());
+      expect(r.disclaimer.te).toBe("డిస్క్లైమర్, మేము ఇస్తున్న సమాచారం ఏది ప్రభుత్వ విధానాలకు, అథారిటీ విధానాలకు వ్యతిరేకమైనది కాదు. అప్డేట్ చేయడంలో లోపాలు ఉంటే పీరియాడికల్గా మేము మారుస్తూ ఉంటాం.");
+      expect(r.disclaimer.en).toStartWith("Disclaimer:");
+    }
+  });
+});
+
 describe("emergency", () => {
   test("emergency words return the fixed 108 line and call nothing", async () => {
     const d = deps();
