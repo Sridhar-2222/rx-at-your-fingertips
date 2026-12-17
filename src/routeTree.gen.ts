@@ -125,6 +125,7 @@ import { Route as ApiAnandaRoomRouteImport } from './routes/api/ananda-room'
 import { Route as ApiClaudeReadRouteImport } from './routes/api/claude-read'
 import { Route as ApiCompanionRouteImport } from './routes/api/companion'
 import { Route as ApiConsultMatchRouteImport } from './routes/api/consult-match'
+import { Route as ApiChemistAiRouteImport } from './routes/api/chemist-ai'
 import { Route as ApiDrugScienceRouteImport } from './routes/api/drug-science'
 import { Route as ApiGemmaExplainRouteImport } from './routes/api/gemma-explain'
 import { Route as ApiGemmaReadRouteImport } from './routes/api/gemma-read'
@@ -855,6 +856,11 @@ const ApiCompanionRoute = ApiCompanionRouteImport.update({
 const ApiConsultMatchRoute = ApiConsultMatchRouteImport.update({
   id: '/api/consult-match',
   path: '/api/consult-match',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChemistAiRoute = ApiChemistAiRouteImport.update({
+  id: '/api/chemist-ai',
+  path: '/api/chemist-ai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDrugScienceRoute = ApiDrugScienceRouteImport.update({
@@ -1613,6 +1619,7 @@ export interface FileRoutesByFullPath {
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/companion': typeof ApiCompanionRoute
   '/api/consult-match': typeof ApiConsultMatchRoute
+  '/api/chemist-ai': typeof ApiChemistAiRoute
   '/api/drug-science': typeof ApiDrugScienceRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
@@ -1851,6 +1858,7 @@ export interface FileRoutesByTo {
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/companion': typeof ApiCompanionRoute
   '/api/consult-match': typeof ApiConsultMatchRoute
+  '/api/chemist-ai': typeof ApiChemistAiRoute
   '/api/drug-science': typeof ApiDrugScienceRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
@@ -2091,6 +2099,7 @@ export interface FileRoutesById {
   '/api/claude-read': typeof ApiClaudeReadRoute
   '/api/companion': typeof ApiCompanionRoute
   '/api/consult-match': typeof ApiConsultMatchRoute
+  '/api/chemist-ai': typeof ApiChemistAiRoute
   '/api/drug-science': typeof ApiDrugScienceRoute
   '/api/gemma-explain': typeof ApiGemmaExplainRoute
   '/api/gemma-read': typeof ApiGemmaReadRoute
@@ -2331,6 +2340,7 @@ export interface FileRouteTypes {
     | '/api/claude-read'
     | '/api/companion'
     | '/api/consult-match'
+    | '/api/chemist-ai'
     | '/api/drug-science'
     | '/api/gemma-explain'
     | '/api/gemma-read'
@@ -2569,6 +2579,7 @@ export interface FileRouteTypes {
     | '/api/claude-read'
     | '/api/companion'
     | '/api/consult-match'
+    | '/api/chemist-ai'
     | '/api/drug-science'
     | '/api/gemma-explain'
     | '/api/gemma-read'
@@ -2808,6 +2819,7 @@ export interface FileRouteTypes {
     | '/api/claude-read'
     | '/api/companion'
     | '/api/consult-match'
+    | '/api/chemist-ai'
     | '/api/drug-science'
     | '/api/gemma-explain'
     | '/api/gemma-read'
@@ -2978,6 +2990,7 @@ export interface RootRouteChildren {
   ApiClaudeReadRoute: typeof ApiClaudeReadRoute
   ApiCompanionRoute: typeof ApiCompanionRoute
   ApiConsultMatchRoute: typeof ApiConsultMatchRoute
+  ApiChemistAiRoute: typeof ApiChemistAiRoute
   ApiDrugScienceRoute: typeof ApiDrugScienceRoute
   ApiGemmaExplainRoute: typeof ApiGemmaExplainRoute
   ApiGemmaReadRoute: typeof ApiGemmaReadRoute
@@ -3866,6 +3879,13 @@ declare module '@tanstack/react-router' {
       path: '/api/consult-match'
       fullPath: '/api/consult-match'
       preLoaderRoute: typeof ApiConsultMatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chemist-ai': {
+      id: '/api/chemist-ai'
+      path: '/api/chemist-ai'
+      fullPath: '/api/chemist-ai'
+      preLoaderRoute: typeof ApiChemistAiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/drug-science': {
@@ -5009,6 +5029,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiClaudeReadRoute: ApiClaudeReadRoute,
   ApiCompanionRoute: ApiCompanionRoute,
   ApiConsultMatchRoute: ApiConsultMatchRoute,
+  ApiChemistAiRoute: ApiChemistAiRoute,
   ApiDrugScienceRoute: ApiDrugScienceRoute,
   ApiGemmaExplainRoute: ApiGemmaExplainRoute,
   ApiGemmaReadRoute: ApiGemmaReadRoute,
