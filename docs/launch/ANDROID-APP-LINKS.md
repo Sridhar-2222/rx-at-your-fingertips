@@ -59,7 +59,9 @@ workflow, and add its line to that host's `assetlinks.json`. One path, one app.
 
 1. **A fixed signing key.** Debug builds get a new key every run, so Android cannot verify them. The workflows already
    sign with the key in the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
-   `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` when they exist (not added yet). The key stays with the owner; never in
+   `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` when they exist. 17 Dec 2026: the 14 Dec key was lost (never stored);
+   a new Bharose key was made (alias `bharose`, SHA-256 FA:33:E0:6A:…:8D:D9:8F). The Health Jobs workflow needs only
+   the first two secrets; the owner adds them in GitHub (the session's proxy cannot write Actions secrets). The key stays with the owner; never in
    chat, the repo or a log. Each run prints the SHA-256 in its summary.
 2. **assetlinks.json on each host.** Health Jobs: `public/.well-known/assetlinks.json` in the Health Jobs project
    (template below), then Publish. The Health Jobs build copies it to `/.well-known/assetlinks.json` (checked locally
