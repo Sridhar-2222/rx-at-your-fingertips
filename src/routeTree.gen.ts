@@ -136,6 +136,7 @@ import { Route as ApiPushAckRouteImport } from './routes/api/push-ack'
 import { Route as ApiPushBizOrderRouteImport } from './routes/api/push-biz-order'
 import { Route as ApiPushKeyRouteImport } from './routes/api/push-key'
 import { Route as ApiPushOrderUpdateRouteImport } from './routes/api/push-order-update'
+import { Route as ApiPushPreorderNewRouteImport } from './routes/api/push-preorder-new'
 import { Route as ApiPushSendRouteImport } from './routes/api/push-send'
 import { Route as ApiPushTestRouteImport } from './routes/api/push-test'
 import { Route as ApiPushTradeOrderRouteImport } from './routes/api/push-trade-order'
@@ -912,6 +913,11 @@ const ApiPushOrderUpdateRoute = ApiPushOrderUpdateRouteImport.update({
   path: '/api/push-order-update',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPushPreorderNewRoute = ApiPushPreorderNewRouteImport.update({
+  id: '/api/push-preorder-new',
+  path: '/api/push-preorder-new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPushSendRoute = ApiPushSendRouteImport.update({
   id: '/api/push-send',
   path: '/api/push-send',
@@ -1624,6 +1630,7 @@ export interface FileRoutesByFullPath {
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
   '/api/push-order-update': typeof ApiPushOrderUpdateRoute
+  '/api/push-preorder-new': typeof ApiPushPreorderNewRoute
   '/api/push-send': typeof ApiPushSendRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
@@ -1862,6 +1869,7 @@ export interface FileRoutesByTo {
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
   '/api/push-order-update': typeof ApiPushOrderUpdateRoute
+  '/api/push-preorder-new': typeof ApiPushPreorderNewRoute
   '/api/push-send': typeof ApiPushSendRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
@@ -2102,6 +2110,7 @@ export interface FileRoutesById {
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
   '/api/push-order-update': typeof ApiPushOrderUpdateRoute
+  '/api/push-preorder-new': typeof ApiPushPreorderNewRoute
   '/api/push-send': typeof ApiPushSendRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
@@ -2342,6 +2351,7 @@ export interface FileRouteTypes {
     | '/api/push-biz-order'
     | '/api/push-key'
     | '/api/push-order-update'
+    | '/api/push-preorder-new'
     | '/api/push-send'
     | '/api/push-test'
     | '/api/push-trade-order'
@@ -2580,6 +2590,7 @@ export interface FileRouteTypes {
     | '/api/push-biz-order'
     | '/api/push-key'
     | '/api/push-order-update'
+    | '/api/push-preorder-new'
     | '/api/push-send'
     | '/api/push-test'
     | '/api/push-trade-order'
@@ -2819,6 +2830,7 @@ export interface FileRouteTypes {
     | '/api/push-biz-order'
     | '/api/push-key'
     | '/api/push-order-update'
+    | '/api/push-preorder-new'
     | '/api/push-send'
     | '/api/push-test'
     | '/api/push-trade-order'
@@ -2989,6 +3001,7 @@ export interface RootRouteChildren {
   ApiPushBizOrderRoute: typeof ApiPushBizOrderRoute
   ApiPushKeyRoute: typeof ApiPushKeyRoute
   ApiPushOrderUpdateRoute: typeof ApiPushOrderUpdateRoute
+  ApiPushPreorderNewRoute: typeof ApiPushPreorderNewRoute
   ApiPushSendRoute: typeof ApiPushSendRoute
   ApiPushTestRoute: typeof ApiPushTestRoute
   ApiPushTradeOrderRoute: typeof ApiPushTradeOrderRoute
@@ -3943,6 +3956,13 @@ declare module '@tanstack/react-router' {
       path: '/api/push-order-update'
       fullPath: '/api/push-order-update'
       preLoaderRoute: typeof ApiPushOrderUpdateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/push-preorder-new': {
+      id: '/api/push-preorder-new'
+      path: '/api/push-preorder-new'
+      fullPath: '/api/push-preorder-new'
+      preLoaderRoute: typeof ApiPushPreorderNewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/push-send': {
@@ -5020,6 +5040,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPushBizOrderRoute: ApiPushBizOrderRoute,
   ApiPushKeyRoute: ApiPushKeyRoute,
   ApiPushOrderUpdateRoute: ApiPushOrderUpdateRoute,
+  ApiPushPreorderNewRoute: ApiPushPreorderNewRoute,
   ApiPushSendRoute: ApiPushSendRoute,
   ApiPushTestRoute: ApiPushTestRoute,
   ApiPushTradeOrderRoute: ApiPushTradeOrderRoute,
