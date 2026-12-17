@@ -13,6 +13,7 @@ export type Bill = {
   items: BillItem[];
   total: number | null;           // rupees, as written on the bill
   unsure?: boolean;               // the reader flagged something unclear
+  supplier?: string | null;       // purchase bills only: the seller named on the bill
 };
 export type Reason = "no_total" | "no_date" | "items_mismatch" | "unsure" | "duplicate";
 export type Flag = { index: number; bill_no: string | null; date: string | null; reason: Reason; amount: number | null };

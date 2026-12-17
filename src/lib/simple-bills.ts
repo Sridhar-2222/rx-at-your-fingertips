@@ -1,5 +1,6 @@
 // Simple sales-bill page (owner, 28 Nov 2026): add photos → read → counted, or sent back to try again.
-// Read bills are kept on this phone only (localStorage), never saved online. Photos are never kept.
+// Read bills are kept on this phone (localStorage) so totals show at once, and since 8 Dec 2026 (owner: "revive
+// decision of 28 November") also saved to the shop's account through src/lib/read-bills.ts. Photos are never kept.
 import { istDate, totalBills, type Bill, type DayTotals } from "./bill-totals";
 
 const p = (en: string, te: string) => ({ en, te });
