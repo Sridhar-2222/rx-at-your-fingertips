@@ -29,6 +29,7 @@ import {
 import type { View } from "@/lib/sanatana";
 import { VoiceBar } from "./space-app-tools";
 import { TempleFind } from "./space-find";
+import { GroupPackView, PlacePackView } from "./space-pack";
 import { Card, Empty, FIELD, GO, Row, SOFT } from "./space-ui";
 import { BigButton, ListenButton, SearchBox, ShareButton, useBigText } from "./space-tools";
 
@@ -254,6 +255,7 @@ function GroupPage({
           </p>
         )}
       </Card>
+      <GroupPackView id={g.data.id} />
       {g.data.places.length === 0 && <Empty t="సరిచూసిన క్షేత్రాలు ఇంకా లేవు" />}
       {g.data.places.map((p) => (
         <PlaceRow key={p.id} p={p} onClick={() => onPlace(p.id)} />
@@ -351,6 +353,7 @@ function PlacePage({
         <ListenButton text={placeSpeech(x, about.data?.[x.id])} />
         <ShareButton text={placeShareText(x, x.groups)} />
       </div>
+      <PlacePackView id={x.id} />
       {x.entity_type !== "other" && x.state_en && (
         <div className="grid grid-cols-2 gap-2">
           <a className={GO} href={mapUrl(x)} target="_blank" rel="noreferrer">
