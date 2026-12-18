@@ -79,7 +79,7 @@ function Logo({ biz, size = 56 }: { biz: Pick<Business, "logo" | "name">; size?:
     : <span aria-hidden className="grid shrink-0 place-items-center rounded-xl bg-primary font-bold text-primary-foreground" style={{ width: size, height: size, fontSize: size / 2.4 }}>{biz.name.slice(0, 1).toUpperCase()}</span>;
 }
 
-function BusinessHome({ biz, onAdd, initialSection }: { biz: Business; onAdd: () => void; initialSection?: BusinessLaunchSection }) {
+function BusinessHome({ biz, onAdd, initialSection }: { biz: Business; onAdd: () => void; initialSection?: BusinessLaunchSection | undefined }) {
   const { t } = useLang();
   const manager = biz.role === "owner" || biz.role === "admin";
   const [view, setView] = useState<View>(initialSection === "settings" && !manager ? "home" : initialSection ?? "home");

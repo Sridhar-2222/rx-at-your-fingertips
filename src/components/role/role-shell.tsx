@@ -33,7 +33,7 @@ function speak(text: string) {
 }
 
 export function RoleShell({ role, title, guide, tiles = [], children, homeHere = false, hero, after, homeHref, backHref }: {
-  role: RoleId; title: { te: string; en: string }; guide: string; tiles?: Tile[]; children?: ReactNode; homeHere?: boolean; hero?: ReactNode; after?: ReactNode; homeHref?: string; backHref?: string;
+  role: RoleId; title: { te: string; en: string }; guide: string; tiles?: Tile[]; children?: ReactNode; homeHere?: boolean; hero?: ReactNode; after?: ReactNode; homeHref?: string | undefined; backHref?: string | undefined;
 }) {
   const th = THEMES[role];
   const r = roleOf(role);

@@ -22,7 +22,7 @@ const seekerTitles: Record<SeekerView | "download", { te: string; en: string }> 
   download: { te: "రెస్యూమ్ డౌన్‌లోడ్", en: "Download resume" },
 };
 
-function DownloadResume({ profile, onCreate }: { profile?: HjProfile; onCreate: () => void }) {
+function DownloadResume({ profile, onCreate }: { profile?: HjProfile | undefined; onCreate: () => void }) {
   function download() {
     if (!profile) return;
     const url = URL.createObjectURL(new Blob(["\\uFEFF", resumeText(profile)], { type: "text/plain;charset=utf-8" }));
