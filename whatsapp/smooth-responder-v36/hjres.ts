@@ -27,6 +27,8 @@ export type HjOps = {
   finish(n: string, p: HjProfile, proof: HjMedia): Promise<{ code: string } | "too_big" | "bad_type">;
   /** v91: a 30-minute secret link code to edit the saved resume; null = no resume saved yet. Absent = not wired. */
   editLink?(n: string): Promise<string | null>; // returns the full https link
+  /** v132: a single-use 15-minute sign-in secret for the app's buttons (hj_login_link); null = none. Absent = not wired. */
+  loginLink?(n: string, name: string, role: "seeker" | "employer"): Promise<string | null>;
   appUrl: string;
   /** v51: full-screen page switch (temple_flows); absent / null = the chat steps only. */
   flowId?: FlowIdFn;
@@ -69,7 +71,7 @@ export function howTo(n: number, l: Lang): string {
   return [
     T(l, "📄 మీ రెజ్యూమ్ PDF లేదా ఫోటో ఇప్పుడు పంపండి (📎 నొక్కి).", "📄 Send your resume PDF or photo now (tap 📎)."),
     T(l, "🎤 మైక్ బటన్ నొక్కి పట్టుకుని మీ పేరు, ఉద్యోగం, చదువు, అనుభవం, ఊరు, జీతం చెప్పండి.", "🎤 Hold the mic button and say your name, job, qualification, experience, town and salary."),
-    T(l, "⌨️ ఒకే మెసేజ్‌లో టైప్ చేయండి. ఉదా: రవి, GNM నర్స్, 3 సంవత్సరాలు, కరీంనగర్, 15000", "⌨️ Type it in one message. e.g. Ravi, GNM nurse, 3 years, Karimnagar, 15000"),
+    T(l, "⌨️ ఒకే మెసేజ్‌లో టైప్ చేయండి. ఉదా: రవి, GNM నర్స్, 3 సంవత్సరాలు, హుజూరాబాద్, 15000", "⌨️ Type it in one message. e.g. Ravi, GNM nurse, 3 years, Huzurabad, 15000"),
     T(l, "📝 కాగితంపై మీ వివరాలు రాసి, దాని ఫోటో పంపండి (📷 నొక్కి).", "📝 Write your details on paper and send a photo of it (tap 📷)."),
   ][n - 1]!;
 }
@@ -110,7 +112,7 @@ export function openingPage(p: HjProfile, code: string, phone: string, l: Lang, 
   return [
     "━━━━━━━━━━━━━━",
     T(l, "📖 *మొదటి పేజీ*", "📖 *Opening page*"),
-    T(l, "నుండి: BharoSearch Health Jobs", "From: BharoSearch Health Jobs"),
+    T(l, "నుండి: భరోసే హెల్త్ జాబ్స్", "From: Bharose Health Jobs"),
     T(l, `కు: ${v(p.name)} · ఉద్యోగం కోరేవారు · ${v(p.title)}`, `To: ${v(p.name)} · Job seeker · ${v(p.title)}`),
     T(l, `కోడ్: *${code}*`, `Code: *${code}*`),
     `📱 +${phone}`,
@@ -118,7 +120,7 @@ export function openingPage(p: HjProfile, code: string, phone: string, l: Lang, 
     T(l, "కావాల్సింది: ✅ వివరాలు · 🪪 ప్రూఫ్ అందింది — చెక్ చేశాక ✅ Verified వస్తుంది",
       "Needed: ✅ details · 🪪 proof received — ✅ Verified after our check"),
     "━━━━━━━━━━━━━━",
-    T(l, "Health Jobs పేజీలో \"వాట్సాప్‌తో లాగిన్\" నొక్కితే ఈ వివరాలు అక్కడ వస్తాయి.", "Tap \"Login with WhatsApp\" on the Health Jobs page and these details appear there."),
+    T(l, "భరోసే హెల్త్ జాబ్స్‌లో \"వాట్సాప్‌తో లాగిన్\" నొక్కితే ఈ వివరాలు అక్కడ వస్తాయి.", "Tap \"Login with WhatsApp\" on Bharose Health Jobs and these details appear there."),
   ].join("\n");
 }
 
@@ -167,7 +169,7 @@ export async function handleHj(m: Inbound, lang: Lang, ops: HjOps): Promise<stri
   if (m.flow?.token === "hj:profile") return await onProfile(m, lang, ops, m.flow.data);
   const text = (m.kind === "text" ? m.text || "" : "").trim();
   if (m.kind === "text" && /^jobs\s+login\s+[A-Z0-9]{10}$/i.test(text)) {
-    return T(lang, "✅ లాగిన్ అయింది. ఇప్పుడు Health Jobs పేజీకి తిరిగి వెళ్ళండి.", "✅ Logged in. Go back to the Health Jobs page now.");
+    return T(lang, "📩 లాగిన్ మెసేజ్ అందింది. భరోసే హెల్త్ జాబ్స్‌కు తిరిగి వెళ్ళండి — కోడ్ సరైనదైతే కొన్ని సెకన్లలో లాగిన్ అవుతుంది. కాకపోతే అక్కడ కొత్త కోడ్ తీసుకోండి.", "📩 Login message received. Go back to Bharose Health Jobs — if the code is valid, you are signed in within a few seconds. If not, get a new code there.");
   }
   // v91: a tapped button arrives as "interactive" (its id is the word), so START and EDIT RESUME accept it too.
   const isWord = m.kind === "text" || m.kind === "interactive" || m.kind === "button";
