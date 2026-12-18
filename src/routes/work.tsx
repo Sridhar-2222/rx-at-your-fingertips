@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 // Owner's work screens (12 Dec 2026): one screen at a time, words and colours exactly as the owner's screenshots
 // (src/lib/work-screens.ts). ?s=<screen number>; Back = the screen's fixed parent (parentOf); ⌂ = screen 01.
 import { useEffect } from "react";
-import { PAGE_FOR, chatWordFor, parentOf, screenById, type Tone } from "@/lib/work-screens";
+import { PAGE_FOR, chatWordFor, directWorkPath, parentOf, screenById, type Tone } from "@/lib/work-screens";
 import { chatLink } from "@/lib/role-shell";
 
 type Search = { s?: string };
@@ -29,7 +29,10 @@ function WorkScreens() {
             {screen.buttons.map((btn) => {
               const cls = "flex min-h-20 items-center justify-center rounded-xl p-3 text-center text-lg font-medium text-white";
               const style = { backgroundColor: TONE[btn.tone ?? screen.tone] };
-              return btn.to
+              const direct = directWorkPath(screen.id, btn.label);
+              return direct
+                ? <a key={btn.label} href={direct} className={cls} style={style}>{btn.label}</a>
+                : btn.to
                 ? <Link key={btn.label} to="/work" search={{ s: btn.to }} className={cls} style={style}>{btn.label}</Link>
                 : PAGE_FOR[btn.label]
                   ? <a key={btn.label} href={PAGE_FOR[btn.label]} className={cls} style={style}>{btn.label}</a>
@@ -38,6 +41,7 @@ function WorkScreens() {
                     : <button key={btn.label} type="button" className={cls} style={style}>{btn.label}</button>;
             })}
           </div>
+          {screen.id === "21" && <a href="/business-app" className="flex min-h-14 items-center justify-center rounded-xl bg-[#276d5b] px-3 text-lg font-bold text-white">నా వ్యాపారం నిర్వహించండి</a>}
           <div className="flex items-center justify-between text-white">
             {parentOf(screen.id)
               ? <Link to="/work" search={{ s: parentOf(screen.id)! }} className="min-h-12 px-2 text-xl">← Back</Link>

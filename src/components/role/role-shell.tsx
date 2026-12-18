@@ -32,8 +32,8 @@ function speak(text: string) {
   } catch { /* no speech on this phone */ }
 }
 
-export function RoleShell({ role, title, guide, tiles = [], children, homeHere = false, hero, after }: {
-  role: RoleId; title: { te: string; en: string }; guide: string; tiles?: Tile[]; children?: ReactNode; homeHere?: boolean; hero?: ReactNode; after?: ReactNode;
+export function RoleShell({ role, title, guide, tiles = [], children, homeHere = false, hero, after, homeHref, backHref }: {
+  role: RoleId; title: { te: string; en: string }; guide: string; tiles?: Tile[]; children?: ReactNode; homeHere?: boolean; hero?: ReactNode; after?: ReactNode; homeHref?: string; backHref?: string;
 }) {
   const th = THEMES[role];
   const r = roleOf(role);
@@ -46,7 +46,7 @@ export function RoleShell({ role, title, guide, tiles = [], children, homeHere =
     if (t) open(t);
   });
   useEffect(() => { document.documentElement.lang = "te"; wearRoleApp(role); return () => { try { window.speechSynthesis?.cancel(); } catch { /* none */ } }; }, []);
-  const back = () => { if (window.history.length > 1) window.history.back(); else void nav({ to: r.home }); };
+  const back = () => { if (backHref) { window.location.assign(backHref); return; } if (window.history.length > 1) window.history.back(); else void nav({ to: r.home }); };
   const navBtn = "flex min-h-11 items-center gap-1 rounded-full px-2.5 text-[13px] font-bold";
   const words = useMemo(() => tiles.map((t) => t.te).join(", "), [tiles]);
 
@@ -58,7 +58,7 @@ export function RoleShell({ role, title, guide, tiles = [], children, homeHere =
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>వెనక్కి
           </button>
           {!homeHere && (
-            <a href={r.home} className={navBtn} style={{ background: "rgba(255,255,255,.16)" }} aria-label="హోమ్ · Home">
+            <a href={homeHref ?? r.home} className={navBtn} style={{ background: "rgba(255,255,255,.16)" }} aria-label="హోమ్ · Home">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /></svg>హోమ్
             </a>
           )}
