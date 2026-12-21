@@ -21,7 +21,7 @@ export const LATER_TITLE = p("Later / on WhatsApp", "తర్వాత / WhatsA
 
 /** Which group a screen belongs to, by the screen it opens. Unknown screens go to "More", never lost. */
 const BY_PATH: Record<string, ToolGroupId> = {
-  "/rx-reading": "papers", "/purchase-invoice": "papers", "/photo-review": "papers", "/vault": "papers", "/special-drugs": "papers",
+  "/rx-reading": "papers", "/purchase-invoice": "papers", "/photo-review": "papers", "/vault": "papers", "/special-drugs": "papers", "/computer-export": "papers",
   "/rx-desk/staff-list": "team", "/rx-desk/tasks": "team", "/commands": "team", "/rx-desk/brief": "team",
   "/orders": "people", "/patient-orders": "people", "/business-app": "people", "/doctors": "people", "/announcements": "people",
   "/talk": "help", "/rx-desk/science": "help", "/learn": "help", "/rx-desk/i-want": "help",
