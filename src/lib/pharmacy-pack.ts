@@ -7,12 +7,12 @@ export type PackCard = { id: string; te: string; en: string; href: string; tone:
 export type PackTone = "acc" | "aqua" | "violet" | "coral";
 
 export const PACK_CARDS: PackCard[] = [
-  { id: "stock", te: "స్టాక్ బాక్స్", en: "Stock Box", href: "/stock-book", tone: "acc" },
+  { id: "stock", te: "స్టాక్ బాక్స్", en: "Stock Box", href: "/pack-stock", tone: "acc" },
   { id: "papers", te: "భరోసే స్టోర్", en: "Bharose Store", href: "/vault/r/chemist", tone: "aqua" },
   { id: "expiry", te: "గడువు", en: "Expiry", href: "/expiry-report", tone: "violet" },
-  { id: "shortage", te: "కొరత & ఆర్డర్లు", en: "Shortage & orders", href: "/shortages", tone: "coral" },
-  { id: "bills", te: "కొనుగోలు బిల్లులు", en: "Purchase bills", href: "/purchase-invoice", tone: "aqua" },
-  { id: "accounts", te: "లెక్కలు", en: "Accounts", href: "/rx-desk/money", tone: "acc" },
+  { id: "shortage", te: "కొరత & ఆర్డర్లు", en: "Shortage & orders", href: "/pack-shortage", tone: "coral" },
+  { id: "bills", te: "కొనుగోలు బిల్లులు", en: "Purchase bills", href: "/pack-bills", tone: "aqua" },
+  { id: "accounts", te: "లెక్కలు", en: "Accounts", href: "/pack-accounts", tone: "acc" },
   { id: "drugbank", te: "డ్రగ్ బ్యాంక్", en: "Drug Bank", href: "/rx-desk/products", tone: "violet" },
   { id: "work", te: "పని", en: "Work", href: "/rx-desk/tasks", tone: "coral" },
 ];

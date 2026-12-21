@@ -22,6 +22,7 @@ import { BOT_ONLY, pageStays, testerMayOpen } from "@/lib/bot-only";
 import { useTester } from "@/hooks/use-tester";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { BotOnlyLanding } from "../components/bot-only-landing";
+import { ChangeNotes } from "../components/change-notes";
 
 function NotFoundComponent() {
   const { t } = useLang();
@@ -169,6 +170,8 @@ function RootContent() {
             owner's work screens (/work) instead of the old cards screen. BotOnlyLanding stays in the code for rollback. */}
         {botScreen ? (testerChecking ? null : <Navigate to="/work" replace />) : <Outlet />}
         {!BOT_ONLY && <VoiceAssistant />}
+        {/* Edit button for change notes, only on phones opened once with ?edit=on (owner, 21 Dec 2026). */}
+        <ChangeNotes />
       </LangProvider>
   );
 }
