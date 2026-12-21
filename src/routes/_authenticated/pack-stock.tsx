@@ -20,7 +20,7 @@ const T = {
   toShort: { te: "కొరతలో చేర్చు", en: "Add to shortage" }, added: { te: "కొరతలో చేరింది", en: "Added to shortage" },
   batch: { te: "బ్యాచ్", en: "Batch" }, exp: { te: "గడువు", en: "Exp" }, qty: { te: "సంఖ్య", en: "Qty" },
   add: { te: "+ స్టాక్ చేర్చండి (ఫోటో)", en: "+ Add stock (photo)" },
-  ask: { te: "ఎన్ని ఉన్నాయి? ఉదా: Dolo 650 ఎన్ని", en: "How many? e.g. how many Dolo 650" },
+  ask: { te: "ఎన్ని ఉన్నాయి? ఉదా: డోలో 650 ఎన్ని", en: "How many? e.g. how many Dolo 650" },
   none: { te: "స్టాక్ లైన్లు లేవు.", en: "No stock lines." },
   notIn: { te: "స్టాక్‌లో లేదు", en: "Not in stock" }, total: { te: "మొత్తం", en: "Total" },
   failed: { te: "సేవ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.", en: "Not saved. Try again." },
