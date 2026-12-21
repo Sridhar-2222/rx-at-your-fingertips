@@ -23,7 +23,7 @@ export const LATER_TITLE = p("Later / on WhatsApp", "తర్వాత / WhatsA
 const BY_PATH: Record<string, ToolGroupId> = {
   "/rx-reading": "papers", "/purchase-invoice": "papers", "/photo-review": "papers", "/vault": "papers", "/special-drugs": "papers",
   "/rx-desk/staff-list": "team", "/rx-desk/tasks": "team", "/commands": "team", "/rx-desk/brief": "team",
-  "/orders": "people", "/patient-orders": "people", "/business-app": "people", "/doctors": "people", "/announcements": "people",
+  "/orders": "people", "/patient-orders": "people", "/business-app": "people", "/doctors": "people", "/announcements": "people", "/trade-circle": "people",
   "/talk": "help", "/rx-desk/science": "help", "/learn": "help", "/rx-desk/i-want": "help",
 };
 const pathOf = (to: string) => to.split("?")[0]!.replace(/\/+$/, "") || "/";
