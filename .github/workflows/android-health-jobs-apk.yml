@@ -1,0 +1,121 @@
+# Builds the Bharose Health Jobs Android test app (debug APK) from android-health-jobs/. Debug builds need no signing key.
+# Separate app id (com.rxfingertip.healthjobs), so it installs next to the other Rx apps and never replaces them.
+# - WhatsApp links to https://karimnagar-health-connect.lovable.app/… (the bot's Health Jobs buttons, one-tap ?wl= sign-in
+#   included) open inside the installed app at that page (common framework: android-shell/native/patch_manifest.py
+#   health-jobs; registry docs/launch/ANDROID-APP-LINKS.md). Not installed → the same link opens the website as before.
+# - Signed with the debug key unless the ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD repository secrets exist; then with that fixed key, whose
+#   SHA-256 goes into the Health Jobs site's public/.well-known/assetlinks.json so Android opens links without asking.
+name: Bharose Health Jobs Android app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["android-health-jobs/**", "android-shell/native/**", ".github/workflows/android-health-jobs-apk.yml"]
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android-health-jobs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Install Capacitor
+        run: |
+          npm init -y >/dev/null
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install --no-save @capacitor/assets@3
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Health Jobs icon and splash
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#ffffff' --splashBackgroundColor '#0F766E' --splashBackgroundColorDark '#0F766E'
+      - name: WhatsApp links (App Links for the Health Jobs site)
+        run: python3 -I ../android-shell/native/patch_manifest.py android com.rxfingertip.healthjobs health-jobs
+      - name: Build debug APK
+        run: |
+          npx cap sync android
+          cd android
+          # Maven Central sometimes answers 429 (too many requests) to shared runners: try up to 3 times, waiting between.
+          for i in 1 2 3; do ./gradlew --no-daemon assembleDebug && break; [ "$i" = 3 ] && exit 1; echo "retry $i after 90 s"; sleep 90; done
+          ls -la app/build/outputs/apk/debug/app-debug.apk
+      - name: Sign with the fixed key (only when the secrets exist)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          # Only ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD are needed: the Bharose key (17 Dec 2026) uses
+          # alias "bharose" and the same password for the key (PKCS12).
+          KS_ALIAS="${KS_ALIAS:-bharose}"; KEY_PASS="${KEY_PASS:-$KS_PASS}"
+          if [ -z "$KS_B64" ]; then
+            echo "Signed with this run's debug key (no ANDROID_KEYSTORE_* secrets): WhatsApp links open the app only after Settings → Apps → Bharose Health Jobs → Open by default → add the link." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          "$bt/apksigner" sign --ks "$RUNNER_TEMP/upload.jks" --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --key-pass env:KEY_PASS "$apk"
+          rm -f "$RUNNER_TEMP/upload.jks"
+      - name: Check the APK
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" > manifest.txt
+          grep -q 'autoVerify' manifest.txt
+          grep -q '"karimnagar-health-connect.lovable.app"' manifest.txt
+          if grep -q 'rx-fingertip.lovable.app' manifest.txt; then echo 'wrong host in manifest'; exit 1; fi
+          if grep -q 'android.permission.CAMERA' manifest.txt; then echo 'camera not needed'; exit 1; fi
+          "$bt/aapt2" dump badging "$apk" | head -3
+          sha=$("$bt/apksigner" verify --print-certs "$apk" | sed -n 's/.*SHA-256 digest: //p' | head -1 | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
+          test -n "$sha"
+          echo "### Bharose Health Jobs APK · signing SHA-256: \`$sha\` · links: https://karimnagar-health-connect.lovable.app/…" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: health-jobs-debug-apk
+          path: android-health-jobs/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+  # Installs the APK on an Android emulator (Android 14), switches on its link the way a person does in Settings
+  # (Open by default → Add link; needed until assetlinks.json lists a fixed signing key), then checks that a WhatsApp-style
+  # tap on a Health Jobs link opens THIS app, and that an Rx Fingertip link is NOT claimed by it (no wrong-app routing).
+  # Screenshots are kept. An emulator is not a physical phone and has no WhatsApp: the real test is on a phone.
+  emulator:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: health-jobs-debug-apk }
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r app-debug.apk
+            adb shell pm get-app-links com.rxfingertip.healthjobs || true
+            adb shell pm set-app-links-user-selection --user 0 --package com.rxfingertip.healthjobs true karimnagar-health-connect.lovable.app
+            adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "https://karimnagar-health-connect.lovable.app/jobs?group=nursing" | tee jobs.txt
+            sleep 20; adb exec-out screencap -p > hj-jobs-link.png
+            adb shell dumpsys activity activities | grep -E "ResumedActivity" | tee jobs-top.txt
+            grep -q "com.rxfingertip.healthjobs/.MainActivity" jobs-top.txt
+            adb shell pm query-activities -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "https://rx-fingertip.lovable.app/vault" | tee other.txt
+            if grep -q "com.rxfingertip.healthjobs" other.txt; then echo 'wrong-app routing'; exit 1; fi
+            echo "### Android emulator (API 34): a Health Jobs link opens Bharose Health Jobs; an Rx Fingertip link is not claimed by it" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: health-jobs-emulator-screens
+          path: "*.png"
+          retention-days: 14

@@ -18,7 +18,7 @@ public class MainActivity extends BridgeActivity {
     static boolean isAppLink(Uri u) {
         if (u == null || !"https".equals(u.getScheme()) || !HOST.equals(u.getHost())) return false;
         String p = u.getPath();
-        if (p == null) return false;
+        if (p == null || p.isEmpty()) p = "/";
         for (String e : EXACT) if (p.equals(e)) return true;
         for (String x : PREFIXES) if (p.startsWith(x)) return true;
         return false;

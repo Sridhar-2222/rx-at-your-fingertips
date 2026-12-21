@@ -19,6 +19,11 @@ export const pinUi = {
   failed: p("Could not check. Try again.", "తనిఖీ కాలేదు. మళ్లీ ప్రయత్నించండి."),
   show: p("Show", "చూపు"),
   hide: p("Hide", "దాచు"),
+  // One PIN (owner, 17 Dec 2026): the company code is only the delivery code; the app opens with the person's own PIN.
+  deliveryCode: p("Delivery code", "డెలివరీ కోడ్"),
+  oldPinOnce: p("Type your old PIN once. Then make your own PIN.", "ఒక్కసారి పాత PIN టైప్ చేయండి. తర్వాత మీ సొంత PIN పెట్టుకోండి."),
+  lockedOwn: p("Too many wrong tries. Try again in 15 minutes.", "చాలా సార్లు తప్పు. 15 నిమిషాల తర్వాత ప్రయత్నించండి."),
+  forgotOwn: p("Forgot PIN? Open a new link from WhatsApp", "PIN మర్చిపోయారా? WhatsApp నుండి కొత్త లింక్ తెరవండి"),
 };
 
 /** Security correction (owner, 7 Dec 2026: "exposed authentication PIN"): the PIN is no longer printed on every page.

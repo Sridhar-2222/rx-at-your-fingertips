@@ -1,0 +1,12 @@
+{
+  "appId": "com.rxfingertip.healthjobs",
+  "appName": "Bharose Health Jobs",
+  "webDir": "www",
+  "server": {
+    "url": "https://karimnagar-health-connect.lovable.app/?source=android",
+    "androidScheme": "https",
+    "allowNavigation": ["karimnagar-health-connect.lovable.app", "*.supabase.co"]
+  },
+  "backgroundColor": "#0F766E",
+  "android": { "allowMixedContent": false, "backgroundColor": "#0F766E" }
+}

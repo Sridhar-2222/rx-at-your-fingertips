@@ -1,7 +1,7 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { MENU_ROLES, ROLE_MENUS } from "../../whatsapp/smooth-responder-v36/rolemenu";
-import { GO_PATHS, GO_VAULT_ROLES, goEmail, goErrorText, goPathOk, goText, goVaultRole, goCanRetry, goView, isGoEmail, validGoCode } from "./wa-go";
+import { GO_PATHS, GO_VAULT_ROLES, goEmail, goErrorText, goPathOk, goText, goVaultRole, goCanRetry, goView, isGoEmail, isNeedPin, maskedNumber, validGoCode } from "./wa-go";
 
 // The newest migration that (re)defines wa_go_path_ok is the one the database uses.
 const migDir = new URL("../../supabase/migrations/", import.meta.url);
@@ -92,4 +92,22 @@ test("retry is offered only for server/not_set_up; the claimed path is what the 
   expect(goCanRetry("bad_code")).toBe(false);
   const src = readFileSync(new URL("../routes/go.$code.tsx", import.meta.url), "utf8");
   expect(src).toContain("to: a.path as FixedGoPath"); // destination comes from the server answer, never replaced
+});
+
+// One PIN (owner, 17 Dec 2026): a later bot link asks the person's own PIN first.
+describe("bot link asks own PIN", () => {
+  test("need_pin answer shows the PIN screen, not an error", () => {
+    const a = { ok: false as const, need_pin: true as const, number_end: "3210" };
+    expect(isNeedPin(a)).toBe(true);
+    expect(goView(a, true)).toEqual({ kind: "pin" });
+  });
+  test("other answers are not need_pin", () => {
+    expect(isNeedPin({ ok: false, error: "used_or_expired" })).toBe(false);
+    expect(isNeedPin(null)).toBe(false);
+  });
+  test("number is masked, never whole", () => {
+    expect(maskedNumber("3210")).toBe("••••3210");
+    expect(maskedNumber(null)).toBe("");
+    expect(maskedNumber("919876543210")).toBe("");
+  });
 });
