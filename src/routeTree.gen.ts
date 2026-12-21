@@ -74,6 +74,10 @@ import { Route as AuthenticatedDailySummaryRouteImport } from './routes/_authent
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
 import { Route as AuthenticatedExpiryRegisterRouteImport } from './routes/_authenticated/expiry-register'
 import { Route as AuthenticatedExpiryReportRouteImport } from './routes/_authenticated/expiry-report'
+import { Route as AuthenticatedPackStockRouteImport } from './routes/_authenticated/pack-stock'
+import { Route as AuthenticatedPackShortageRouteImport } from './routes/_authenticated/pack-shortage'
+import { Route as AuthenticatedPackBillsRouteImport } from './routes/_authenticated/pack-bills'
+import { Route as AuthenticatedPackAccountsRouteImport } from './routes/_authenticated/pack-accounts'
 import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticated/features'
 import { Route as AuthenticatedGstBooksRouteImport } from './routes/_authenticated/gst-books'
 import { Route as AuthenticatedGstInvoiceRouteImport } from './routes/_authenticated/gst-invoice'
@@ -584,6 +588,30 @@ const AuthenticatedExpiryReportRoute =
   AuthenticatedExpiryReportRouteImport.update({
     id: '/expiry-report',
     path: '/expiry-report',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPackStockRoute =
+  AuthenticatedPackStockRouteImport.update({
+    id: '/pack-stock',
+    path: '/pack-stock',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPackShortageRoute =
+  AuthenticatedPackShortageRouteImport.update({
+    id: '/pack-shortage',
+    path: '/pack-shortage',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPackBillsRoute =
+  AuthenticatedPackBillsRouteImport.update({
+    id: '/pack-bills',
+    path: '/pack-bills',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPackAccountsRoute =
+  AuthenticatedPackAccountsRouteImport.update({
+    id: '/pack-accounts',
+    path: '/pack-accounts',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedFeaturesRoute = AuthenticatedFeaturesRouteImport.update({
@@ -1581,6 +1609,10 @@ export interface FileRoutesByFullPath {
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/expiry-register': typeof AuthenticatedExpiryRegisterRoute
   '/expiry-report': typeof AuthenticatedExpiryReportRoute
+  '/pack-stock': typeof AuthenticatedPackStockRoute
+  '/pack-shortage': typeof AuthenticatedPackShortageRoute
+  '/pack-bills': typeof AuthenticatedPackBillsRoute
+  '/pack-accounts': typeof AuthenticatedPackAccountsRoute
   '/features': typeof AuthenticatedFeaturesRoute
   '/gst-books': typeof AuthenticatedGstBooksRoute
   '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
@@ -1822,6 +1854,10 @@ export interface FileRoutesByTo {
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/expiry-register': typeof AuthenticatedExpiryRegisterRoute
   '/expiry-report': typeof AuthenticatedExpiryReportRoute
+  '/pack-stock': typeof AuthenticatedPackStockRoute
+  '/pack-shortage': typeof AuthenticatedPackShortageRoute
+  '/pack-bills': typeof AuthenticatedPackBillsRoute
+  '/pack-accounts': typeof AuthenticatedPackAccountsRoute
   '/features': typeof AuthenticatedFeaturesRoute
   '/gst-books': typeof AuthenticatedGstBooksRoute
   '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
@@ -2065,6 +2101,10 @@ export interface FileRoutesById {
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/_authenticated/expiry-register': typeof AuthenticatedExpiryRegisterRoute
   '/_authenticated/expiry-report': typeof AuthenticatedExpiryReportRoute
+  '/_authenticated/pack-stock': typeof AuthenticatedPackStockRoute
+  '/_authenticated/pack-shortage': typeof AuthenticatedPackShortageRoute
+  '/_authenticated/pack-bills': typeof AuthenticatedPackBillsRoute
+  '/_authenticated/pack-accounts': typeof AuthenticatedPackAccountsRoute
   '/_authenticated/features': typeof AuthenticatedFeaturesRoute
   '/_authenticated/gst-books': typeof AuthenticatedGstBooksRoute
   '/_authenticated/gst-invoice': typeof AuthenticatedGstInvoiceRoute
@@ -2308,6 +2348,10 @@ export interface FileRouteTypes {
     | '/directory-admin'
     | '/expiry-register'
     | '/expiry-report'
+    | '/pack-stock'
+    | '/pack-shortage'
+    | '/pack-bills'
+    | '/pack-accounts'
     | '/features'
     | '/gst-books'
     | '/gst-invoice'
@@ -2549,6 +2593,10 @@ export interface FileRouteTypes {
     | '/directory-admin'
     | '/expiry-register'
     | '/expiry-report'
+    | '/pack-stock'
+    | '/pack-shortage'
+    | '/pack-bills'
+    | '/pack-accounts'
     | '/features'
     | '/gst-books'
     | '/gst-invoice'
@@ -2791,6 +2839,10 @@ export interface FileRouteTypes {
     | '/_authenticated/directory-admin'
     | '/_authenticated/expiry-register'
     | '/_authenticated/expiry-report'
+    | '/_authenticated/pack-stock'
+    | '/_authenticated/pack-shortage'
+    | '/_authenticated/pack-bills'
+    | '/_authenticated/pack-accounts'
     | '/_authenticated/features'
     | '/_authenticated/gst-books'
     | '/_authenticated/gst-invoice'
@@ -3548,6 +3600,34 @@ declare module '@tanstack/react-router' {
       path: '/expiry-report'
       fullPath: '/expiry-report'
       preLoaderRoute: typeof AuthenticatedExpiryReportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pack-stock': {
+      id: '/_authenticated/pack-stock'
+      path: '/pack-stock'
+      fullPath: '/pack-stock'
+      preLoaderRoute: typeof AuthenticatedPackStockRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pack-shortage': {
+      id: '/_authenticated/pack-shortage'
+      path: '/pack-shortage'
+      fullPath: '/pack-shortage'
+      preLoaderRoute: typeof AuthenticatedPackShortageRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pack-bills': {
+      id: '/_authenticated/pack-bills'
+      path: '/pack-bills'
+      fullPath: '/pack-bills'
+      preLoaderRoute: typeof AuthenticatedPackBillsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pack-accounts': {
+      id: '/_authenticated/pack-accounts'
+      path: '/pack-accounts'
+      fullPath: '/pack-accounts'
+      preLoaderRoute: typeof AuthenticatedPackAccountsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/features': {
@@ -4801,6 +4881,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
   AuthenticatedExpiryRegisterRoute: typeof AuthenticatedExpiryRegisterRoute
   AuthenticatedExpiryReportRoute: typeof AuthenticatedExpiryReportRoute
+  AuthenticatedPackStockRoute: typeof AuthenticatedPackStockRoute
+  AuthenticatedPackShortageRoute: typeof AuthenticatedPackShortageRoute
+  AuthenticatedPackBillsRoute: typeof AuthenticatedPackBillsRoute
+  AuthenticatedPackAccountsRoute: typeof AuthenticatedPackAccountsRoute
   AuthenticatedFeaturesRoute: typeof AuthenticatedFeaturesRoute
   AuthenticatedGstBooksRoute: typeof AuthenticatedGstBooksRoute
   AuthenticatedGstInvoiceRoute: typeof AuthenticatedGstInvoiceRoute
@@ -4922,6 +5006,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,
   AuthenticatedExpiryRegisterRoute: AuthenticatedExpiryRegisterRoute,
   AuthenticatedExpiryReportRoute: AuthenticatedExpiryReportRoute,
+  AuthenticatedPackStockRoute: AuthenticatedPackStockRoute,
+  AuthenticatedPackShortageRoute: AuthenticatedPackShortageRoute,
+  AuthenticatedPackBillsRoute: AuthenticatedPackBillsRoute,
+  AuthenticatedPackAccountsRoute: AuthenticatedPackAccountsRoute,
   AuthenticatedFeaturesRoute: AuthenticatedFeaturesRoute,
   AuthenticatedGstBooksRoute: AuthenticatedGstBooksRoute,
   AuthenticatedGstInvoiceRoute: AuthenticatedGstInvoiceRoute,
