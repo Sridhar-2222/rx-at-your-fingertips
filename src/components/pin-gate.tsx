@@ -11,11 +11,11 @@ import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { isDeviceAccount } from "@/lib/pilot-session";
 import { SetPin } from "@/components/pin-forms";
-import { backToWhatsApp } from "@/lib/wa-go";
-import { cleanPin, freshSignIn, maskPin, parsePin, parseUnlock, PEEK_MS, pinUi as u, shownKey, unlockKey, type UnlockResult } from "@/lib/my-pin";
+import { cleanPin, freshSignIn, maskPin, NEW_PIN_OFFER_KEY, offerNewPin, parsePin, parseUnlock, PEEK_MS, pinUi as u, shownKey, unlockKey, type UnlockResult } from "@/lib/my-pin";
 
 const read = (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const write = (k: string) => { try { sessionStorage.setItem(k, "1"); } catch { /* private mode: asks again next time */ } };
+const drop = (k: string) => { try { sessionStorage.removeItem(k); } catch { /* private mode */ } };
 
 export function PinGate({ children }: { children: ReactNode }) {
   const { session, ready } = useSession();
@@ -50,12 +50,17 @@ export function PinGate({ children }: { children: ReactNode }) {
   if (!ready) return null;
   if (skip) return <>{children}</>;
   if (open === null) return null;
-  const unlock = () => { write(shownKey(user.id)); write(unlockKey(user.id)); setMakeOwn(false); setOpen(true); };
+  const unlock = () => { drop(NEW_PIN_OFFER_KEY); write(shownKey(user.id)); write(unlockKey(user.id)); setMakeOwn(false); setOpen(true); };
   if (!open && own.isLoading) return <div className="flex min-h-screen items-center justify-center"><Loader2 className="size-10 animate-spin text-primary" /></div>;
   const hasOwn = own.data === true;
   if (!open && (makeOwn || (!hasOwn && own.isSuccess && freshSignIn(user.last_sign_in_at, Date.now()) && read(shownKey(user.id)) !== "1"))) {
     // Just signed in (or just passed the company code) and no own PIN yet: make it now, no "Later".
     return <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4"><SetPin onDone={() => { void own.refetch(); unlock(); }} /></div>;
+  }
+  if (!open && offerNewPin(read(NEW_PIN_OFFER_KEY), hasOwn, freshSignIn(user.last_sign_in_at, Date.now()))) {
+    // Signed in with the email code / email link and already has a PIN (owner, 21 Dec 2026: a forgotten PIN needs a way
+    // back without WhatsApp): offer a new PIN once; set_my_pin replaces the old one. "Keep my old PIN" opens the app.
+    return <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4"><SetPin onDone={() => { void own.refetch(); unlock(); }} onKeep={unlock} /></div>;
   }
   if (!open && hasOwn && freshSignIn(user.last_sign_in_at, Date.now()) && read(shownKey(user.id)) !== "1") {
     unlock();   // just signed in with their own PIN, WhatsApp link or email code: no second PIN right away
@@ -129,7 +134,7 @@ function PinPad({ mode, onOpen }: { mode: "own" | "company"; onOpen: () => void 
       </button>
       {msg && <div role="status" className="text-base font-semibold text-red-800">{msg}</div>}
       {mode === "own"
-        ? <a href={backToWhatsApp()} className="text-base text-primary underline">{t(u.forgotOwn)}</a>
+        ? <button type="button" onClick={() => void toEmail()} className="text-base text-primary underline">{t(u.forgotOwn)}</button>
         : <button type="button" onClick={() => void toEmail()} className="text-base text-primary underline">{t(u.forgot)}</button>}
     </form>
   );

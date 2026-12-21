@@ -23,8 +23,21 @@ export const pinUi = {
   deliveryCode: p("Delivery code", "డెలివరీ కోడ్"),
   oldPinOnce: p("Type your old PIN once. Then make your own PIN.", "ఒక్కసారి పాత PIN టైప్ చేయండి. తర్వాత మీ సొంత PIN పెట్టుకోండి."),
   lockedOwn: p("Too many wrong tries. Try again in 15 minutes.", "చాలా సార్లు తప్పు. 15 నిమిషాల తర్వాత ప్రయత్నించండి."),
-  forgotOwn: p("Forgot PIN? Open a new link from WhatsApp", "PIN మర్చిపోయారా? WhatsApp నుండి కొత్త లింక్ తెరవండి"),
+  // Owner, 21 Dec 2026 (lost WhatsApp sign-in): forgot PIN goes to the email code, which then offers a new PIN.
+  forgotOwn: p("Forgot PIN? Sign in with email code and make a new PIN", "PIN మర్చిపోయారా? ఈమెయిల్ కోడ్‌తో సైన్ ఇన్ చేసి కొత్త PIN పెట్టుకోండి"),
+  newPinTitle2: p("Make a new PIN", "కొత్త PIN పెట్టుకోండి"),
+  newPinNote: p("You signed in with the email code. Make a new PIN now, or keep your old one.",
+    "మీరు ఈమెయిల్ కోడ్‌తో సైన్ ఇన్ చేశారు. ఇప్పుడు కొత్త PIN పెట్టుకోండి, లేదా పాతదే ఉంచుకోండి."),
+  keepOld: p("Keep my old PIN", "పాత PIN నే ఉంచు"),
 };
+
+/** Set (in this browser tab) right after an email code or email link sign-in; the PIN gate then offers a new PIN once. */
+export const NEW_PIN_OFFER_KEY = "rxf-new-pin-offer";
+
+/** After an email sign-in by someone who already has a PIN: offer to replace it (they may have forgotten it). */
+export function offerNewPin(flag: string | null, hasOwn: boolean, fresh: boolean): boolean {
+  return flag === "1" && hasOwn && fresh;
+}
 
 /** Security correction (owner, 7 Dec 2026: "exposed authentication PIN"): the PIN is no longer printed on every page.
  *  The bar shows dots; one tap shows the digits for PEEK_MS (the PIN is still the delivery handover code), then hides. */

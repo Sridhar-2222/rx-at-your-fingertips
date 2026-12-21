@@ -1,4 +1,5 @@
 import { PinSignIn } from "@/components/pin-forms";
+import { NEW_PIN_OFFER_KEY } from "@/lib/my-pin";
 import { privateTask } from "@/lib/benefit-navigation";
 import { inNativeApp } from "@/lib/native-app";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -71,6 +72,8 @@ function AuthPage() {
   });
   // After an email sign-in, this phone sets a password once, so the next sign-in needs no email.
   function goAfterEmail() {
+    // Email code or email link: the PIN gate offers a new PIN once (forgotten PIN, owner 21 Dec 2026).
+    try { sessionStorage.setItem(NEW_PIN_OFFER_KEY, "1"); } catch { /* private mode */ }
     let set = false;
     try { set = localStorage.getItem(PW_SET_KEY) === "yes"; } catch { /* storage blocked */ }
     const g = afterEmailSignIn(dest, set);

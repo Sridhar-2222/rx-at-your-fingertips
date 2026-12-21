@@ -4,12 +4,13 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { PIN_PHONE_KEY, pinOk, pinText, waNumber } from "@/lib/pin";
+import { pinUi } from "@/lib/my-pin";
 
 const box = "min-h-14 w-full rounded-xl border-2 px-3 text-center text-2xl tracking-[0.5em]";
 const btn = "min-h-14 w-full rounded-xl bg-primary px-4 text-xl font-bold text-primary-foreground disabled:opacity-40";
 const digits = (s: string, n: number) => s.replace(/[^0-9]/g, "").slice(0, n);
 
-export function SetPin({ onDone }: { onDone: () => void }) {
+export function SetPin({ onDone, onKeep }: { onDone: () => void; onKeep?: () => void }) {
   const { t } = useLang();
   const [a, setA] = useState(""); const [b, setB] = useState("");
   const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
@@ -24,12 +25,13 @@ export function SetPin({ onDone }: { onDone: () => void }) {
   }
   return (
     <section className="space-y-3 rounded-2xl border-2 border-primary bg-primary/5 p-4 text-left">
-      <h2 className="text-2xl font-bold">🔐 {t(pinText.setTitle)}</h2>
-      <p>{t(pinText.setNote)}</p>
+      <h2 className="text-2xl font-bold">🔐 {t(onKeep ? pinUi.newPinTitle2 : pinText.setTitle)}</h2>
+      <p>{t(onKeep ? pinUi.newPinNote : pinText.setNote)}</p>
       <input className={box} type="password" inputMode="numeric" autoComplete="new-password" aria-label={t(pinText.pin)} value={a} onChange={(e) => setA(digits(e.target.value, 4))} />
       <input className={box} type="password" inputMode="numeric" autoComplete="new-password" aria-label={t(pinText.again)} placeholder={t(pinText.again)} value={b} onChange={(e) => setB(digits(e.target.value, 4))} />
       {err && <p role="alert" className="font-semibold text-destructive">{err}</p>}
       <button type="button" className={btn} disabled={busy || a.length < 4 || b.length < 4} onClick={() => void save()}>{t(pinText.save)}</button>
+      {onKeep && <button type="button" onClick={onKeep} className="min-h-12 w-full font-semibold text-primary underline">{t(pinUi.keepOld)}</button>}
     </section>
   );
 }
