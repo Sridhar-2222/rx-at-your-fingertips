@@ -6109,6 +6109,411 @@ export type Database = {
           },
         ]
       }
+      sb_agents: {
+        Row: {
+          business_id: string
+          created_at: string
+          enabled: boolean
+          id: string
+          project_code: string
+          provider_label: string
+          session_code: string | null
+          worker_user_id: string | null
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          project_code?: string
+          provider_label: string
+          session_code?: string | null
+          worker_user_id?: string | null
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          project_code?: string
+          provider_label?: string
+          session_code?: string | null
+          worker_user_id?: string | null
+        }
+        Relationships: []
+      }
+      sb_assignments: {
+        Row: {
+          actual_session: string | null
+          agent_id: string
+          claimed_at: string | null
+          claimed_by: string | null
+          completed_at: string | null
+          demand_id: string
+          id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          actual_session?: string | null
+          agent_id: string
+          claimed_at?: string | null
+          claimed_by?: string | null
+          completed_at?: string | null
+          demand_id: string
+          id?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          actual_session?: string | null
+          agent_id?: string
+          claimed_at?: string | null
+          claimed_by?: string | null
+          completed_at?: string | null
+          demand_id?: string
+          id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      sb_data_releases: {
+        Row: {
+          active: boolean
+          approved_by: string | null
+          id: string
+          imported_at: string
+          row_count: number | null
+          shelf: string
+          source_url: string | null
+          version: string
+        }
+        Insert: {
+          active?: boolean
+          approved_by?: string | null
+          id?: string
+          imported_at?: string
+          row_count?: number | null
+          shelf: string
+          source_url?: string | null
+          version: string
+        }
+        Update: {
+          active?: boolean
+          approved_by?: string | null
+          id?: string
+          imported_at?: string
+          row_count?: number | null
+          shelf?: string
+          source_url?: string | null
+          version?: string
+        }
+        Relationships: []
+      }
+      sb_demand_files: {
+        Row: {
+          demand_id: string
+          file_id: string
+          position: number
+        }
+        Insert: {
+          demand_id: string
+          file_id: string
+          position: number
+        }
+        Update: {
+          demand_id?: string
+          file_id?: string
+          position?: number
+        }
+        Relationships: []
+      }
+      sb_files: {
+        Row: {
+          business_id: string
+          bytes: number
+          created_at: string
+          id: string
+          mime: string
+          note: string | null
+          object_key: string
+          original_name: string
+          owner_id: string
+          upload_state: string
+        }
+        Insert: {
+          business_id: string
+          bytes: number
+          created_at?: string
+          id?: string
+          mime: string
+          note?: string | null
+          object_key: string
+          original_name: string
+          owner_id?: string
+          upload_state?: string
+        }
+        Update: {
+          business_id?: string
+          bytes?: number
+          created_at?: string
+          id?: string
+          mime?: string
+          note?: string | null
+          object_key?: string
+          original_name?: string
+          owner_id?: string
+          upload_state?: string
+        }
+        Relationships: []
+      }
+      sb_help_articles: {
+        Row: {
+          approved: boolean
+          id: string
+          locale: string
+          reviewed_at: string | null
+          screen_code: string
+          source: string | null
+          text: string
+        }
+        Insert: {
+          approved?: boolean
+          id?: string
+          locale: string
+          reviewed_at?: string | null
+          screen_code: string
+          source?: string | null
+          text: string
+        }
+        Update: {
+          approved?: boolean
+          id?: string
+          locale?: string
+          reviewed_at?: string | null
+          screen_code?: string
+          source?: string | null
+          text?: string
+        }
+        Relationships: []
+      }
+      sb_job_events: {
+        Row: {
+          action: string
+          actor_id: string
+          assignment_id: string | null
+          demand_id: string
+          id: number
+          new_status: string | null
+          occurred_at: string
+          old_status: string | null
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          assignment_id?: string | null
+          demand_id: string
+          id?: number
+          new_status?: string | null
+          occurred_at?: string
+          old_status?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          assignment_id?: string | null
+          demand_id?: string
+          id?: number
+          new_status?: string | null
+          occurred_at?: string
+          old_status?: string | null
+        }
+        Relationships: []
+      }
+      sb_member_scope: {
+        Row: {
+          active: boolean
+          allowed_shelves: string[]
+          business_id: string
+          project_scope: string[]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          allowed_shelves?: string[]
+          business_id: string
+          project_scope?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          allowed_shelves?: string[]
+          business_id?: string
+          project_scope?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      sb_person_prefs: {
+        Row: {
+          lite_glass: boolean
+          locale: string
+          reduced_motion: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          lite_glass?: boolean
+          locale?: string
+          reduced_motion?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          lite_glass?: boolean
+          locale?: string
+          reduced_motion?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      sb_results: {
+        Row: {
+          access_state: string
+          assignment_id: string
+          checked_at: string | null
+          checked_by: string | null
+          file_id: string | null
+          id: string
+          result_url: string | null
+          returned_at: string
+          returned_by: string
+          summary: string | null
+          version: number
+        }
+        Insert: {
+          access_state?: string
+          assignment_id: string
+          checked_at?: string | null
+          checked_by?: string | null
+          file_id?: string | null
+          id?: string
+          result_url?: string | null
+          returned_at?: string
+          returned_by: string
+          summary?: string | null
+          version: number
+        }
+        Update: {
+          access_state?: string
+          assignment_id?: string
+          checked_at?: string | null
+          checked_by?: string | null
+          file_id?: string | null
+          id?: string
+          result_url?: string | null
+          returned_at?: string
+          returned_by?: string
+          summary?: string | null
+          version?: number
+        }
+        Relationships: []
+      }
+      sb_saved_items: {
+        Row: {
+          business_id: string
+          id: string
+          kind: string
+          saved_at: string
+          target_id: string
+          user_id: string
+        }
+        Insert: {
+          business_id: string
+          id?: string
+          kind: string
+          saved_at?: string
+          target_id: string
+          user_id?: string
+        }
+        Update: {
+          business_id?: string
+          id?: string
+          kind?: string
+          saved_at?: string
+          target_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      sb_user_requests: {
+        Row: {
+          business_id: string
+          category: string
+          created_at: string
+          demand_id: string | null
+          id: string
+        }
+        Insert: {
+          business_id: string
+          category: string
+          created_at?: string
+          demand_id?: string | null
+          id?: string
+        }
+        Update: {
+          business_id?: string
+          category?: string
+          created_at?: string
+          demand_id?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      sb_work_demands: {
+        Row: {
+          business_id: string
+          client_request_id: string
+          created_at: string
+          created_by: string
+          demand_text: string
+          id: string
+          msg_id: string | null
+          public_number: string
+          revision: number
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          client_request_id: string
+          created_at?: string
+          created_by: string
+          demand_text: string
+          id?: string
+          msg_id?: string | null
+          public_number: string
+          revision?: number
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          client_request_id?: string
+          created_at?: string
+          created_by?: string
+          demand_text?: string
+          id?: string
+          msg_id?: string | null
+          public_number?: string
+          revision?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       sc_ai_log: {
         Row: {
           at: string
@@ -9585,6 +9990,24 @@ export type Database = {
           },
         ]
       }
+      store_box_requests: {
+        Row: {
+          business_id: string | null
+          created_at: string | null
+          created_by: string | null
+          demand_id: string | null
+          demand_text: string | null
+          done_count: number | null
+          msg_id: string | null
+          public_number: string | null
+          readable_result_ids: string[] | null
+          status: string | null
+          to_agent: string[] | null
+          total_count: number | null
+          updated_at: string | null
+        }
+        Relationships: []
+      }
       vital_daily_reports: {
         Row: {
           channel: string | null
@@ -11728,6 +12151,15 @@ export type Database = {
         }
         Returns: string
       }
+      sb_add_result: { Args: { p_assignment: string; p_file: string; p_summary: string; p_url: string }; Returns: string }
+      sb_can_see_demand: { Args: { p_demand: string }; Returns: boolean }
+      sb_can_see_file: { Args: { p_file: string }; Returns: boolean }
+      sb_check_result: { Args: { p_opens: boolean; p_result: string }; Returns: string }
+      sb_create_demand: { Args: { p_business: string; p_client_request_id: string; p_file_ids?: string[]; p_msg_id: string; p_targets: string[]; p_text: string }; Returns: string }
+      sb_edit_demand: { Args: { p_demand: string; p_msg_id: string; p_revision: number; p_text: string }; Returns: number }
+      sb_path_ok: { Args: { p_bucket: string; p_name: string }; Returns: boolean }
+      sb_start_assignment: { Args: { p_actual_session?: string; p_assignment: string }; Returns: string }
+      sb_status_of: { Args: { p_demand: string }; Returns: string }
       sc_ai_context: {
         Args: { p_token: string; p_word: string }
         Returns: Json

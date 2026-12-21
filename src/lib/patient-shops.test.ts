@@ -183,3 +183,46 @@ test("one loop: requests this week counts only the last 7 days", async () => {
   const rows = [now - day, now - 6 * day, now - 8 * day, now + 10 * day].map((t) => ({ created_at: new Date(t).toISOString() }));
   expect(requestsThisWeek([...rows, { created_at: "bad" }], now)).toBe(2);
 });
+
+// One loop (#682): new-request alert to the shop's phones.
+import { NEW_REQUEST_ALERT_WINDOW_MS, newRequestAlertBlock, newRequestAlertText } from "./patient-shops";
+import { pageStays } from "./bot-only";
+
+const NOW = Date.parse("2026-12-17T08:00:00Z");
+const po = (over: Partial<{ patient_id: string; status: string; created_at: string }> = {}) => ({
+  patient_id: "cust-1", status: "requested", created_at: new Date(NOW - 60_000).toISOString(), ...over,
+});
+
+test("only the customer who asked may ring the shop", () => {
+  expect(newRequestAlertBlock(po(), "cust-1", NOW)).toBeNull();
+  expect(newRequestAlertBlock(po(), "someone-else", NOW)).toBe("not_yours");
+});
+
+test("no alert once the shop answered or the customer cancelled", () => {
+  for (const status of ["ready", "arranging", "unavailable", "collected", "cancelled"])
+    expect(newRequestAlertBlock(po({ status }), "cust-1", NOW)).toBe("not_waiting");
+});
+
+test("no replays: only within 10 minutes of asking", () => {
+  expect(newRequestAlertBlock(po({ created_at: new Date(NOW - NEW_REQUEST_ALERT_WINDOW_MS + 1000).toISOString() }), "cust-1", NOW)).toBeNull();
+  expect(newRequestAlertBlock(po({ created_at: new Date(NOW - NEW_REQUEST_ALERT_WINDOW_MS - 1000).toISOString() }), "cust-1", NOW)).toBe("too_old");
+  expect(newRequestAlertBlock(po({ created_at: new Date(NOW + 5 * 60_000).toISOString() }), "cust-1", NOW)).toBe("too_old");
+  expect(newRequestAlertBlock(po({ created_at: "not a date" }), "cust-1", NOW)).toBe("too_old");
+});
+
+test("alert text names no medicine and no person, Telugu first", () => {
+  const te = newRequestAlertText(null);
+  const en = newRequestAlertText("en");
+  expect(te.title).toContain("కొత్త");
+  expect(newRequestAlertText("te")).toEqual(te);
+  expect(en.body).toBe("A customer asked: is it available? Tap to answer.");
+  for (const m of [te, en]) {
+    expect(m.url).toBe("/patient-orders");
+    expect(`${m.title} ${m.body}`).not.toMatch(/tablet|mg|syrup|capsule|ml\b/i);
+  }
+});
+
+test("the alert opens a page the chemist can reach in bot-only mode", () => {
+  expect(pageStays("/patient-orders")).toBe(true);
+  expect(pageStays("/push-setup")).toBe(true);
+});

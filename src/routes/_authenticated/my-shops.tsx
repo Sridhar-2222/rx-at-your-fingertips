@@ -253,6 +253,13 @@ function ShopRow({ s }: { s: Shop }) {
 
 const blank = (): PreorderLine => ({ name: "", qty: "1" });
 
+async function alertShop(preorder: string) {
+  try {
+    const { data } = await supabase.auth.getSession();
+    await fetch("/api/push-preorder-new", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token ?? ""}` }, body: JSON.stringify({ preorder }) });
+  } catch { /* no alert; the shop still sees it on Rx Desk */ }
+}
+
 function PreorderForm({ shops }: { shops: Shop[] }) {
   const { t } = useLang();
   const qc = useQueryClient();
@@ -269,13 +276,15 @@ function PreorderForm({ shops }: { shops: Shop[] }) {
       if ("error" in r) throw new Error(r.error);
       // Prescription first: saved privately and shared with this shop for 3 days (patient's own consent).
       if (rx) await savePrescriptionAndShare(rx, shopId, 3, t(mUi.prescription));
-      const { error } = await supabase.rpc("submit_preorder", {
+      const { data: id, error } = await supabase.rpc("submit_preorder", {
         p_business: shopId,
         p_request: request,
         p_note: note.trim(),
         p_items: r.items,
       });
       if (error) throw new Error(error.message);
+      // One loop (#682): ring the shop's phones (no medicine names). Best effort; the request is already saved.
+      if (typeof id === "string") void alertShop(id);
     },
     onSuccess: () => {
       setLines([blank()]);

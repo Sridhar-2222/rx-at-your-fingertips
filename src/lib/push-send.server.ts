@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { due, istNow, message, type Occurrence, type PlanDose, type PlanMed, type Profile, type Sent } from "./push-plan";
 import { b64u, sendPush, unb64u, type Sub } from "./web-push";
+import { newRequestAlertBlock, newRequestAlertText } from "./patient-shops";
 // Medicine reminders sender (owner, 19 Nov 2026, step 7c; one reminder per medicine since 21 Nov 2026). Called every
 // 15 minutes by the scheduler with Authorization: Bearer PUSH_CRON_SECRET. Credentials are deployment secrets only
 // (never VITE_*): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, PUSH_CRON_SECRET, RXF_SERVICE_KEY (Supabase
@@ -199,6 +200,34 @@ export async function notifyPreorderPatient(callerId: string, preorderId: string
         : (te ? "మీ ఆర్డర్‌పై షాప్ జవాబు ఇచ్చింది. చూడడానికి నొక్కండి." : "Your shop replied to your order. Tap to see it."),
       url: "/my-shops", tag: `rxf-order-${po.data.id}`,
     };
+    if ((await deliver(db, c, s as Sub & { id: string }, msg)) === "ok") ok++;
+  }
+  return Response.json({ ok: true, sent: ok }, { headers: { "cache-control": "no-store" } });
+}
+
+/** One loop (issue #682): a customer just asked their chemist "Is it available?" → every member of that shop gets our own
+ * phone alert. Only the customer who asked, only while it waits, within 10 minutes. No medicine, no customer name. */
+export async function notifyPreorderShop(callerId: string, preorderId: string): Promise<Response> {
+  const c = pushConfig();
+  if (c.missing.length) return no(503, "not_configured");
+  if (!/^[0-9a-f-]{36}$/i.test(preorderId)) return no(400, "bad_request");
+  const db = serviceDb(c);
+  const po = await db.from("patient_preorders").select("id, patient_id, business_id, status, created_at").eq("id", preorderId).maybeSingle();
+  if (po.error) return no(503, "load_failed");
+  if (!po.data) return no(404, "gone");
+  const block = newRequestAlertBlock(po.data as { patient_id: string; status: string; created_at: string }, callerId);
+  if (block === "not_yours") return no(403, "not_allowed");
+  if (block) return no(409, block);
+  const mem = await db.from("business_members").select("user_id").eq("business_id", po.data.business_id).limit(20);
+  if (mem.error) return no(503, "load_failed");
+  const to = (mem.data ?? []).map((m) => m.user_id as string).filter((id) => id !== callerId);
+  if (!to.length) return Response.json({ ok: true, sent: 0, reason: "no_shop_members" }, { headers: { "cache-control": "no-store" } });
+  const subs = await db.from("push_subscriptions").select("id, endpoint, p256dh, auth, lang").in("user_id", to).limit(20);
+  if (subs.error) return no(503, "load_failed");
+  if (!subs.data?.length) return Response.json({ ok: true, sent: 0, reason: "shop_has_no_phone_alerts" }, { headers: { "cache-control": "no-store" } });
+  let ok = 0;
+  for (const s of subs.data) {
+    const msg = { ...newRequestAlertText(s.lang as string | null), tag: `rxf-ask-${po.data.id}` };
     if ((await deliver(db, c, s as Sub & { id: string }, msg)) === "ok") ok++;
   }
   return Response.json({ ok: true, sent: ok }, { headers: { "cache-control": "no-store" } });
