@@ -17,6 +17,7 @@ import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChemistRouteImport } from './routes/chemist'
 import { Route as ChemistHomeRouteImport } from './routes/chemist-home'
+import { Route as PharmacyPackRouteImport } from './routes/pharmacy-pack'
 import { Route as CircleRouteImport } from './routes/circle'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
@@ -72,6 +73,7 @@ import { Route as AuthenticatedCustomerAppRouteImport } from './routes/_authenti
 import { Route as AuthenticatedDailySummaryRouteImport } from './routes/_authenticated/daily-summary'
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
 import { Route as AuthenticatedExpiryRegisterRouteImport } from './routes/_authenticated/expiry-register'
+import { Route as AuthenticatedExpiryReportRouteImport } from './routes/_authenticated/expiry-report'
 import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticated/features'
 import { Route as AuthenticatedGstBooksRouteImport } from './routes/_authenticated/gst-books'
 import { Route as AuthenticatedGstInvoiceRouteImport } from './routes/_authenticated/gst-invoice'
@@ -136,6 +138,7 @@ import { Route as ApiPushAckRouteImport } from './routes/api/push-ack'
 import { Route as ApiPushBizOrderRouteImport } from './routes/api/push-biz-order'
 import { Route as ApiPushKeyRouteImport } from './routes/api/push-key'
 import { Route as ApiPushOrderUpdateRouteImport } from './routes/api/push-order-update'
+import { Route as ApiPushPreorderNewRouteImport } from './routes/api/push-preorder-new'
 import { Route as ApiPushSendRouteImport } from './routes/api/push-send'
 import { Route as ApiPushTestRouteImport } from './routes/api/push-test'
 import { Route as ApiPushTradeOrderRouteImport } from './routes/api/push-trade-order'
@@ -145,6 +148,7 @@ import { Route as ApiRxReadRouteImport } from './routes/api/rx-read'
 import { Route as ApiSanataniAssistRouteImport } from './routes/api/sanatani-assist'
 import { Route as ApiShortageReadRouteImport } from './routes/api/shortage-read'
 import { Route as ApiTempleAskRouteImport } from './routes/api/temple-ask'
+import { Route as ApiTempleFindRouteImport } from './routes/api/temple-find'
 import { Route as ApiVaultAskRouteImport } from './routes/api/vault-ask'
 import { Route as ApiVaultBillReadRouteImport } from './routes/api/vault-bill-read'
 import { Route as ApiVisionReadRouteImport } from './routes/api/vision-read'
@@ -226,6 +230,7 @@ import { Route as AuthenticatedVaultCustomerRouteImport } from './routes/_authen
 import { Route as AuthenticatedVaultDocumentsRouteImport } from './routes/_authenticated/vault_.documents'
 import { Route as AuthenticatedVaultGroupsRouteImport } from './routes/_authenticated/vault_.groups'
 import { Route as AuthenticatedVaultHomeRouteImport } from './routes/_authenticated/vault_.home'
+import { Route as AuthenticatedVaultLinkRouteImport } from './routes/_authenticated/vault_.link'
 import { Route as AuthenticatedVaultSaveRouteImport } from './routes/_authenticated/vault_.save'
 import { Route as AuthenticatedVaultSavedRouteImport } from './routes/_authenticated/vault_.saved'
 import { Route as AuthenticatedVaultShopsRouteImport } from './routes/_authenticated/vault_.shops'
@@ -282,6 +287,11 @@ const ChemistRoute = ChemistRouteImport.update({
 const ChemistHomeRoute = ChemistHomeRouteImport.update({
   id: '/chemist-home',
   path: '/chemist-home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PharmacyPackRoute = PharmacyPackRouteImport.update({
+  id: '/pharmacy-pack',
+  path: '/pharmacy-pack',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CircleRoute = CircleRouteImport.update({
@@ -568,6 +578,12 @@ const AuthenticatedExpiryRegisterRoute =
   AuthenticatedExpiryRegisterRouteImport.update({
     id: '/expiry-register',
     path: '/expiry-register',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedExpiryReportRoute =
+  AuthenticatedExpiryReportRouteImport.update({
+    id: '/expiry-report',
+    path: '/expiry-report',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedFeaturesRoute = AuthenticatedFeaturesRouteImport.update({
@@ -910,6 +926,11 @@ const ApiPushOrderUpdateRoute = ApiPushOrderUpdateRouteImport.update({
   path: '/api/push-order-update',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPushPreorderNewRoute = ApiPushPreorderNewRouteImport.update({
+  id: '/api/push-preorder-new',
+  path: '/api/push-preorder-new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPushSendRoute = ApiPushSendRouteImport.update({
   id: '/api/push-send',
   path: '/api/push-send',
@@ -953,6 +974,11 @@ const ApiShortageReadRoute = ApiShortageReadRouteImport.update({
 const ApiTempleAskRoute = ApiTempleAskRouteImport.update({
   id: '/api/temple-ask',
   path: '/api/temple-ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTempleFindRoute = ApiTempleFindRouteImport.update({
+  id: '/api/temple-find',
+  path: '/api/temple-find',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiVaultAskRoute = ApiVaultAskRouteImport.update({
@@ -1385,6 +1411,11 @@ const AuthenticatedVaultHomeRoute = AuthenticatedVaultHomeRouteImport.update({
   path: '/vault/home',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVaultLinkRoute = AuthenticatedVaultLinkRouteImport.update({
+  id: '/vault_/link',
+  path: '/vault/link',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedVaultSaveRoute = AuthenticatedVaultSaveRouteImport.update({
   id: '/vault_/save',
   path: '/vault/save',
@@ -1493,6 +1524,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/chemist-home': typeof ChemistHomeRoute
+  '/pharmacy-pack': typeof PharmacyPackRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1548,6 +1580,7 @@ export interface FileRoutesByFullPath {
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/expiry-register': typeof AuthenticatedExpiryRegisterRoute
+  '/expiry-report': typeof AuthenticatedExpiryReportRoute
   '/features': typeof AuthenticatedFeaturesRoute
   '/gst-books': typeof AuthenticatedGstBooksRoute
   '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
@@ -1612,6 +1645,7 @@ export interface FileRoutesByFullPath {
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
   '/api/push-order-update': typeof ApiPushOrderUpdateRoute
+  '/api/push-preorder-new': typeof ApiPushPreorderNewRoute
   '/api/push-send': typeof ApiPushSendRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
@@ -1621,6 +1655,7 @@ export interface FileRoutesByFullPath {
   '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/temple-ask': typeof ApiTempleAskRoute
+  '/api/temple-find': typeof ApiTempleFindRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
@@ -1701,6 +1736,7 @@ export interface FileRoutesByFullPath {
   '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
   '/vault/groups': typeof AuthenticatedVaultGroupsRoute
   '/vault/home': typeof AuthenticatedVaultHomeRoute
+  '/vault/link': typeof AuthenticatedVaultLinkRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/vault/shops': typeof AuthenticatedVaultShopsRoute
@@ -1729,6 +1765,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/chemist-home': typeof ChemistHomeRoute
+  '/pharmacy-pack': typeof PharmacyPackRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1784,6 +1821,7 @@ export interface FileRoutesByTo {
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/expiry-register': typeof AuthenticatedExpiryRegisterRoute
+  '/expiry-report': typeof AuthenticatedExpiryReportRoute
   '/features': typeof AuthenticatedFeaturesRoute
   '/gst-books': typeof AuthenticatedGstBooksRoute
   '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
@@ -1848,6 +1886,7 @@ export interface FileRoutesByTo {
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
   '/api/push-order-update': typeof ApiPushOrderUpdateRoute
+  '/api/push-preorder-new': typeof ApiPushPreorderNewRoute
   '/api/push-send': typeof ApiPushSendRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
@@ -1857,6 +1896,7 @@ export interface FileRoutesByTo {
   '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/temple-ask': typeof ApiTempleAskRoute
+  '/api/temple-find': typeof ApiTempleFindRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
@@ -1937,6 +1977,7 @@ export interface FileRoutesByTo {
   '/vault/documents': typeof AuthenticatedVaultDocumentsRoute
   '/vault/groups': typeof AuthenticatedVaultGroupsRoute
   '/vault/home': typeof AuthenticatedVaultHomeRoute
+  '/vault/link': typeof AuthenticatedVaultLinkRoute
   '/vault/save': typeof AuthenticatedVaultSaveRoute
   '/vault/saved': typeof AuthenticatedVaultSavedRoute
   '/vault/shops': typeof AuthenticatedVaultShopsRoute
@@ -1967,6 +2008,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/chemist-home': typeof ChemistHomeRoute
+  '/pharmacy-pack': typeof PharmacyPackRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -2022,6 +2064,7 @@ export interface FileRoutesById {
   '/_authenticated/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/_authenticated/expiry-register': typeof AuthenticatedExpiryRegisterRoute
+  '/_authenticated/expiry-report': typeof AuthenticatedExpiryReportRoute
   '/_authenticated/features': typeof AuthenticatedFeaturesRoute
   '/_authenticated/gst-books': typeof AuthenticatedGstBooksRoute
   '/_authenticated/gst-invoice': typeof AuthenticatedGstInvoiceRoute
@@ -2086,6 +2129,7 @@ export interface FileRoutesById {
   '/api/push-biz-order': typeof ApiPushBizOrderRoute
   '/api/push-key': typeof ApiPushKeyRoute
   '/api/push-order-update': typeof ApiPushOrderUpdateRoute
+  '/api/push-preorder-new': typeof ApiPushPreorderNewRoute
   '/api/push-send': typeof ApiPushSendRoute
   '/api/push-test': typeof ApiPushTestRoute
   '/api/push-trade-order': typeof ApiPushTradeOrderRoute
@@ -2095,6 +2139,7 @@ export interface FileRoutesById {
   '/api/sanatani-assist': typeof ApiSanataniAssistRoute
   '/api/shortage-read': typeof ApiShortageReadRoute
   '/api/temple-ask': typeof ApiTempleAskRoute
+  '/api/temple-find': typeof ApiTempleFindRoute
   '/api/vault-ask': typeof ApiVaultAskRoute
   '/api/vault-bill-read': typeof ApiVaultBillReadRoute
   '/api/vision-read': typeof ApiVisionReadRoute
@@ -2175,6 +2220,7 @@ export interface FileRoutesById {
   '/_authenticated/vault_/documents': typeof AuthenticatedVaultDocumentsRoute
   '/_authenticated/vault_/groups': typeof AuthenticatedVaultGroupsRoute
   '/_authenticated/vault_/home': typeof AuthenticatedVaultHomeRoute
+  '/_authenticated/vault_/link': typeof AuthenticatedVaultLinkRoute
   '/_authenticated/vault_/save': typeof AuthenticatedVaultSaveRoute
   '/_authenticated/vault_/saved': typeof AuthenticatedVaultSavedRoute
   '/_authenticated/vault_/shops': typeof AuthenticatedVaultShopsRoute
@@ -2205,6 +2251,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/chemist'
     | '/chemist-home'
+    | '/pharmacy-pack'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2260,6 +2307,7 @@ export interface FileRouteTypes {
     | '/daily-summary'
     | '/directory-admin'
     | '/expiry-register'
+    | '/expiry-report'
     | '/features'
     | '/gst-books'
     | '/gst-invoice'
@@ -2324,6 +2372,7 @@ export interface FileRouteTypes {
     | '/api/push-biz-order'
     | '/api/push-key'
     | '/api/push-order-update'
+    | '/api/push-preorder-new'
     | '/api/push-send'
     | '/api/push-test'
     | '/api/push-trade-order'
@@ -2333,6 +2382,7 @@ export interface FileRouteTypes {
     | '/api/sanatani-assist'
     | '/api/shortage-read'
     | '/api/temple-ask'
+    | '/api/temple-find'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
@@ -2413,6 +2463,7 @@ export interface FileRouteTypes {
     | '/vault/documents'
     | '/vault/groups'
     | '/vault/home'
+    | '/vault/link'
     | '/vault/save'
     | '/vault/saved'
     | '/vault/shops'
@@ -2441,6 +2492,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/chemist'
     | '/chemist-home'
+    | '/pharmacy-pack'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2496,6 +2548,7 @@ export interface FileRouteTypes {
     | '/daily-summary'
     | '/directory-admin'
     | '/expiry-register'
+    | '/expiry-report'
     | '/features'
     | '/gst-books'
     | '/gst-invoice'
@@ -2560,6 +2613,7 @@ export interface FileRouteTypes {
     | '/api/push-biz-order'
     | '/api/push-key'
     | '/api/push-order-update'
+    | '/api/push-preorder-new'
     | '/api/push-send'
     | '/api/push-test'
     | '/api/push-trade-order'
@@ -2569,6 +2623,7 @@ export interface FileRouteTypes {
     | '/api/sanatani-assist'
     | '/api/shortage-read'
     | '/api/temple-ask'
+    | '/api/temple-find'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
@@ -2649,6 +2704,7 @@ export interface FileRouteTypes {
     | '/vault/documents'
     | '/vault/groups'
     | '/vault/home'
+    | '/vault/link'
     | '/vault/save'
     | '/vault/saved'
     | '/vault/shops'
@@ -2678,6 +2734,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/chemist'
     | '/chemist-home'
+    | '/pharmacy-pack'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2733,6 +2790,7 @@ export interface FileRouteTypes {
     | '/_authenticated/daily-summary'
     | '/_authenticated/directory-admin'
     | '/_authenticated/expiry-register'
+    | '/_authenticated/expiry-report'
     | '/_authenticated/features'
     | '/_authenticated/gst-books'
     | '/_authenticated/gst-invoice'
@@ -2797,6 +2855,7 @@ export interface FileRouteTypes {
     | '/api/push-biz-order'
     | '/api/push-key'
     | '/api/push-order-update'
+    | '/api/push-preorder-new'
     | '/api/push-send'
     | '/api/push-test'
     | '/api/push-trade-order'
@@ -2806,6 +2865,7 @@ export interface FileRouteTypes {
     | '/api/sanatani-assist'
     | '/api/shortage-read'
     | '/api/temple-ask'
+    | '/api/temple-find'
     | '/api/vault-ask'
     | '/api/vault-bill-read'
     | '/api/vision-read'
@@ -2886,6 +2946,7 @@ export interface FileRouteTypes {
     | '/_authenticated/vault_/documents'
     | '/_authenticated/vault_/groups'
     | '/_authenticated/vault_/home'
+    | '/_authenticated/vault_/link'
     | '/_authenticated/vault_/save'
     | '/_authenticated/vault_/saved'
     | '/_authenticated/vault_/shops'
@@ -2916,6 +2977,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ChemistRoute: typeof ChemistRoute
   ChemistHomeRoute: typeof ChemistHomeRoute
+  PharmacyPackRoute: typeof PharmacyPackRoute
   CircleRoute: typeof CircleRoute
   ContactRoute: typeof ContactRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
@@ -2965,6 +3027,7 @@ export interface RootRouteChildren {
   ApiPushBizOrderRoute: typeof ApiPushBizOrderRoute
   ApiPushKeyRoute: typeof ApiPushKeyRoute
   ApiPushOrderUpdateRoute: typeof ApiPushOrderUpdateRoute
+  ApiPushPreorderNewRoute: typeof ApiPushPreorderNewRoute
   ApiPushSendRoute: typeof ApiPushSendRoute
   ApiPushTestRoute: typeof ApiPushTestRoute
   ApiPushTradeOrderRoute: typeof ApiPushTradeOrderRoute
@@ -2974,6 +3037,7 @@ export interface RootRouteChildren {
   ApiSanataniAssistRoute: typeof ApiSanataniAssistRoute
   ApiShortageReadRoute: typeof ApiShortageReadRoute
   ApiTempleAskRoute: typeof ApiTempleAskRoute
+  ApiTempleFindRoute: typeof ApiTempleFindRoute
   ApiVaultAskRoute: typeof ApiVaultAskRoute
   ApiVaultBillReadRoute: typeof ApiVaultBillReadRoute
   ApiVisionReadRoute: typeof ApiVisionReadRoute
@@ -3085,6 +3149,13 @@ declare module '@tanstack/react-router' {
       path: '/chemist-home'
       fullPath: '/chemist-home'
       preLoaderRoute: typeof ChemistHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pharmacy-pack': {
+      id: '/pharmacy-pack'
+      path: '/pharmacy-pack'
+      fullPath: '/pharmacy-pack'
+      preLoaderRoute: typeof PharmacyPackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/circle': {
@@ -3470,6 +3541,13 @@ declare module '@tanstack/react-router' {
       path: '/expiry-register'
       fullPath: '/expiry-register'
       preLoaderRoute: typeof AuthenticatedExpiryRegisterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/expiry-report': {
+      id: '/_authenticated/expiry-report'
+      path: '/expiry-report'
+      fullPath: '/expiry-report'
+      preLoaderRoute: typeof AuthenticatedExpiryReportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/features': {
@@ -3920,6 +3998,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPushOrderUpdateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/push-preorder-new': {
+      id: '/api/push-preorder-new'
+      path: '/api/push-preorder-new'
+      fullPath: '/api/push-preorder-new'
+      preLoaderRoute: typeof ApiPushPreorderNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/push-send': {
       id: '/api/push-send'
       path: '/api/push-send'
@@ -3981,6 +4066,13 @@ declare module '@tanstack/react-router' {
       path: '/api/temple-ask'
       fullPath: '/api/temple-ask'
       preLoaderRoute: typeof ApiTempleAskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/temple-find': {
+      id: '/api/temple-find'
+      path: '/api/temple-find'
+      fullPath: '/api/temple-find'
+      preLoaderRoute: typeof ApiTempleFindRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/vault-ask': {
@@ -4550,6 +4642,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVaultHomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/vault_/link': {
+      id: '/_authenticated/vault_/link'
+      path: '/vault/link'
+      fullPath: '/vault/link'
+      preLoaderRoute: typeof AuthenticatedVaultLinkRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vault_/save': {
       id: '/_authenticated/vault_/save'
       path: '/vault/save'
@@ -4701,6 +4800,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDailySummaryRoute: typeof AuthenticatedDailySummaryRoute
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
   AuthenticatedExpiryRegisterRoute: typeof AuthenticatedExpiryRegisterRoute
+  AuthenticatedExpiryReportRoute: typeof AuthenticatedExpiryReportRoute
   AuthenticatedFeaturesRoute: typeof AuthenticatedFeaturesRoute
   AuthenticatedGstBooksRoute: typeof AuthenticatedGstBooksRoute
   AuthenticatedGstInvoiceRoute: typeof AuthenticatedGstInvoiceRoute
@@ -4781,6 +4881,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedVaultDocumentsRoute: typeof AuthenticatedVaultDocumentsRoute
   AuthenticatedVaultGroupsRoute: typeof AuthenticatedVaultGroupsRoute
   AuthenticatedVaultHomeRoute: typeof AuthenticatedVaultHomeRoute
+  AuthenticatedVaultLinkRoute: typeof AuthenticatedVaultLinkRoute
   AuthenticatedVaultSaveRoute: typeof AuthenticatedVaultSaveRoute
   AuthenticatedVaultSavedRoute: typeof AuthenticatedVaultSavedRoute
   AuthenticatedVaultShopsRoute: typeof AuthenticatedVaultShopsRoute
@@ -4820,6 +4921,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDailySummaryRoute: AuthenticatedDailySummaryRoute,
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,
   AuthenticatedExpiryRegisterRoute: AuthenticatedExpiryRegisterRoute,
+  AuthenticatedExpiryReportRoute: AuthenticatedExpiryReportRoute,
   AuthenticatedFeaturesRoute: AuthenticatedFeaturesRoute,
   AuthenticatedGstBooksRoute: AuthenticatedGstBooksRoute,
   AuthenticatedGstInvoiceRoute: AuthenticatedGstInvoiceRoute,
@@ -4901,6 +5003,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedVaultDocumentsRoute: AuthenticatedVaultDocumentsRoute,
   AuthenticatedVaultGroupsRoute: AuthenticatedVaultGroupsRoute,
   AuthenticatedVaultHomeRoute: AuthenticatedVaultHomeRoute,
+  AuthenticatedVaultLinkRoute: AuthenticatedVaultLinkRoute,
   AuthenticatedVaultSaveRoute: AuthenticatedVaultSaveRoute,
   AuthenticatedVaultSavedRoute: AuthenticatedVaultSavedRoute,
   AuthenticatedVaultShopsRoute: AuthenticatedVaultShopsRoute,
@@ -4930,6 +5033,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ChemistRoute: ChemistRoute,
   ChemistHomeRoute: ChemistHomeRoute,
+  PharmacyPackRoute: PharmacyPackRoute,
   CircleRoute: CircleRoute,
   ContactRoute: ContactRoute,
   DeleteAccountRoute: DeleteAccountRoute,
@@ -4979,6 +5083,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPushBizOrderRoute: ApiPushBizOrderRoute,
   ApiPushKeyRoute: ApiPushKeyRoute,
   ApiPushOrderUpdateRoute: ApiPushOrderUpdateRoute,
+  ApiPushPreorderNewRoute: ApiPushPreorderNewRoute,
   ApiPushSendRoute: ApiPushSendRoute,
   ApiPushTestRoute: ApiPushTestRoute,
   ApiPushTradeOrderRoute: ApiPushTradeOrderRoute,
@@ -4988,6 +5093,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSanataniAssistRoute: ApiSanataniAssistRoute,
   ApiShortageReadRoute: ApiShortageReadRoute,
   ApiTempleAskRoute: ApiTempleAskRoute,
+  ApiTempleFindRoute: ApiTempleFindRoute,
   ApiVaultAskRoute: ApiVaultAskRoute,
   ApiVaultBillReadRoute: ApiVaultBillReadRoute,
   ApiVisionReadRoute: ApiVisionReadRoute,

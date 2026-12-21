@@ -12,6 +12,7 @@ Same account and helper as the Temple pages (WABA 1587466106402736, +91 78424 49
 | Circle post | bharose_circle_post | 1860553054949175 | ✍️ Post in CIRCLES | `ic:post` → circles.ts (words + video link) |
 | Ask to join a class | bharose_class_ask | 1752493739791406 | 🙋 Ask to join in CLASSES | `lt:ask:<post id>` → classes.ts |
 | Teacher card | bharose_teach_card | 2133945481328121 | TEACH (first time) / TEACH CARD | `lt:card` → classes.ts |
+| Shop hours | bharose_shop_hours | (not created on Meta yet) | SHOP HOURS / షాప్ సమయాలు | `sh:hours` → shophoursbot.ts (regular hours = owner/admin, closed/open now = any member; via wa_set_shop_hours / wa_set_shop_now) |
 
 - Build JSON: `node build.mjs` → `bharose_*.json` (all six created on Meta with 0 validation errors, 1 Dec 2026).
 - The bot (v52) reads `public.temple_flows` (name → flow_id, `enabled`; names temple_* / bharose_* / auto_*). A page is

@@ -1,0 +1,16 @@
+PASS Home has exactly four boxes
+PASS text: మన దేవాలయం
+PASS text: పుణ్యక్షేత్రాలు
+PASS text: సనాతన ధర్మం
+PASS text: సర్కిల్స్
+PASS text: ప్రత్యేక కార్యక్రమాలు
+PASS text: దర్శనం
+PASS text: Yoga & meditation
+PASS text: Astrology
+PASS text: Palmistry
+PASS text: Vastu
+PASS temple-main opens -> http://127.0.0.1:5190/temple/space?v=pujari
+PASS pilgrim-main opens -> http://127.0.0.1:5190/temple/space?v=yatra
+PASS dharma-main opens -> http://127.0.0.1:5190/temple/space?v=sanatani
+PASS circles-main opens -> http://127.0.0.1:5190/temple/space?v=circles
+PASS Home button returns to the four boxes

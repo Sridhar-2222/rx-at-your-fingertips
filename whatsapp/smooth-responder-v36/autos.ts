@@ -33,7 +33,7 @@ export type AutoOps = {
   /** v36d: this number has booked an auto before (ride_requests.passenger_phone), so it is a passenger. */
   isPassenger?(n: string): Promise<boolean>;
   /** v51: the published full-screen booking page (WhatsApp Flow "auto_book"), or null = the chat question as before. */
-  flowId?(name: "auto_book"): Promise<string | null>;
+  flowId?(name: "auto_book" | "auto_page"): Promise<string | null>;
 };
 
 // Same places as the auto app (fingertip-auto-dispatch android-driver/www/app.js PLACES and the dispatch function).

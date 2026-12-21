@@ -12,6 +12,7 @@
 // already in progress keeps its own replies (AUTO then falls through to the auto flow).
 import type { Lang, Out } from "./bot.ts";
 import { AUTO_PAUSED, AUTO_WORDS, autoPausedOut, homeMenu } from "./homemenu.ts";
+import { shopStatus, type ShopHours } from "./shophours.ts";
 
 export type Service = "auto" | "jobs";
 export type Role = "passenger" | "driver" | "jobseeker" | "employer";
@@ -86,13 +87,28 @@ export function homeOut(lang: Lang, link: string | null): Out {
     cta: { button: HOME_BUTTON, url: link ?? HOME_FALLBACK_URL },
   };
 }
-/** v101: the business page — catalogue, orders, customers, khata, hiring — opened with one signed-in link. */
+/** v101: the business page opened with one signed-in link.
+ *  v105 (owner X1 safety correction, 7 Dec 2026): this one link is the WHOLE Business door. No catalogue, orders or khata
+ *  in chat, and the reply never repeats anything a business typed, so no shop of any category (a pharmacy registered as a
+ *  kirana included) can put medicine names or prices into WhatsApp through this door. */
 export const BUSINESS_PAGE = "/business-app";
+/** v128 (owner, 12 Dec 2026: "build the next feature for business owners"): after the page link, three chat tools a
+ *  business owner uses most — hire a daily worker, post a job, trade board. Fixed text only, nothing the business typed. */
+export function bizToolsOut(lang: Lang): Out {
+  return {
+    text: T(lang, "🧰 చాట్‌లోనే చేయగలిగేవి:", "🧰 You can also do these right here in chat:"),
+    buttons: [
+      { id: "hm.r.needworker", title: T(lang, "👷 పనివారు కావాలి", "👷 Hire a worker") },
+      { id: "hm.r.employer", title: T(lang, "📢 ఉద్యోగం పెట్టండి", "📢 Post a job") },
+      { id: "hm.r.bizopp", title: T(lang, "💡 వ్యాపార అవకాశాలు", "💡 Opportunities") },
+    ],
+  };
+}
 export function businessOut(lang: Lang, link: string): Out {
   return {
     text: T(lang,
-      "🏪 మీ బిజినెస్ పేజీ: క్యాటలాగ్, ఆర్డర్లు, కస్టమర్లు, ఖాతా — ఒక్క పేజీలో.\n(లింక్ 10 నిమిషాలు పనిచేస్తుంది)",
-      "🏪 Your business page: catalogue, orders, customers, khata — on one page.\n(The link works for 10 minutes)"),
+      "🏪 మీ బిజినెస్ పేజీ — పని అంతా పేజీలోనే.\n(లింక్ 10 నిమిషాలు, ఒక్కసారే పనిచేస్తుంది)",
+      "🏪 Your business page — all the work happens on the page.\n(The link works once, for 10 minutes)"),
     cta: { button: T(lang, "బిజినెస్ తెరవండి", "Open business"), url: link },
   };
 }
@@ -102,9 +118,23 @@ export function businessOut(lang: Lang, link: string): Out {
  *  available?". Rule 00: this reply names no medicine, and nothing about medicines is asked or shown in WhatsApp. */
 export const CHEMIST_DOOR = /^(my\s*chemist|నా\s*కెమిస్ట్|నా\s*మెడికల్\s*షాప్)[\s.!?।,]*$/iu; // v104: end marks allowed
 export const CHEMIST_PAGE = "/my-shops";
-export function chemistOut(lang: Lang, link: string): Out {
+/** A joined shop's hours as the bot gets them (wa_my_shops_hours): shop name + the page's shop_hours fields. */
+export type ShopHoursRow = Omit<ShopHours, "business_id"> & { shop_name: string };
+/** v-next (owner 10 Dec 2026, shop status in WhatsApp): one line per joined shop that has set its hours, from the
+ *  page's own rules (shophours.ts is a byte-for-byte copy of src/lib/shop-hours.ts). Shop name + hours only (rule 00). */
+export function shopStatusLines(lang: Lang, rows: ShopHoursRow[], now: Date): string[] {
+  const out: string[] = [];
+  for (const r of rows.slice(0, 5)) {
+    const st = shopStatus({ ...r, business_id: "" }, now);
+    const name = (r.shop_name ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+    if (st && name) out.push(`${name}: ${lang === "te" ? st.text.te : st.text.en}`);
+  }
+  return out;
+}
+export function chemistOut(lang: Lang, link: string, status: string[] = []): Out {
+  const head = status.length ? status.join("\n") + "\n\n" : "";
   return {
-    text: T(lang,
+    text: head + T(lang,
       "💊 మీ కెమిస్ట్ షాప్ — వెళ్ళే ముందే అడగండి, ఉందో లేదో, ధర, ఎప్పుడు తీసుకోవచ్చో జవాబు వస్తుంది.\n(లింక్ 10 నిమిషాలు పనిచేస్తుంది)",
       "💊 Your chemist — ask before you go: they answer if it is there, the price and when to collect.\n(The link works for 10 minutes)"),
     cta: { button: T(lang, "నా కెమిస్ట్", "My chemist"), url: link },
@@ -213,7 +243,7 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
   // v81: the auto service is paused — its words and buttons answer with one line; a saved passenger/driver role opens the menu.
   if (AUTO_PAUSED) {
     if (AUTO_WORDS.test(t)) return { kind: "reply", out: [autoPausedOut(x.lang)] };
-    if (HI_WORDS.test(t) && !x.jobsWaiting) return { kind: "home" };
+    if (HI_WORDS.test(t) && !x.jobsWaiting) return { kind: "reply", out: homeMenu(x.lang) };
   }
 
   // Buttons from the entrance cards.
@@ -239,9 +269,10 @@ export function planEntry(x: EntryInput): EntryPlan | undefined {
 
   if (HI_WORDS.test(t)) {
     if (x.jobsWaiting) return undefined;
-    // Universal entry (owner, 8 Dec 2026): Hi, for new and existing numbers alike, sends ONE native button that opens
-    // the current Bharose AI home (/work). The work card stays on WORK / FEST; 0 still shows every service.
-    return { kind: "home" };
+    // Owner, 10 Dec 2026 ("I meant to open all roles, instead only jobs portal open"; 8 Dec: "Hi → choose a role"):
+    // Hi, for new and existing numbers alike, shows the role list (every role, one tap each). The one-button /work home
+    // (kind "home") is jobs-only, so it is no longer the Hi reply. The work card stays on WORK / FEST.
+    return { kind: "reply", out: homeMenu(x.lang) };
   }
   return undefined;
 }

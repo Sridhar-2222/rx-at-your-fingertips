@@ -95,6 +95,26 @@ const flows = {
     radio("share", "l_share", "shares", "yes"),
     footer(p("name", "kind", "subjects", "town", "kids", "share")),
   ]),
+  // 7. Shop hours — one page for the chemist: what to do, regular hours, closed days, "closed / open now" for a while.
+  bharose_shop_hours: screen("SHOP_HOURS", {
+    intro: S("Shop hours. Customers who joined your shop see this."), l_do: S("What do you want to do?"),
+    dos: OPTS([{ id: "hours", title: "Set regular hours" }, { id: "closed", title: "Closed now" }, { id: "open", title: "Open now" }, { id: "clear", title: "Back to regular hours" }]),
+    l_opens: S("Opens (for regular hours)"), l_closes: S("Closes (for regular hours)"),
+    times_open: OPTS([{ id: "07:00", title: "7 am" }, { id: "08:00", title: "8 am" }, { id: "09:00", title: "9 am" }, { id: "10:00", title: "10 am" }]),
+    times_close: OPTS([{ id: "21:00", title: "9 pm" }, { id: "22:00", title: "10 pm" }, { id: "22:30", title: "10:30 pm" }, { id: "23:00", title: "11 pm" }]),
+    l_days: S("Closed on (regular hours)"),
+    days: OPTS([{ id: "0", title: "Sun" }, { id: "1", title: "Mon" }, { id: "2", title: "Tue" }, { id: "3", title: "Wed" }, { id: "4", title: "Thu" }, { id: "5", title: "Fri" }, { id: "6", title: "Sat" }]),
+    l_for: S("For how long (closed / open now)"),
+    fors: OPTS([{ id: "30", title: "30 min" }, { id: "60", title: "1 hr" }, { id: "120", title: "2 hr" }, { id: "240", title: "4 hr" }]),
+  }, [
+    { type: "TextBody", text: "${data.intro}" },
+    radio("do", "l_do", "dos"),
+    drop("opens", "l_opens", "times_open", false),
+    drop("closes", "l_closes", "times_close", false),
+    { type: "CheckboxGroup", name: "days", label: "${data.l_days}", required: false, "data-source": "${data.days}" },
+    drop("minutes", "l_for", "fors", false),
+    footer(p("do", "opens", "closes", "days", "minutes")),
+  ]),
 };
 for (const [name, json] of Object.entries(flows)) writeFileSync(new URL(`./${name}.json`, import.meta.url), JSON.stringify(json, null, 2) + "\n");
 console.log(Object.keys(flows).join(" "));

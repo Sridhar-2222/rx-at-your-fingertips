@@ -2,15 +2,15 @@
   "id": "/apps/role-devotee",
   "name": "Temple Circles",
   "short_name": "Temple",
-  "description": "Temple Circles — temples, pilgrimage, darshan, seva, knowledge and family, Telugu first.",
+  "description": "Temple — temples, pilgrimage, darshan, seva, knowledge and family, Telugu first.",
   "lang": "te",
   "dir": "ltr",
   "start_url": "/temple/space?source=app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#6b1420",
-  "theme_color": "#6b1420",
+  "background_color": "#C9613F",
+  "theme_color": "#C9613F",
   "icons": [
     {
       "src": "/icons/role-devotee-192.png",

@@ -1,0 +1,13 @@
+-- DRAFT isolated test (same harness as supabase/tests/99zy_*.sql; runs on a DISPOSABLE database only, never production).
+-- 919000080001 = Pujari owner, 919000080002 = devotee. Synthetic data.
+-- Expected results once the draft migration exists:
+--   1. owner post_add special/monthly, special/bhajan, special/yajna -> returns id            (3 rows)
+--   2. devotee post_add special/yajna -> raises not_pujari
+--   3. visitor (no key) -> raises not_signed_in
+--   4. owner post_add special/unknown -> raises bad_choice (falls through to the old function)
+--   5. owner post_add with a phone number in the title -> raises bad_text
+--   6. old subs (mala, pooja) still work through the wrapper
+--   7. temple_space_public shows the three new posts with sub = monthly | bhajan | yajna, and only for that temple (isolation:
+--      a second temple's Pujari cannot post to the first temple)
+--   8. temple_space_do_v2 is not callable by anon/authenticated
+-- (Statements to be written in the 99zy style when the owner approves the migration; this file only fixes the expectations.)

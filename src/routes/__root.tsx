@@ -7,8 +7,7 @@ import {
   useRouterState,
   HeadContent,
   Scripts,
-  type ErrorComponentProps,
-} from "@tanstack/react-router";
+  type ErrorComponentProps, Navigate } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
@@ -21,6 +20,7 @@ import { VoiceAssistant } from "../components/voice-assistant";
 import { VAULT_MANIFEST_HREF, vaultHostNow, wearVaultTheme } from "@/lib/vault-app";
 import { BOT_ONLY, pageStays, testerMayOpen } from "@/lib/bot-only";
 import { useTester } from "@/hooks/use-tester";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { BotOnlyLanding } from "../components/bot-only-landing";
 
 function NotFoundComponent() {
@@ -165,7 +165,9 @@ function RootContent() {
   return (
       <LangProvider>
         <OfflineBanner />
-        {botScreen ? (testerChecking ? null : <BotOnlyLanding hiddenPage={pathname !== "/"} />) : <Outlet />}
+        {/* Owner, 12 Dec 2026: "open the front page straight into screen 01" — the front page and every hidden page open the
+            owner's work screens (/work) instead of the old cards screen. BotOnlyLanding stays in the code for rollback. */}
+        {botScreen ? (testerChecking ? null : <Navigate to="/work" replace />) : <Outlet />}
         {!BOT_ONLY && <VoiceAssistant />}
       </LangProvider>
   );

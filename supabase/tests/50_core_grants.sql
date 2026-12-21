@@ -61,6 +61,11 @@ select t.ok('anon executes only explicitly allowed RPCs',
         'temple_space_circle_public','temple_space_circle_do',
         -- SX Temple Circles groups (20261208060648): temple_group_do (device key checked inside; never returns phone numbers).
         'temple_group_do',
+        -- Temple Knowledge DB + మా గుడి (20261212233000, NOT applied): temple_kb_read/temple_kb_counts/temple_exp_feed are public reads of
+        -- published rows only (no phone numbers); temple_kb_edit (central editors) and temple_exp_do check the device key inside.
+        'temple_kb_read','temple_kb_counts','temple_kb_edit','temple_exp_feed','temple_exp_do',
+        -- SEC-16 Kshetra Packages (20261217170000, LIVE 17 Dec 2026): temple_kb_pack reads stored travel rows of public places only.
+        'temple_kb_pack',
         -- drv_web_*: driver page (20261201120000). Same device-key pattern as temple_web_*: codes come from the bot (service role),
         -- only hashes are stored, and drv_web_do checks the key inside and only calls the chat's own auto_wa_driver_*_svc functions.
         'drv_web_claim','drv_web_signout','drv_web_do','ic_web_claim','ic_web_signout','ic_web_do','biz_talk_read','biz_talk_callback')

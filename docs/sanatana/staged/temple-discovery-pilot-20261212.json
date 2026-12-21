@@ -1,0 +1,551 @@
+{
+  "schema_version": 1,
+  "status": "staged_nonproduction_not_imported",
+  "created": "2026-12-12",
+  "notes": [
+    "Illustrative pilot derived from cited public lists; district names and individual claims need authoritative field-level checks before publication.",
+    "Alternate Jyotirlinga traditions must be recorded separately; this is one widely used list.",
+    "Groups are membership collections, not optimized road itineraries. No photos retrieved or licensed, no coordinates measured, no route distances asserted.",
+    "Map existing canonical IDs before import. Do not duplicate existing records."
+  ],
+  "temples": [
+    {
+      "id": "somnath",
+      "name_te": "సోమనాథ్",
+      "name_en": "Somnath",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Gujarat",
+      "district": "Gir Somnath",
+      "locality": "Prabhas Patan",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.mysafarsarthi.com/spots",
+        "https://jyotirlingaguide.com/list/"
+      ],
+      "photo_search_query": "Somnath temple Prabhas Patan Gujarat India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "srisailam",
+      "name_te": "శ్రీశైలం మల్లికార్జున స్వామి",
+      "name_en": "Mallikarjuna Swamy",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Andhra Pradesh",
+      "district": "Nandyal",
+      "locality": "Srisailam",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.mysafarsarthi.com/spots",
+        "https://jyotirlingaguide.com/list/"
+      ],
+      "photo_search_query": "Mallikarjuna Swamy temple Srisailam Andhra Pradesh India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "mahakaleshwar",
+      "name_te": "మహాకాళేశ్వరుడు",
+      "name_en": "Mahakaleshwar",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Madhya Pradesh",
+      "district": "Ujjain",
+      "locality": "Ujjain",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.mysafarsarthi.com/spots",
+        "https://jyotirlingaguide.com/list/"
+      ],
+      "photo_search_query": "Mahakaleshwar temple Ujjain Madhya Pradesh India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "omkareshwar",
+      "name_te": "ఓంకారేశ్వరుడు",
+      "name_en": "Omkareshwar",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Madhya Pradesh",
+      "district": "Khandwa",
+      "locality": "Mandhata",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.mysafarsarthi.com/spots",
+        "https://jyotirlingaguide.com/list/"
+      ],
+      "photo_search_query": "Omkareshwar temple Mandhata Madhya Pradesh India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "baidyanath-deoghar",
+      "name_te": "వైద్యనాథుడు",
+      "name_en": "Baidyanath Dham",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Jharkhand",
+      "district": "Deoghar",
+      "locality": "Deoghar",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.mysafarsarthi.com/spots",
+        "https://jyotirlingaguide.com/list/"
+      ],
+      "photo_search_query": "Baidyanath Dham temple Deoghar Jharkhand India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "bhimashankar",
+      "name_te": "భీమశంకరుడు",
+      "name_en": "Bhimashankar",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Maharashtra",
+      "district": "Pune",
+      "locality": "Bhimashankar",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.mysafarsarthi.com/spots",
+        "https://jyotirlingaguide.com/list/"
+      ],
+      "photo_search_query": "Bhimashankar temple Bhimashankar Maharashtra India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "ramanathaswamy",
+      "name_te": "రామనాథస్వామి",
+      "name_en": "Ramanathaswamy",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Tamil Nadu",
+      "district": "Ramanathapuram",
+      "locality": "Rameswaram",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.mysafarsarthi.com/spots",
+        "https://jyotirlingaguide.com/list/"
+      ],
+      "photo_search_query": "Ramanathaswamy temple Rameswaram Tamil Nadu India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "nageshwar-dwarka",
+      "name_te": "నాగేశ్వరుడు",
+      "name_en": "Nageshwar",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Gujarat",
+      "district": "Devbhumi Dwarka",
+      "locality": "Near Dwarka",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.mysafarsarthi.com/spots",
+        "https://jyotirlingaguide.com/list/"
+      ],
+      "photo_search_query": "Nageshwar temple Near Dwarka Gujarat India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "kashi-vishwanath",
+      "name_te": "కాశీ విశ్వనాథుడు",
+      "name_en": "Kashi Vishwanath",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Uttar Pradesh",
+      "district": "Varanasi",
+      "locality": "Varanasi",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.mysafarsarthi.com/spots",
+        "https://jyotirlingaguide.com/list/"
+      ],
+      "photo_search_query": "Kashi Vishwanath temple Varanasi Uttar Pradesh India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "trimbakeshwar",
+      "name_te": "త్రయంబకేశ్వరుడు",
+      "name_en": "Trimbakeshwar",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "locality": "Trimbak",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.mysafarsarthi.com/spots",
+        "https://jyotirlingaguide.com/list/"
+      ],
+      "photo_search_query": "Trimbakeshwar temple Trimbak Maharashtra India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "kedarnath",
+      "name_te": "కేదారనాథుడు",
+      "name_en": "Kedarnath",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Uttarakhand",
+      "district": "Rudraprayag",
+      "locality": "Kedarnath",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.mysafarsarthi.com/spots",
+        "https://jyotirlingaguide.com/list/"
+      ],
+      "photo_search_query": "Kedarnath temple Kedarnath Uttarakhand India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "grishneshwar",
+      "name_te": "ఘృష్ణేశ్వరుడు",
+      "name_en": "Grishneshwar",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Maharashtra",
+      "district": "Chhatrapati Sambhajinagar",
+      "locality": "Verul",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.mysafarsarthi.com/spots",
+        "https://jyotirlingaguide.com/list/"
+      ],
+      "photo_search_query": "Grishneshwar temple Verul Maharashtra India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "amararama",
+      "name_te": "అమరారామం",
+      "name_en": "Amararama",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Andhra Pradesh",
+      "district": "Palnadu",
+      "locality": "Amaravati",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.incredibleindia.gov.in/en/andhra-pradesh/rajahmundry/kumararama-bheemeshwar",
+        "https://westgodavari.ap.gov.in/tourist-places-2/"
+      ],
+      "photo_search_query": "Amararama temple Amaravati Andhra Pradesh India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "draksharama",
+      "name_te": "ద్రాక్షారామం",
+      "name_en": "Draksharama",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Andhra Pradesh",
+      "district": "Dr. B. R. Ambedkar Konaseema",
+      "locality": "Draksharamam",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.incredibleindia.gov.in/en/andhra-pradesh/rajahmundry/kumararama-bheemeshwar",
+        "https://westgodavari.ap.gov.in/tourist-places-2/"
+      ],
+      "photo_search_query": "Draksharama temple Draksharamam Andhra Pradesh India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "kumararama",
+      "name_te": "కుమారారామం",
+      "name_en": "Kumararama",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Andhra Pradesh",
+      "district": "Kakinada",
+      "locality": "Samalkot",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.incredibleindia.gov.in/en/andhra-pradesh/rajahmundry/kumararama-bheemeshwar",
+        "https://westgodavari.ap.gov.in/tourist-places-2/"
+      ],
+      "photo_search_query": "Kumararama temple Samalkot Andhra Pradesh India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "ksheerarama",
+      "name_te": "క్షీరారామం",
+      "name_en": "Ksheerarama",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Andhra Pradesh",
+      "district": "West Godavari",
+      "locality": "Palakollu",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.incredibleindia.gov.in/en/andhra-pradesh/rajahmundry/kumararama-bheemeshwar",
+        "https://westgodavari.ap.gov.in/tourist-places-2/"
+      ],
+      "photo_search_query": "Ksheerarama temple Palakollu Andhra Pradesh India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    },
+    {
+      "id": "somarama",
+      "name_te": "సోమారామం",
+      "name_en": "Somarama",
+      "deity": "Shiva",
+      "country": "India",
+      "state": "Andhra Pradesh",
+      "district": "West Godavari",
+      "locality": "Bhimavaram",
+      "review_status": "pending_field_review",
+      "source_urls": [
+        "https://www.incredibleindia.gov.in/en/andhra-pradesh/rajahmundry/kumararama-bheemeshwar",
+        "https://westgodavari.ap.gov.in/tourist-places-2/"
+      ],
+      "photo_search_query": "Somarama temple Bhimavaram Andhra Pradesh India",
+      "coordinates": null,
+      "photo_url": null,
+      "photo_license": null,
+      "public": false
+    }
+  ],
+  "groups": [
+    {
+      "id": "jyotirlinga-12",
+      "name_te": "ద్వాదశ జ్యోతిర్లింగాలు",
+      "name_en": "Twelve Jyotirlingas (widely used list)",
+      "kind": "traditional",
+      "member_ids": [
+        "somnath",
+        "srisailam",
+        "mahakaleshwar",
+        "omkareshwar",
+        "baidyanath-deoghar",
+        "bhimashankar",
+        "ramanathaswamy",
+        "nageshwar-dwarka",
+        "kashi-vishwanath",
+        "trimbakeshwar",
+        "kedarnath",
+        "grishneshwar"
+      ],
+      "review_status": "pending_review",
+      "public": false,
+      "route_verified": false
+    },
+    {
+      "id": "pancharama-5",
+      "name_te": "పంచారామాలు",
+      "name_en": "Five Pancharamas",
+      "kind": "traditional",
+      "member_ids": [
+        "amararama",
+        "draksharama",
+        "kumararama",
+        "ksheerarama",
+        "somarama"
+      ],
+      "review_status": "pending_review",
+      "public": false,
+      "route_verified": false
+    },
+    {
+      "id": "jyotirlinga-gujarat",
+      "name_te": "గుజరాత్ జ్యోతిర్లింగాలు",
+      "name_en": "Gujarat Jyotirlingas",
+      "kind": "regional",
+      "member_ids": [
+        "somnath",
+        "nageshwar-dwarka"
+      ],
+      "review_status": "pending_review",
+      "public": false,
+      "route_verified": false
+    },
+    {
+      "id": "jyotirlinga-maharashtra",
+      "name_te": "మహారాష్ట్ర జ్యోతిర్లింగాలు",
+      "name_en": "Maharashtra Jyotirlingas",
+      "kind": "regional",
+      "member_ids": [
+        "bhimashankar",
+        "trimbakeshwar",
+        "grishneshwar"
+      ],
+      "review_status": "pending_review",
+      "public": false,
+      "route_verified": false
+    },
+    {
+      "id": "jyotirlinga-mp",
+      "name_te": "మధ్యప్రదేశ్ జ్యోతిర్లింగాలు",
+      "name_en": "Madhya Pradesh Jyotirlingas",
+      "kind": "regional",
+      "member_ids": [
+        "mahakaleshwar",
+        "omkareshwar"
+      ],
+      "review_status": "pending_review",
+      "public": false,
+      "route_verified": false
+    },
+    {
+      "id": "jyotirlinga-south",
+      "name_te": "దక్షిణ భారత జ్యోతిర్లింగాలు",
+      "name_en": "South India Jyotirlingas",
+      "kind": "regional",
+      "member_ids": [
+        "srisailam",
+        "ramanathaswamy"
+      ],
+      "review_status": "pending_review",
+      "public": false,
+      "route_verified": false
+    },
+    {
+      "id": "jyotirlinga-west",
+      "name_te": "పశ్చిమ భారత జ్యోతిర్లింగాలు",
+      "name_en": "Gujarat and Maharashtra Jyotirlingas",
+      "kind": "regional",
+      "member_ids": [
+        "somnath",
+        "nageshwar-dwarka",
+        "bhimashankar",
+        "trimbakeshwar",
+        "grishneshwar"
+      ],
+      "review_status": "pending_review",
+      "public": false,
+      "route_verified": false
+    },
+    {
+      "id": "jyotirlinga-coastal",
+      "name_te": "తీరప్రాంత జ్యోతిర్లింగాలు",
+      "name_en": "Coastal-region Jyotirlingas",
+      "kind": "curated",
+      "member_ids": [
+        "somnath",
+        "nageshwar-dwarka",
+        "ramanathaswamy"
+      ],
+      "review_status": "pending_review",
+      "public": false,
+      "route_verified": false
+    },
+    {
+      "id": "jyotirlinga-forest",
+      "name_te": "అరణ్య జ్యోతిర్లింగాలు",
+      "name_en": "Forest-region Jyotirlingas",
+      "kind": "curated",
+      "member_ids": [
+        "srisailam",
+        "bhimashankar"
+      ],
+      "review_status": "pending_review",
+      "public": false,
+      "route_verified": false
+    },
+    {
+      "id": "jyotirlinga-rivers",
+      "name_te": "నదీ సంబంధ జ్యోతిర్లింగాలు",
+      "name_en": "River-associated Jyotirlingas",
+      "kind": "curated",
+      "member_ids": [
+        "srisailam",
+        "mahakaleshwar",
+        "omkareshwar",
+        "kashi-vishwanath",
+        "trimbakeshwar"
+      ],
+      "review_status": "pending_review",
+      "public": false,
+      "route_verified": false
+    },
+    {
+      "id": "pancharama-west-godavari",
+      "name_te": "పశ్చిమ గోదావరి పంచారామ క్షేత్రాలు",
+      "name_en": "West Godavari Pancharamas",
+      "kind": "regional",
+      "member_ids": [
+        "ksheerarama",
+        "somarama"
+      ],
+      "review_status": "pending_review",
+      "public": false,
+      "route_verified": false
+    },
+    {
+      "id": "pancharama-godavari-region",
+      "name_te": "గోదావరి ప్రాంత పంచారామ క్షేత్రాలు",
+      "name_en": "Godavari-region Pancharamas",
+      "kind": "regional",
+      "member_ids": [
+        "draksharama",
+        "kumararama",
+        "ksheerarama",
+        "somarama"
+      ],
+      "review_status": "pending_review",
+      "public": false,
+      "route_verified": false
+    },
+    {
+      "id": "andhra-shiva-sacred-sets",
+      "name_te": "ఆంధ్రప్రదేశ్ జ్యోతిర్లింగం – పంచారామాలు",
+      "name_en": "Andhra Pradesh Jyotirlinga and Pancharamas",
+      "kind": "curated",
+      "member_ids": [
+        "srisailam",
+        "amararama",
+        "draksharama",
+        "kumararama",
+        "ksheerarama",
+        "somarama"
+      ],
+      "review_status": "pending_review",
+      "public": false,
+      "route_verified": false
+    }
+  ]
+}

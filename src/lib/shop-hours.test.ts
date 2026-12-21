@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { hoursNotSetUp, indiaClock, shopStatus, timeText, type ShopHours } from "./shop-hours";
 
 // India time → Date. 8 Dec 2026 is a Tuesday.
@@ -54,4 +55,10 @@ test("missing database function is recognised", () => {
   expect(hoursNotSetUp({ message: "Could not find the function public.my_shops_hours" })).toBe(true);
   expect(hoursNotSetUp({ code: "P0001", message: "not_allowed" })).toBe(false);
   expect(hoursNotSetUp(null)).toBe(false);
+});
+
+test("the WhatsApp bot uses a byte-for-byte copy of these rules (whatsapp/smooth-responder-v36/shophours.ts)", () => {
+  const page = readFileSync(new URL("./shop-hours.ts", import.meta.url), "utf8");
+  const bot = readFileSync(new URL("../../whatsapp/smooth-responder-v36/shophours.ts", import.meta.url), "utf8");
+  expect(bot).toBe(page);
 });

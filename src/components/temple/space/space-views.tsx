@@ -13,7 +13,8 @@ import {
 } from "@/lib/temple-space";
 import { embedOf, whenText } from "@/lib/temple";
 import {
-  SUBS,
+  PROGRAMME_TYPES,
+  darshanSplit,
   spaceImage,
   shrinkPhoto,
   type Media,
@@ -22,6 +23,7 @@ import {
   type SpacePublic,
   type SubKind,
 } from "@/lib/temple-space";
+import { topicOf, type Topic } from "@/lib/sanatana-topics";
 import { FAMILY_LINKS, OTHER_SERVICES, DEMO_COPY, ticketId, type View } from "@/lib/sanatana";
 import { templesTabFrom, templesTabUrl } from "@/lib/temples-tab";
 import { sevaTabFrom, sevaTabUrl, type SevaTab } from "@/lib/seva-tab";
@@ -277,46 +279,52 @@ function OpenCard({
   );
 }
 
-export function LiveView({ pub }: { pub: Pub }) {
-  const media = pub?.media ?? [];
-  const videos = media.filter((m) => m.kind === "video").slice(0, 3);
-  const photos = media.filter((m) => m.kind === "photo").slice(0, 3);
-  const none = !pub?.live.length && !videos.length && !photos.length;
+export function LiveView({ pub, go }: { pub: Pub; go: (v: View) => void }) {
+  const { latest, videos, archive } = darshanSplit(pub?.media ?? []);
+  const timings = pub?.temple?.timings?.trim() || null;
+  const head = "text-lg font-bold";
   return (
-    <div className="space-y-3">
-      <div>
-        <h2 className="text-xl font-bold">ప్రార్థన · గర్భగుడి దర్శనం</h2>
-        <p className="text-sm opacity-75">Garbhagudi darshan — live, recorded or photo</p>
-      </div>
-      {(pub?.live ?? []).map((e) => (
-        <OpenCard
-          key={e.code ?? e.title}
-          badge="LIVE"
-          title={e.title}
-          share={() => void share(e.title, "ప్రత్యక్ష దర్శనం")}
-        >
-          <Video id={e.youtube_id} title={e.title} />
-        </OpenCard>
-      ))}
-      {videos.map((m) => (
-        <OpenCard key={m.id} badge="రికార్డ్" title={m.caption ?? "ఆలయ వీడియో"}>
-          <Video id={m.youtube_id} title={m.caption ?? "video"} />
-        </OpenCard>
-      ))}
-      {photos.map((m) => (
-        <OpenCard key={m.id} badge="ఫోటో" title={m.caption ?? "గర్భగుడి దర్శనం"}>
-          <Photo m={m} />
-        </OpenCard>
-      ))}
-      {none && (
-        <Empty t="ఈ ఆలయంలో ఇంకా దర్శనం పెట్టలేదు. పూజారి ప్రత్యక్ష ప్రసారం, వీడియో లేదా ఫోటో పెట్టగానే ఇక్కడ కనిపిస్తుంది." />
-      )}
-      <Card>
-        <p className="font-semibold">కుటుంబ పూజలు, స్నేహితుల దర్శనాలు ఇక్కడ కనిపించవు.</p>
-        <p className="text-sm opacity-75">
-          Family poojas and friends' visits open only from the host's invitation link.
-        </p>
-      </Card>
+    <div className="space-y-4" data-testid="darshan">
+      {/* Pujari Vedika is always first; editing (photos, YouTube videos, live links, timings) is checked by the database. */}
+      <button type="button" className={SOFT} onClick={() => go("pujari")} data-testid="darshan-pujari">
+        🙏 పూజారి వేదిక
+      </button>
+      <section className="space-y-2">
+        <h2 className={head}>తాజా దర్శనం</h2>
+        {latest.length ? latest.map((m) => (
+          <OpenCard key={m.id} badge="ఫోటో" title={m.caption ?? "గర్భగుడి దర్శనం"}>
+            <Photo m={m} />
+          </OpenCard>
+        )) : <Empty t="ఇంకా లేదు" />}
+      </section>
+      <section className="space-y-2">
+        <h2 className={head}>దర్శన వీడియోలు</h2>
+        {videos.length ? videos.map((m) => (
+          <OpenCard key={m.id} badge="వీడియో" title={m.caption ?? "ఆలయ వీడియో"}>
+            <Video id={m.youtube_id} title={m.caption ?? "video"} />
+          </OpenCard>
+        )) : <Empty t="ఇంకా లేదు" />}
+      </section>
+      <section className="space-y-2">
+        <h2 className={head}>ప్రత్యక్ష దర్శనం</h2>
+        {(pub?.live ?? []).length ? (pub?.live ?? []).map((e) => (
+          <OpenCard key={e.code ?? e.title} badge="LIVE" title={e.title} share={() => void share(e.title, "ప్రత్యక్ష దర్శనం")}>
+            <Video id={e.youtube_id} title={e.title} />
+          </OpenCard>
+        )) : <Empty t="ఇప్పుడు ప్రత్యక్ష ప్రసారం లేదు" />}
+      </section>
+      <section className="space-y-2">
+        <h2 className={head}>గత దర్శనాలు</h2>
+        {archive.length ? archive.map((m) => (
+          <OpenCard key={m.id} badge={m.kind === "video" ? "వీడియో" : "ఫోటో"} title={m.caption ?? "దర్శనం"}>
+            {m.kind === "video" ? <Video id={m.youtube_id} title={m.caption ?? "video"} /> : <Photo m={m} />}
+          </OpenCard>
+        )) : <Empty t="ఇంకా లేదు" />}
+      </section>
+      <section className="space-y-2">
+        <h2 className={head}>దర్శన సమయాలు</h2>
+        {timings ? <Card><p className="whitespace-pre-line">{timings}</p></Card> : <Empty t="పూజారి ఇంకా సమయాలు ఇవ్వలేదు" />}
+      </section>
     </div>
   );
 }
@@ -551,36 +559,28 @@ export function SpecialView({
   act: Act;
   go: (v: View) => void;
 }) {
-  const [sub, setSub] = useState<SubKind | "notice" | null>(null);
-  if (!sub)
+  // Six types only (10 Dec 2026). Old posts of other sub kinds stay in the database untouched, just not listed here.
+  const [type, setType] = useState<string | null>(null);
+  const chosen = PROGRAMME_TYPES.find((t) => t.id === type);
+  if (!chosen)
     return (
-      <div className="space-y-2">
-        {SUBS.map((s) => (
+      <div className="space-y-2" data-testid="programme-types">
+        {PROGRAMME_TYPES.map((t) => (
           <Row
-            key={s.id}
-            icon={s.icon}
-            label={s.te}
-            sub={countText(
-              (pub?.posts ?? []).filter((p) => p.kind === "special" && p.sub === s.id).length,
-            )}
-            onClick={() => setSub(s.id)}
+            key={t.id}
+            icon={t.icon}
+            label={t.te}
+            sub={t.sub ? countText((pub?.posts ?? []).filter((p) => p.kind === "special" && p.sub === t.sub).length) : undefined}
+            onClick={() => (t.view ? go(t.view) : setType(t.id))}
           />
         ))}
-        <Row
-          icon="📢"
-          label="రాబోయే ప్రకటనలు"
-          sub={countText((pub?.posts ?? []).filter((p) => p.kind === "notice").length)}
-          onClick={() => setSub("notice")}
-        />
       </div>
     );
-  const items = (pub?.posts ?? []).filter((p) =>
-    sub === "notice" ? p.kind === "notice" : p.kind === "special" && p.sub === sub,
-  );
+  const items = chosen.sub ? (pub?.posts ?? []).filter((p) => p.kind === "special" && p.sub === chosen.sub) : [];
   return (
     <div className="space-y-3">
-      <button className={SOFT} onClick={() => setSub(null)}>
-        ← {sub === "notice" ? "ప్రకటనలు" : SUBS.find((s) => s.id === sub)?.te}
+      <button className={SOFT} onClick={() => setType(null)}>
+        ← {chosen.te}
       </button>
       {items.length ? (
         items.map((p) => <PostCard key={p.id} p={p} going={!!me?.going.includes(p.id)} act={act} />)
@@ -1320,5 +1320,20 @@ export function KshetraList({ keyId }: { keyId: string | null }) {
         </Card>
       )}
     </>
+  );
+}
+
+// ---------- Sanatana Dharma subject page (one of nine; sections stay empty until reviewed records exist) ----------
+export function TopicView({ topic }: { topic: Topic }) {
+  return (
+    <div className="space-y-3" data-testid={`topic-${topic.id}`}>
+      {topic.note && <p className="text-sm font-semibold opacity-80">{topic.note}</p>}
+      {topic.sections.map((x) => (
+        <Card key={x}>
+          <h2 className="text-lg font-bold">{x}</h2>
+          <p className="text-sm opacity-70">ఇంకా లేదు</p>
+        </Card>
+      ))}
+    </div>
   );
 }

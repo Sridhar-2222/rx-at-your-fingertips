@@ -1,0 +1,18 @@
+PASS exactly nine buttons in the agreed order -> 9 rows
+PASS ధర్మం opens its own page -> http://127.0.0.1:5190/temple/space?v=dharma
+PASS జీవన విధానం opens its own page -> http://127.0.0.1:5190/temple/space?v=jeevana
+PASS seven Jeevana subjects -> 7 sections
+PASS గ్రంథాలు opens its own page -> http://127.0.0.1:5190/temple/space?v=granthalu
+PASS Gita inside గ్రంథాలు
+PASS యోగం & ధ్యానం opens its own page -> http://127.0.0.1:5190/temple/space?v=yoga
+PASS జ్యోతిష్య శాస్త్రం opens its own page -> http://127.0.0.1:5190/temple/space?v=astrology
+PASS హస్త సాముద్రికం opens its own page -> http://127.0.0.1:5190/temple/space?v=palmistry
+PASS వాస్తు శాస్త్రం opens its own page -> http://127.0.0.1:5190/temple/space?v=vastu
+PASS ఖగోళ శాస్త్రం opens its own page -> http://127.0.0.1:5190/temple/space?v=astronomy
+PASS పంచాంగం opens its own page -> http://127.0.0.1:5190/temple/space?v=panchangam
+PASS Back from వాస్తు returns to the Sanatana list -> http://127.0.0.1:5190/temple/space?v=sanatani
+PASS Home returns to the four boxes
+PASS Home small button యోగం & ధ్యానం opens yoga -> http://127.0.0.1:5190/temple/space?v=yoga
+PASS Home small button జ్యోతిష్య శాస్త్రం opens astrology -> http://127.0.0.1:5190/temple/space?v=astrology
+PASS Home small button హస్త సాముద్రికం opens palmistry -> http://127.0.0.1:5190/temple/space?v=palmistry
+PASS Home small button వాస్తు శాస్త్రం opens vastu -> http://127.0.0.1:5190/temple/space?v=vastu

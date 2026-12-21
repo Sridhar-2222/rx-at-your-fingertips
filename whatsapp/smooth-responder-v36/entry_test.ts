@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertMatch } from "jsr:@std/assert@1";
 import { outBody } from "./bot.ts";
-import { autoPausedOut } from "./homemenu.ts";
+import { autoPausedOut, homeMenu, WORK_ROWS } from "./homemenu.ts";
 import { planEntry, needsPref, entranceOut, RUN_WORD, driverNotReady, roleMenu, employerAppOut, jobPageOut, JOB_PAGE, workCard, businessOut, WORK_POSTER, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, HOME_BUTTON, HOME_FALLBACK_URL } from "./entry.ts";
 
 const base = { media: false, lang: "en" as const, pref: null, rideOpen: false, jobsWaiting: false };
@@ -28,14 +28,20 @@ Deno.test("a button tap saves the role and runs its flow (auto buttons are pause
   assertEquals(planEntry({ ...base, text: "ent.j.e" }), { kind: "run", run: "employer", service: "jobs", role: "employer", save: true });
 });
 
-Deno.test("universal entry: every Hi word, any saved role or none, plans the one-button home", () => {
+Deno.test("owner 10 Dec 2026: every Hi word, any saved role or none, shows the list of all roles", () => {
   const prefs = [null, { service: "jobs" as const, role: "employer" as const }, { service: "jobs" as const, role: "jobseeker" as const },
     { service: "auto" as const, role: "passenger" as const }, { service: "auto" as const, role: "driver" as const }];
   for (const pref of prefs) for (const w of ["hi", "Hi", "HELLO", "నమస్తే", "హాయ్"]) {
-    assertEquals(planEntry({ ...base, text: w, pref }), { kind: "home" });
+    assertEquals(planEntry({ ...base, text: w, pref }), { kind: "reply", out: homeMenu("en") });
   }
   // A jobs step waiting for an answer keeps its own reply.
   assertEquals(planEntry({ ...base, text: "hi", jobsWaiting: true }), undefined);
+  // The list carries every role row, not only the jobs doors.
+  const p = planEntry({ ...base, text: "hi", lang: "te" });
+  if (p?.kind !== "reply") throw new Error("no reply");
+  const ids = p.out[0].list!.rows.map((r) => r.id);
+  assertEquals(ids, Object.keys(WORK_ROWS)); // v125: work menu
+  for (const id of ["hm.r.worker", "hm.r.job", "hm.r.employer", "hm.r.business", "hm.sos"]) assert(ids.includes(id), id);
 });
 
 Deno.test("universal entry: native cta_url button, Telugu label, no raw link in the text", () => {
@@ -190,5 +196,24 @@ Deno.test("one loop (Approve G): MY CHEMIST opens My shops with one link and nam
     assert(o.cta!.button.length <= 20); assert(!/http/.test(o.text ?? ""));
     assert(!/tablet|syrup|mg\b|మాత్ర|సిరప్/i.test(o.text ?? ""));
     assertEquals(o.cta!.url, "https://rx-fingertip.lovable.app/go/abc");
+  }
+});
+
+Deno.test("v105 X1: the Business door reply names no catalogue, orders or khata and repeats nothing a business typed", () => {
+  for (const l of ["te", "en"] as const) {
+    const o = businessOut(l, "https://rx-fingertip.lovable.app/go/abc");
+    assertEquals(/క్యాటలాగ్|ఆర్డర్లు|ఖాతా|catalogue|orders|khata/i.test(o.text), false);
+    assertEquals(o.cta!.url, "https://rx-fingertip.lovable.app/go/abc");
+    assertEquals(o.buttons, undefined);
+  }
+});
+
+
+Deno.test("v128: business tools — three buttons to existing chat flows, titles within limits", async () => {
+  const { bizToolsOut } = await import("./entry.ts");
+  for (const l of ["te", "en"] as const) {
+    const o = bizToolsOut(l);
+    assertEquals(o.buttons!.map((b) => b.id), ["hm.r.needworker", "hm.r.employer", "hm.r.bizopp"]);
+    for (const b of o.buttons!) if ([...b.title].length > 20) throw new Error("title too long: " + b.title);
   }
 });

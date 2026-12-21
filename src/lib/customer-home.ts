@@ -26,3 +26,20 @@ export const customerUi = {
 export function linkedChemist(vaults: { business_name: string; status: string }[] | undefined): string | null {
   return vaults?.find((v) => v.status === "active")?.business_name ?? null;
 }
+
+import { cleanCode, validClaimCode } from "./biz-vault-core";
+
+// Which existing link page a typed chemist code opens: 8-char shop code → claim, 6+ chars → join, else nothing.
+export function linkTarget(raw: string): { to: "/vault/claim/$code" | "/vault/join/$code"; code: string } | null {
+  const code = cleanCode(raw);
+  if (validClaimCode(code)) return { to: "/vault/claim/$code", code };
+  if (code.length >= 6) return { to: "/vault/join/$code", code };
+  return null;
+}
+
+export const linkUi = {
+  title: { en: "Link my chemist", te: "చెమిస్ట్‌ని లింక్ చేయండి" },
+  type: { en: "Type code", te: "కోడ్ టైప్ చేయండి" },
+  go: { en: "Link", te: "లింక్" },
+  bad: { en: "Check the code", te: "కోడ్ సరిచూడండి" },
+};

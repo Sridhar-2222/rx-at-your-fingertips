@@ -2,7 +2,7 @@
 // sign-in inside the installed app (paste the WhatsApp link), consent-based location sharing, Knowledge Library search
 // with sources, and the delegated temple roles panel. Rules: src/lib/sanatani-app.ts; database: 20261205120000.
 // Every network call goes through the existing checked RPCs; a function that is not switched on yet says so plainly.
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,13 +24,19 @@ function say(text: string) {
 }
 
 // ---------- Telugu voice bar ----------
-export function VoiceBar({ go, onSignIn, onLocation }: { go: (v: View) => void; onSignIn: () => void; onLocation: () => void }) {
+/** `yatra` (16 Dec 2026, owner): on the పుణ్యక్షేత్రాలు screen the bar becomes a highlighted header with 🔊 and 🎤,
+ *  and a temple name the bar does not know opens the temple search with those words. */
+export function VoiceBar({ go, onSignIn, onLocation, yatra }: {
+  go: (v: View) => void; onSignIn: () => void; onLocation: () => void;
+  yatra?: { speech: string; title: string; onUnknown: (heard: string) => void; children?: ReactNode };
+}) {
   const [heard, setHeard] = useState<string | null>(null);
   const [act, setAct] = useState<VoiceAction | null>(null);
   const v = useListen("te", (s) => {
     setHeard(s);
     const a = voiceAction(s);
     setAct(a);
+    if (!a && yatra && s.trim()) { yatra.onUnknown(s.trim()); return; }
     if (!a) { say("అర్థం కాలేదు, మళ్ళీ చెప్పండి"); return; }
     if (a.kind === "stop") { try { window.speechSynthesis?.cancel(); } catch { /* no voice */ } return; }
     say(voiceSayBack(a, TITLES));
@@ -42,6 +48,21 @@ export function VoiceBar({ go, onSignIn, onLocation }: { go: (v: View) => void; 
     if (a.kind === "sky") window.location.assign("/temple/jyotisha");
     if (a.kind === "mahadev") window.location.assign(`/temple/space?v=mahadev&s=${a.sub}`);
   });
+  if (yatra)
+    return (
+      <div className="space-y-3 rounded-2xl border-4 border-[var(--accent)] bg-[var(--card,white)] p-4 shadow-md" data-testid="sanatani-voice">
+        <h2 className="text-2xl font-bold leading-snug">{yatra.title}</h2>
+        <div className="grid grid-cols-2 gap-3">
+          <button type="button" className={`${GO} text-xl`} onClick={() => say(yatra.speech)}>🔊 వినండి</button>
+          <button type="button" className={`${GO} text-xl`} onClick={() => (v.listening ? v.stop() : v.listen())}>
+            {v.listening ? "🔴 ఆపండి" : "🎤 మాట్లాడండి"}
+          </button>
+        </div>
+        <OnlineAsk v={v} />
+        {heard !== null && <p className="text-sm">మీరు అన్నది: “{heard}”</p>}
+        {yatra.children}
+      </div>
+    );
   return (
     <div className="space-y-2 rounded-2xl border-2 border-[var(--accent)] bg-[var(--card,white)] p-3" data-testid="sanatani-voice">
       <button type="button" className={`${GO} w-full text-xl`} onClick={() => (v.listening ? v.stop() : v.listen())}>

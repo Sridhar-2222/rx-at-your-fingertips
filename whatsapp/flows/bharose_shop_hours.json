@@ -1,0 +1,290 @@
+{
+  "version": "6.0",
+  "screens": [
+    {
+      "id": "SHOP_HOURS",
+      "title": "${data.title}",
+      "terminal": true,
+      "success": true,
+      "data": {
+        "title": {
+          "type": "string",
+          "__example__": "Bharose AI"
+        },
+        "cta": {
+          "type": "string",
+          "__example__": "Send"
+        },
+        "intro": {
+          "type": "string",
+          "__example__": "Shop hours. Customers who joined your shop see this."
+        },
+        "l_do": {
+          "type": "string",
+          "__example__": "What do you want to do?"
+        },
+        "dos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "hours",
+              "title": "Set regular hours"
+            },
+            {
+              "id": "closed",
+              "title": "Closed now"
+            },
+            {
+              "id": "open",
+              "title": "Open now"
+            },
+            {
+              "id": "clear",
+              "title": "Back to regular hours"
+            }
+          ]
+        },
+        "l_opens": {
+          "type": "string",
+          "__example__": "Opens (for regular hours)"
+        },
+        "l_closes": {
+          "type": "string",
+          "__example__": "Closes (for regular hours)"
+        },
+        "times_open": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "07:00",
+              "title": "7 am"
+            },
+            {
+              "id": "08:00",
+              "title": "8 am"
+            },
+            {
+              "id": "09:00",
+              "title": "9 am"
+            },
+            {
+              "id": "10:00",
+              "title": "10 am"
+            }
+          ]
+        },
+        "times_close": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "21:00",
+              "title": "9 pm"
+            },
+            {
+              "id": "22:00",
+              "title": "10 pm"
+            },
+            {
+              "id": "22:30",
+              "title": "10:30 pm"
+            },
+            {
+              "id": "23:00",
+              "title": "11 pm"
+            }
+          ]
+        },
+        "l_days": {
+          "type": "string",
+          "__example__": "Closed on (regular hours)"
+        },
+        "days": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "0",
+              "title": "Sun"
+            },
+            {
+              "id": "1",
+              "title": "Mon"
+            },
+            {
+              "id": "2",
+              "title": "Tue"
+            },
+            {
+              "id": "3",
+              "title": "Wed"
+            },
+            {
+              "id": "4",
+              "title": "Thu"
+            },
+            {
+              "id": "5",
+              "title": "Fri"
+            },
+            {
+              "id": "6",
+              "title": "Sat"
+            }
+          ]
+        },
+        "l_for": {
+          "type": "string",
+          "__example__": "For how long (closed / open now)"
+        },
+        "fors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          },
+          "__example__": [
+            {
+              "id": "30",
+              "title": "30 min"
+            },
+            {
+              "id": "60",
+              "title": "1 hr"
+            },
+            {
+              "id": "120",
+              "title": "2 hr"
+            },
+            {
+              "id": "240",
+              "title": "4 hr"
+            }
+          ]
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "${data.intro}"
+          },
+          {
+            "type": "RadioButtonsGroup",
+            "name": "do",
+            "label": "${data.l_do}",
+            "required": true,
+            "data-source": "${data.dos}"
+          },
+          {
+            "type": "Dropdown",
+            "name": "opens",
+            "label": "${data.l_opens}",
+            "required": false,
+            "data-source": "${data.times_open}"
+          },
+          {
+            "type": "Dropdown",
+            "name": "closes",
+            "label": "${data.l_closes}",
+            "required": false,
+            "data-source": "${data.times_close}"
+          },
+          {
+            "type": "CheckboxGroup",
+            "name": "days",
+            "label": "${data.l_days}",
+            "required": false,
+            "data-source": "${data.days}"
+          },
+          {
+            "type": "Dropdown",
+            "name": "minutes",
+            "label": "${data.l_for}",
+            "required": false,
+            "data-source": "${data.fors}"
+          },
+          {
+            "type": "Footer",
+            "label": "${data.cta}",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "do": "${form.do}",
+                "opens": "${form.opens}",
+                "closes": "${form.closes}",
+                "days": "${form.days}",
+                "minutes": "${form.minutes}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

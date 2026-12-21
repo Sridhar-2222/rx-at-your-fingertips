@@ -1,0 +1,7 @@
+PASS empty: six sections in order
+PASS empty: no fake content (only 'ఇంకా లేదు'-type lines)
+PASS Pujari Vedika button is first
+PASS data: latest photo, video, live, archive, timings shown
+PASS Pujari Vedika button opens Pujari space
+PASS Home returns to four boxes
+PASS Back leaves the Darshan screen

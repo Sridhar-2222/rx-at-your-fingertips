@@ -1,0 +1,12 @@
+PASS type: నిత్య కార్యక్రమాలు
+PASS type: నెలవారీ కార్యక్రమాలు
+PASS type: మాలలు · దీక్షలు
+PASS type: భజనలు
+PASS type: యజ్ఞాలు · హోమాలు
+PASS type: ప్రత్యేక పూజలు
+PASS exactly six rows
+PASS sanatana: ధర్మం · గ్రంథాలు
+PASS sanatana: జీవన విధానం
+PASS sanatana: Yoga & meditation
+PASS sanatana: Astrology
+PASS no Mahadev / Temple Space box inside Sanatana
