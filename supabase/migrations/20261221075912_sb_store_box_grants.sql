@@ -2,7 +2,7 @@
 -- Found by the repo's security audit (supabase/tests/security-audit.sql, 50_core_grants.sql) when the live sb_
 -- migrations were recorded: 20261220101021 revoked anon but left Supabase's default grants for authenticated,
 -- which include TRUNCATE (RLS does not stop TRUNCATE), REFERENCES and TRIGGER. No data, table or policy changes;
--- the sb_ functions are SECURITY DEFINER and keep working. NOT LIVE until the owner's yes.
+-- the sb_ functions are SECURITY DEFINER and keep working. LIVE 21 Dec 2026 (ledger 20261221075912), owner "Launch it".
 -- Rollback (only if something needed a wider grant): grant select, insert, update, delete on <table> to authenticated;
 revoke all on public.sb_person_prefs, public.sb_member_scope, public.sb_agents, public.sb_work_demands,
   public.sb_assignments, public.sb_files, public.sb_demand_files, public.sb_results, public.sb_job_events,
