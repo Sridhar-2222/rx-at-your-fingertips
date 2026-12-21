@@ -87,6 +87,8 @@ export const RX_DESK_SECTIONS: string[] = [
     "/photo-pilot",
     "/photo-batch",
     "/photo-check",
+    // 21 Dec 2026 (owner "Join them"): Pharmacy Pack Expiry card, read-only report from the shop's own stock rows.
+    "/expiry-report",
     ...GOALS.flatMap((g) => g.tools.flatMap((t) => ("to" in t ? [toolPath(t.to)] : []))).map((x) =>
       x.startsWith("/biz/") ? "/biz" : x,
     ),

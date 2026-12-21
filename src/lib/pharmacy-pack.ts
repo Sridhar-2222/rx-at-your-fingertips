@@ -9,7 +9,7 @@ export type PackTone = "acc" | "aqua" | "violet" | "coral";
 export const PACK_CARDS: PackCard[] = [
   { id: "stock", te: "స్టాక్ బాక్స్", en: "Stock Box", href: "/stock-book", tone: "acc" },
   { id: "papers", te: "భరోసే స్టోర్", en: "Bharose Store", href: "/vault/r/chemist", tone: "aqua" },
-  { id: "expiry", te: "గడువు", en: "Expiry", href: "/expiry-register", tone: "violet" },
+  { id: "expiry", te: "గడువు", en: "Expiry", href: "/expiry-report", tone: "violet" },
   { id: "shortage", te: "కొరత & ఆర్డర్లు", en: "Shortage & orders", href: "/shortages", tone: "coral" },
   { id: "bills", te: "కొనుగోలు బిల్లులు", en: "Purchase bills", href: "/purchase-invoice", tone: "aqua" },
   { id: "accounts", te: "లెక్కలు", en: "Accounts", href: "/rx-desk/money", tone: "acc" },
