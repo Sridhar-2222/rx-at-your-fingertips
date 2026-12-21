@@ -6,17 +6,22 @@ export type StockRow = { product_name: string; batch: string | null; expiry_date
 export type GroupKey = "expired" | "m3" | "m6";
 export type Group = { key: GroupKey; rows: StockRow[]; items: number; pieces: number; value: number; noMrp: number; verified: number; review: number };
 
-const DAY = 86_400_000;
-const toDay = (iso: string) => Date.parse(iso.slice(0, 10) + "T00:00:00Z");
-/** Calendar months between today and the expiry date (India date in, plain dates only). */
-export function monthsLeft(expiry: string, todayIso: string): number {
-  return (toDay(expiry) - toDay(todayIso)) / (DAY * 30.44);
+/** Same day N calendar months later, kept inside the month (31 Aug + 6 = 28/29 Feb; 21 Dec + 3 = 21 Mar next year). */
+export function addMonths(isoDay: string, n: number): string {
+  const [y, m, d] = isoDay.slice(0, 10).split("-").map(Number) as [number, number, number];
+  const total = y * 12 + (m - 1) + n, ny = Math.floor(total / 12), nm = total % 12;
+  const last = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
+  return `${ny}-${String(nm + 1).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
 }
+/** Expired = before today; 0-3 months = up to the same day 3 months on; 3-6 months = up to the same day 6 months on.
+ *  Plain calendar dates (India date in), no day-length rounding. */
 export function groupOf(expiry: string | null, todayIso: string): GroupKey | null {
-  if (!expiry || !/^\d{4}-\d{2}-\d{2}/.test(expiry)) return null;
-  const m = monthsLeft(expiry, todayIso);
-  return m < 0 ? "expired" : m <= 3 ? "m3" : m <= 6 ? "m6" : null;
+  if (!expiry || !/^\d{4}-\d{2}-\d{2}$/.test(expiry.slice(0, 10)) || Number.isNaN(Date.parse(expiry.slice(0, 10) + "T00:00:00Z"))) return null;
+  const e = expiry.slice(0, 10), t0 = todayIso.slice(0, 10);
+  return e < t0 ? "expired" : e <= addMonths(t0, 3) ? "m3" : e <= addMonths(t0, 6) ? "m6" : null;
 }
+/** Last expiry date the report asks the database for (same as the end of the 3-6 months group). */
+export const reportEnd = (todayIso: string) => addMonths(todayIso, 6);
 export const isVerified = (r: StockRow) => r.review_status === "verified" || !!r.verified_at;
 const num = (v: number | string | null) => { const n = typeof v === "string" ? Number(v) : v; return n == null || !Number.isFinite(n) ? null : n; };
 

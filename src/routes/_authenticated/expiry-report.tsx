@@ -11,7 +11,7 @@ import { useMyShops, ShopPicker } from "@/hooks/use-my-shops";
 import { useLang } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { todayIst } from "@/lib/iso-date";
-import { buildGroups, type GroupKey, type StockRow } from "@/lib/expiry-groups";
+import { buildGroups, reportEnd, type GroupKey, type StockRow } from "@/lib/expiry-groups";
 
 export const Route = createFileRoute("/_authenticated/expiry-report")({
   head: () => ({ meta: [{ title: "Expiry report — Rx Fingertip" }, { name: "robots", content: "noindex" }] }),
@@ -30,7 +30,6 @@ const r = {
 };
 const LABEL: Record<GroupKey, { en: string; te: string }> = { expired: r.expired, m3: r.m3, m6: r.m6 };
 const rs = (n: number) => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
-const sixMonthsOn = (today: string) => { const d = new Date(today + "T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() + 7); return d.toISOString().slice(0, 10); };
 
 function ExpiryReport() {
   const { t } = useLang();
@@ -46,7 +45,7 @@ function ExpiryReport() {
     queryFn: async () => {
       const { data, error } = await supabase.from("shop_stock_entries")
         .select("product_name, batch, expiry_date, quantity, mrp, review_status, verified_at")
-        .eq("business_id", biz!).gt("quantity", 0).not("expiry_date", "is", null).lte("expiry_date", sixMonthsOn(today))
+        .eq("business_id", biz!).gt("quantity", 0).not("expiry_date", "is", null).lte("expiry_date", reportEnd(today))
         .order("expiry_date", { ascending: true }).limit(5000);
       if (error) throw error;
       return buildGroups((data ?? []) as StockRow[], today);

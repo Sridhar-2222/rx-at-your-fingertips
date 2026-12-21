@@ -18,6 +18,8 @@ create table if not exists auth.users (
 -- Live auth.users also has phone (digits, no "+") and created_at (used by the WhatsApp account functions).
 alter table auth.users add column if not exists phone text;
 alter table auth.users add column if not exists created_at timestamptz not null default now();
+-- Live auth.users also has phone_confirmed_at (used by 20261217114251_one_pin_signin); without it that migration stops the run.
+alter table auth.users add column if not exists phone_confirmed_at timestamptz;
 -- Same body as the live auth.uid().
 create or replace function auth.uid() returns uuid language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''),
