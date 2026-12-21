@@ -21,7 +21,7 @@ const T = {
   make: { te: "ఆర్డర్ లిస్ట్ చేయండి", en: "Make order list" },
   sent: { te: "ఆర్డర్ ఇచ్చాను", en: "I placed this order" }, close: { te: "మూసివేయి", en: "Close" },
   supplied: { te: "వచ్చింది", en: "Supplied" }, notCame: { te: "రాలేదు", en: "Not supplied" },
-  add: { te: "కొరత చేర్చండి: పేరు, సంఖ్య (ఉదా: డోలో 650 10)", en: "Add shortage: name and qty (e.g. Dolo 650 10)" },
+  add: { te: "కొరత చేర్చండి: పేరు, సంఖ్య (ఉదా: Dolo 650 10)", en: "Add shortage: name and qty (e.g. Dolo 650 10)" },
   none: { te: "ఈ జాబితా ఖాళీ.", en: "Nothing here." },
   draftNote: { te: "ఈ లిస్ట్‌ను సరఫరాదారుకి చదివి చెప్పండి లేదా చూపించండి. యాప్ దీన్ని WhatsAppలో పంపదు.", en: "Read this list out or show it to the supplier. The app does not send it on WhatsApp." },
   distributor: { te: "యాప్‌లో డిస్ట్రిబ్యూటర్‌కి ఆర్డర్ (పాత స్క్రీన్)", en: "Order from a distributor in the app (old screen)" },
