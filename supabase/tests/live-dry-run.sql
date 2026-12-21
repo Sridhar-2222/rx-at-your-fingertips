@@ -838,6 +838,8 @@ select t.ok('anon executes only explicitly allowed RPCs',
         -- Temple Knowledge DB + మా గుడి (20261212233000, NOT applied): temple_kb_read/temple_kb_counts/temple_exp_feed are public reads of
         -- published rows only (no phone numbers); temple_kb_edit (central editors) and temple_exp_do check the device key inside.
         'temple_kb_read','temple_kb_counts','temple_kb_edit','temple_exp_feed','temple_exp_do',
+        -- SEC-16 Kshetra Packages (20261217170000, LIVE 17 Dec 2026): temple_kb_pack reads stored travel rows of public places only.
+        'temple_kb_pack',
         -- drv_web_*: driver page (20261201120000). Same device-key pattern as temple_web_*: codes come from the bot (service role),
         -- only hashes are stored, and drv_web_do checks the key inside and only calls the chat's own auto_wa_driver_*_svc functions.
         'drv_web_claim','drv_web_signout','drv_web_do','ic_web_claim','ic_web_signout','ic_web_do','biz_talk_read','biz_talk_callback')
@@ -6641,9 +6643,9 @@ select t.ok('kb: internal reader is not callable by visitors', t.fails($$select 
 select t.ok('kb: seed loaded (places, groups, memberships, topics)', (public.temple_kb_read('counts')->>'places')::int >= 250
   and (public.temple_kb_read('counts')->>'groups')::int >= 40 and (public.temple_kb_read('counts')->>'memberships')::int >= 300
   and (public.temple_kb_read('counts')->>'topics')::int >= 45);
-select t.ok('kb: nothing staged is public', (public.temple_kb_read('counts')->>'places_public')::int = 0
-  and jsonb_array_length(public.temple_kb_read('groups')) = 0 and jsonb_array_length(public.temple_kb_read('search', '{"q":"vemulawada"}')) = 0);
-select t.ok('kb: a hidden place cannot be opened by id', t.fails($$select public.temple_kb_read('place', '{"id":"tk-vemulawada"}')$$, 'not_found'));
+select t.ok('kb: everything is public (owner 12 Dec 2026) and still marked unverified', (public.temple_kb_read('counts')->>'places_public')::int = (public.temple_kb_read('counts')->>'places')::int
+  and (public.temple_kb_read('counts')->>'places_verified')::int = 0 and jsonb_array_length(public.temple_kb_read('groups')) >= 40);
+select t.ok('kb: visitors open a place, marked unverified', public.temple_kb_read('place', '{"id":"tk-vemulawada"}')->>'verification' = 'unverified');
 select t.ok('kb: a devotee is not an editor', t.fails(format('select public.temple_kb_edit(%L, %L)', (select val from kx where k = 'k1'), 'groups'), 'not_editor'));
 select t.ok('kb: no sign-in, no editing', t.fails(format('select public.temple_kb_edit(%L, %L)', repeat('a', 64), 'groups'), 'not_signed_in'));
 
@@ -6659,19 +6661,18 @@ select t.ok('kb: Telugu search works for editors', jsonb_array_length(pg_temp.ed
 reset role;
 select t.ok('kb: the same English name in the same state cannot be added twice',
   t.fails($$insert into public.temple_kb_places(id, name_te, name_en, state_en) values ('dup-x', 'ఎక్స్', 'Kondagattu x', 'Telangana'), ('dup-y', 'వై', 'KONDAGATTU X', 'Telangana')$$));
-select t.ok('kb: a hidden row cannot be public without verification', t.fails($$update public.temple_kb_places set visibility = 'public' where id = 'tk-basara'$$));
 select t.as_user(null);
 
 -- Verify + publish needs a source; then it is public.
 select t.ok('kb: verify without a source is refused', t.fails(format('select public.temple_kb_edit(%L, %L, %L::jsonb)', (select val from kx where k = 'k4'), 'verify', '{"what":"place","id":"tk-basara"}'), 'source_needed'));
 insert into kx values ('V', pg_temp.ed('verify', '{"what":"place","id":"tk-basara","source":"https://example.gov.in/basara-temple","publish":true}')->>'ok');
 select t.ok('kb: editor verifies and publishes Basara', (select val from kx where k = 'V') = 'true');
-select t.ok('kb: visitors now find Basara, still not Vemulawada', jsonb_array_length(public.temple_kb_read('search', '{"q":"basara"}')) = 1
-  and public.temple_kb_read('place', '{"id":"tk-basara"}')->>'verification' = 'verified' and jsonb_array_length(public.temple_kb_read('search', '{"q":"vemulawada"}')) = 0);
+select t.ok('kb: Basara now shows verified, Vemulawada still unverified', public.temple_kb_read('place', '{"id":"tk-basara"}')->>'verification' = 'verified'
+  and public.temple_kb_read('place', '{"id":"tk-vemulawada"}')->>'verification' = 'unverified');
 insert into kx values ('G', pg_temp.ed('verify', '{"what":"group","id":"godavari-telangana","source":"Endowments Department list, 2026","publish":true}')->>'ok');
-select t.ok('kb: a published group shows only its published places', (select val from kx where k = 'G') = 'true'
-  and jsonb_array_length(public.temple_kb_read('group', '{"id":"godavari-telangana"}')->'places') = 1
-  and (select (x->>'members')::int from jsonb_array_elements(public.temple_kb_read('groups')) x where x->>'id' = 'godavari-telangana') = 1);
+select t.ok('kb: a verified group shows all its places', (select val from kx where k = 'G') = 'true'
+  and jsonb_array_length(public.temple_kb_read('group', '{"id":"godavari-telangana"}')->'places') = 5
+  and public.temple_kb_read('group', '{"id":"godavari-telangana"}')->>'verification' = 'verified');
 insert into kx values ('H', pg_temp.ed('hide', '{"what":"place","id":"tk-basara"}')->>'ok');
 select t.ok('kb: hide again', (select val from kx where k = 'H') = 'true' and jsonb_array_length(public.temple_kb_read('search', '{"q":"basara"}')) = 0);
 select t.ok('kb: unknown id is reported', t.fails(format('select public.temple_kb_edit(%L, %L, %L::jsonb)', (select val from kx where k = 'k4'), 'hide', '{"what":"place","id":"no-such"}'), 'not_found'));
@@ -6701,7 +6702,7 @@ select t.ok('magudi: feed filters by temple and by words', jsonb_array_length(pu
 select t.ok('magudi: phone numbers are refused', t.fails(pg_temp.eq('2', 'add', '{"temple_name":"Gudi","body":"call me on 98480 22338 for prasadam"}'), 'text_problem'));
 select t.ok('magudi: too short is refused', t.fails(pg_temp.eq('2', 'add', '{"temple_name":"Gudi","body":"good"}'), 'body_length'));
 select t.ok('magudi: future visit date is refused', t.fails(pg_temp.eq('2', 'add', jsonb_build_object('temple_name', 'Gudi', 'body', 'oka manchi anubhavam ikkada', 'visited_on', current_date + 2)), 'visited_on'));
-select t.ok('magudi: only published knowledge places can be linked', t.fails(pg_temp.eq('2', 'add', '{"temple_name":"Vemulawada","body":"rajanna darshanam chesam","place_id":"tk-vemulawada"}'), 'place'));
+select t.ok('magudi: a hidden knowledge place cannot be linked', t.fails(pg_temp.eq('2', 'add', '{"temple_name":"Basara","body":"saraswati darshanam chesam","place_id":"tk-basara"}'), 'place'));
 select t.ok('magudi: my own list', jsonb_array_length(pg_temp.e('1', 'mine')) = 1 and jsonb_array_length(pg_temp.e('2', 'mine')) = 0);
 select t.ok('magudi: cannot report own post', t.fails(pg_temp.eq('1', 'report', jsonb_build_object('id', (select val from kx where k = 'E1'))), 'own_post'));
 select pg_temp.e('2', 'report', jsonb_build_object('id', (select val from kx where k = 'E1')));
@@ -6796,8 +6797,180 @@ select t.ok('pani page: now registered for the bot', (select public.pn_get_svc('
 reset role;
 
 $rxf_dry_99$;
-  -- ===== summary =====
+  -- ===== tests 99zzp_temple_kb_sec16.sql =====
   EXECUTE $rxf_dry_100$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- SEC-16 Kshetra Packages (20261217170000 + seed 20261217170100): 112 stored travel rows linked to existing places.
+reset role;
+create temp table sx(k text primary key, val text);
+grant all on sx to anon, authenticated, service_role;
+set role service_role;
+insert into sx select 'n_' || t, n::text from (values
+  ('circuits', (select count(*) from public.temple_kb_circuits)), ('travel', (select count(*) from public.temple_kb_travel)),
+  ('plans', (select count(*) from public.temple_kb_start_plans)), ('segments', (select count(*) from public.temple_kb_route_segments)),
+  ('waters', (select count(*) from public.temple_kb_waters)), ('rituals', (select count(*) from public.temple_kb_rituals)),
+  ('services', (select count(*) from public.temple_kb_services)), ('phrases', (select count(*) from public.temple_kb_phrases)),
+  ('places', (select count(*) from public.temple_kb_places))) v(t, n);
+-- Repeatable import: the same row again updates, never duplicates.
+insert into public.temple_kb_waters (water_id, place_id, name, type) values ('WTR_01', 'chotachar-1', 'Surya Kund & Yamuna River', 'Thermal Spring & River')
+  on conflict (water_id) do update set name = excluded.name;
+insert into sx values ('n_waters2', (select count(*) from public.temple_kb_waters)::text);
+-- A hidden place shows nothing.
+update public.temple_kb_places set visibility = 'hidden' where id = 'jl-somnath';
+select t.as_user(null);
+insert into sx values ('hidden', public.temple_kb_pack('place', '{"id":"jl-somnath"}')->>'found');
+reset role;
+update public.temple_kb_places set visibility = 'public' where id = 'jl-somnath';
+select t.as_user(null);
+
+select t.ok('sec16: tables closed to visitors', t.fails($$select * from public.temple_kb_travel$$) and t.fails($$select * from public.temple_kb_circuits$$)
+  and t.fails($$select * from public.temple_kb_services$$) and t.fails($$select * from public.temple_kb_phrases$$));
+select t.ok('sec16: 112 rows in the right tables', (select val from sx where k = 'n_circuits') = '14' and (select val from sx where k = 'n_travel') = '21'
+  and (select val from sx where k = 'n_plans') = '10' and (select val from sx where k = 'n_segments') = '13'
+  and (select val from sx where k = 'n_waters') = '21' and (select val from sx where k = 'n_rituals') = '21'
+  and (select val from sx where k = 'n_services') = '7' and (select val from sx where k = 'n_phrases') = '5');
+select t.ok('sec16: no new temples, the 281 places are untouched', (select val from sx where k = 'n_places') = '281');
+select t.ok('sec16: the import can run again without duplicates', (select val from sx where k = 'n_waters2') = '21');
+select t.ok('sec16: Kedarnath is one temple with its three circuits', public.temple_kb_pack('place', '{"id":"jl-kedarnath"}')->>'found' = 'true'
+  and jsonb_array_length(public.temple_kb_pack('place', '{"id":"jl-kedarnath"}')->'circuits') = 3
+  and public.temple_kb_pack('place', '{"id":"jl-kedarnath"}')->'travel'->>'altitude_m' = '3583');
+select t.ok('sec16: a circuit our list does not agree with is not shown (Puri is not a Sapta Puri)',
+  not exists (select 1 from jsonb_array_elements(public.temple_kb_pack('place', '{"id":"temple-puri-jagannatha"}')->'circuits') c
+              where c->>'circuit_id' = 'CIR_SAPTA_PURI_07'));
+select t.ok('sec16: temple page gets waters, puja, services and phrases', jsonb_array_length(public.temple_kb_pack('place', '{"id":"chotachar-1"}')->'waters') >= 1
+  and jsonb_array_length(public.temple_kb_pack('place', '{"id":"chotachar-1"}')->'rituals') >= 1
+  and jsonb_array_length(public.temple_kb_pack('place', '{"id":"chotachar-1"}')->'services') >= 1
+  and jsonb_array_length(public.temple_kb_pack('place', '{"id":"chotachar-1"}')->'phrases') = 5);
+select t.ok('sec16: Jyotirlinga list gets regional starting plans and road segments', public.temple_kb_pack('group', '{"id":"jyotirlinga"}')->>'found' = 'true'
+  and jsonb_array_length(public.temple_kb_pack('group', '{"id":"jyotirlinga"}')->'plans') >= 1
+  and jsonb_array_length(public.temple_kb_pack('group', '{"id":"jyotirlinga"}')->'segments') >= 1);
+select t.ok('sec16: a temple or list without SEC-16 data says not found', public.temple_kb_pack('place', '{"id":"tk-vemulawada"}')->>'found' = 'false'
+  and public.temple_kb_pack('group', '{"id":"karimnagar-region"}')->>'found' = 'false');
+select t.ok('sec16: a hidden temple shows nothing', (select val from sx where k = 'hidden') = 'false');
+select t.ok('sec16: unknown request refused', t.fails($$select public.temple_kb_pack('drop', '{}')$$, 'bad_op'));
+select t.ok('sec16: all 14 circuits listed, 12 linked to our lists', jsonb_array_length(public.temple_kb_pack('circuits')) = 14
+  and (select count(*) from jsonb_array_elements(public.temple_kb_pack('circuits')) c where c->>'group_id' is not null) = 12);
+reset role;
+
+reset role;
+
+$rxf_dry_100$;
+  -- ===== tests 99zzt_biz_opportunities.sql =====
+  EXECUTE $rxf_dry_101$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- వ్యాపార అవకాశాలు (20261212220000_biz_opportunities). Synthetic numbers only.
+reset role;
+select t.as_user(null);
+select t.ok('bo: visitors cannot read posts', t.fails($$select * from public.bo_posts$$));
+select t.ok('bo: visitors cannot list', t.fails($$select public.bo_list_svc('919000008001')$$));
+select t.as_user('00000000-0000-0000-0000-0000000f9101');
+select t.ok('bo: signed-in cannot read interests', t.fails($$select * from public.bo_interests$$));
+select t.ok('bo: signed-in cannot post', t.fails($$select public.bo_start_svc('919000008001', 'offer', 'X')$$));
+
+reset role;
+set role service_role;
+select t.ok('bo: start a draft', (select public.bo_start_svc('919000008001', 'offer', 'Ravi')->>'ok') = 'true');
+select t.ok('bo: draft kind remembered', (select public.bo_draft_svc('919000008001')->>'kind') = 'offer');
+select t.ok('bo: phone number refused', (select public.bo_publish_svc('919000008001', 'Call 98765 43210 for seeds', null)->>'reason') = 'phone');
+select t.ok('bo: medicine refused', (select public.bo_publish_svc('919000008001', 'Dolo tablet stock for sale', null)->>'reason') = 'medicine');
+select t.ok('bo: link refused', (select public.bo_publish_svc('919000008001', 'see https://x.example', null)->>'reason') = 'link');
+select t.ok('bo: publish', (select public.bo_publish_svc('919000008001', 'Cotton seeds 10 quintals, Karimnagar', 'Karimnagar')->>'ok') = 'true');
+select t.ok('bo: no draft after publish', (select public.bo_draft_svc('919000008001')) = '{}'::jsonb);
+select t.ok('bo: lasts 30 days', (select expires_at between now() + interval '29 days' and now() + interval '31 days' from public.bo_posts where phone = '919000008001' and status = 'open'));
+select t.ok('bo: others see it', (select jsonb_array_length(public.bo_list_svc('919000008002'))) = 1);
+select t.ok('bo: own post not in own list', (select jsonb_array_length(public.bo_list_svc('919000008001'))) = 0);
+select t.ok('bo: list has no numbers', (select public.bo_list_svc('919000008002')::text !~ '9190000080'));
+select t.ok('bo: mine shows it', (select jsonb_array_length(public.bo_mine_svc('919000008001'))) = 1);
+create temp table bo_p as select id from public.bo_posts where phone = '919000008001' and status = 'open';
+select t.ok('bo: view has name, no number', (select public.bo_view_svc((select id from bo_p))->>'name') = 'Ravi'
+  and (select public.bo_view_svc((select id from bo_p))::text !~ '9190000080'));
+select t.ok('bo: own interest refused', (select public.bo_interest_svc((select id from bo_p), '919000008001', 'Ravi')->>'reason') = 'own');
+create temp table bo_i as select public.bo_interest_svc((select id from bo_p), '919000008002', 'Sita') j;
+select t.ok('bo: interest returns the poster for the bot', (select j->>'owner' from bo_i) = '919000008001');
+select t.ok('bo: interest twice = one row', (select public.bo_interest_svc((select id from bo_p), '919000008002', 'Sita')->>'interest') = (select j->>'interest' from bo_i));
+select t.ok('bo: only the poster can share', (select public.bo_share_svc((select (j->>'interest')::uuid from bo_i), '919000008003')->>'ok') = 'false');
+select t.ok('bo: poster shares numbers', (select public.bo_share_svc((select (j->>'interest')::uuid from bo_i), '919000008001')->>'other') = '919000008002');
+select public.bo_start_svc('919000008001', 'need', 'Ravi'); select public.bo_publish_svc('919000008001', 'Need 50 litres milk daily, Karimnagar', 'Karimnagar');
+select public.bo_start_svc('919000008001', 'need', 'Ravi'); select public.bo_publish_svc('919000008001', 'Need a tractor for 2 days', null);
+select t.ok('bo: fourth open post refused', (select public.bo_start_svc('919000008001', 'offer', 'Ravi')->>'reason') = 'too_many');
+select t.ok('bo: others cannot close', (select public.bo_close_svc((select id from bo_p), '919000008002')->>'ok') = 'false');
+select t.ok('bo: poster closes', (select public.bo_close_svc((select id from bo_p), '919000008001')->>'ok') = 'true');
+select t.ok('bo: closed post not viewable', (select public.bo_view_svc((select id from bo_p))->>'ok') = 'false');
+reset role;
+
+reset role;
+
+$rxf_dry_101$;
+  -- ===== tests 99zzu_expiry_report_access.sql =====
+  EXECUTE $rxf_dry_102$
+reset role;
+select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false);
+-- Pharmacy Pack expiry report (/expiry-report, 21 Dec 2026; ChatGPT review 5 must-fix 3): the report's query on
+-- shop_stock_entries shows a chemist only their own shop's stock. One shop, staff, no shop, another shop and anon.
+-- Synthetic data only. EO = expiry-test owner, ES = staff, EN = no shop, EX = other shop's owner.
+insert into auth.users(id, email) values
+  ('00000000-0000-0000-0000-00000000e0a1', 'exp-owner@example.test'),
+  ('00000000-0000-0000-0000-00000000e0a2', 'exp-staff@example.test'),
+  ('00000000-0000-0000-0000-00000000e0a3', 'exp-noshop@example.test'),
+  ('00000000-0000-0000-0000-00000000e0a4', 'exp-other@example.test');
+insert into public.businesses(id, kind, legal_name) values
+  ('e0000000-0000-0000-0000-0000000000a1', 'chemist', 'ZZ Expiry Chemist'),
+  ('e0000000-0000-0000-0000-0000000000a2', 'chemist', 'ZZ Expiry Other Chemist');
+insert into public.business_members(business_id, user_id, role) values
+  ('e0000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-00000000e0a1', 'owner'),
+  ('e0000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-00000000e0a2', 'staff'),
+  ('e0000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-00000000e0a4', 'owner');
+
+select t.as_user('00000000-0000-0000-0000-00000000e0a1');
+insert into public.shop_stock_entries(business_id, product_name, quantity, expiry_date, mrp) values
+  ('e0000000-0000-0000-0000-0000000000a1', 'TEST Expired syrup', 3, current_date - 10, 60),
+  ('e0000000-0000-0000-0000-0000000000a1', 'TEST Soon tablet', 4, current_date + 40, 120),
+  ('e0000000-0000-0000-0000-0000000000a1', 'TEST Empty shelf', 0, current_date + 40, 50),
+  ('e0000000-0000-0000-0000-0000000000a1', 'TEST Far tablet', 9, current_date + 400, 10);
+select t.as_user('00000000-0000-0000-0000-00000000e0a4');
+insert into public.shop_stock_entries(business_id, product_name, quantity, expiry_date, mrp) values
+  ('e0000000-0000-0000-0000-0000000000a2', 'TEST Other shop tablet', 7, current_date + 20, 30);
+
+-- The report's own query (expiry-report.tsx): quantity > 0, a date, within the next six months.
+create temp view t_exp_q as
+  select business_id, product_name from public.shop_stock_entries
+  where quantity > 0 and expiry_date is not null and expiry_date <= (current_date + interval '6 months')::date;
+grant select on t_exp_q to anon, authenticated;
+
+select t.as_user('00000000-0000-0000-0000-00000000e0a1');
+select t.ok('expiry report: owner sees their 2 stock rows due within six months (empty shelf and far dates left out)',
+  t.rows($$select 1 from public.shop_stock_entries where business_id = 'e0000000-0000-0000-0000-0000000000a1' and quantity > 0 and expiry_date <= (current_date + interval '6 months')::date$$) = 2);
+select t.ok('expiry report: owner never sees another shop''s stock, even when asking for it by id',
+  t.rows($$select 1 from public.shop_stock_entries where business_id = 'e0000000-0000-0000-0000-0000000000a2'$$) = 0);
+select t.ok('expiry report: review_status and verified_at can be read for the Checked / Needs review split',
+  t.rows($$select review_status, verified_at from public.shop_stock_entries where business_id = 'e0000000-0000-0000-0000-0000000000a1'$$) = 4);
+
+select t.as_user('00000000-0000-0000-0000-00000000e0a2');
+select t.ok('expiry report: staff of the same shop see the same rows',
+  t.rows($$select 1 from public.shop_stock_entries where business_id = 'e0000000-0000-0000-0000-0000000000a1' and quantity > 0$$) = 3);
+
+select t.as_user('00000000-0000-0000-0000-00000000e0a3');
+select t.ok('expiry report: a signed-in person with no shop sees no stock at all',
+  t.rows($$select 1 from public.shop_stock_entries where business_id in ('e0000000-0000-0000-0000-0000000000a1','e0000000-0000-0000-0000-0000000000a2')$$) = 0);
+select t.ok('expiry report: a person with no shop has no chemist shop in their membership list (page shows No chemist shop)',
+  t.rows($$select 1 from public.business_members where user_id = '00000000-0000-0000-0000-00000000e0a3'$$) = 0);
+
+select t.as_user('00000000-0000-0000-0000-00000000e0a4');
+select t.ok('expiry report: the other shop sees only its own row',
+  t.rows($$select 1 from t_exp_q where business_id in ('e0000000-0000-0000-0000-0000000000a1','e0000000-0000-0000-0000-0000000000a2')$$) = 1);
+
+select t.as_user(null);
+select t.ok('expiry report: visitors (not signed in) read no stock',
+  t.fails($$select 1 from public.shop_stock_entries limit 1$$) or t.rows($$select 1 from public.shop_stock_entries$$) = 0);
+reset role;
+
+reset role;
+
+$rxf_dry_102$;
+  -- ===== summary =====
+  EXECUTE $rxf_dry_103$
 
 reset role;
 do $s$
@@ -6809,6 +6982,6 @@ begin
   raise exception 'DRY RUN FINISHED (all changes rolled back): % passed, % failed. Failures: %', p, f, fails;
 end $s$;
 
-$rxf_dry_100$;
+$rxf_dry_103$;
 END
 $rxf_dry$;

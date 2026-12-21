@@ -7,7 +7,7 @@ import { chatLink } from "@/lib/role-shell";
 
 type Search = { s?: string };
 export const Route = createFileRoute("/work")({
-  validateSearch: (q: Record<string, unknown>): Search => { const v = String(q["s"] ?? "").padStart(2, "0"); return /^\d{2}$/.test(v) ? { s: v } : {}; },
+  validateSearch: (q: Record<string, unknown>): Search => { const v = q["s"] == null || q["s"] === "" ? "" : String(q["s"]).padStart(2, "0"); return /^\d{2}$/.test(v) ? { s: v } : {}; },
   head: () => ({ meta: [{ title: "Fingertip Work" }, { name: "robots", content: "noindex" }, { name: "referrer", content: "no-referrer" }, { name: "theme-color", content: "#e6f4f1" }] }),
   component: WorkScreens,
 });

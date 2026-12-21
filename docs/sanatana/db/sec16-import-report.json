@@ -1,0 +1,146 @@
+{
+ "source": "docs/sanatana/db/sources/sec16-1.1-phase2.json",
+ "schema_version": "1.1-phase2",
+ "verification_date": "2026-12-17",
+ "rows": {
+  "temple_kb_circuits": 14,
+  "temple_kb_travel": 21,
+  "temple_kb_start_plans": 10,
+  "temple_kb_route_segments": 13,
+  "temple_kb_waters": 21,
+  "temple_kb_rituals": 21,
+  "temple_kb_services": 7,
+  "temple_kb_phrases": 5
+ },
+ "total_rows": 112,
+ "new_places": 0,
+ "places_linked": 21,
+ "existing_rows_changed": 0,
+ "circuits_linked_to_groups": 12,
+ "circuits_without_group": [
+  "CIR_PANCH_BADRI_05",
+  "CIR_STATE_HIGHLIGHTS"
+ ],
+ "multi_circuit_temples": {
+  "TPL_JYO_05_KEDARNATH": [
+   "CIR_CHHOTA_CHARDHAM_04",
+   "CIR_JYOTIRLINGA_12",
+   "CIR_PANCH_KEDAR_05"
+  ],
+  "TPL_CD_BADRINATH": [
+   "CIR_CHHOTA_CHARDHAM_04",
+   "CIR_CHARDHAM_BIG_04",
+   "CIR_PANCH_BADRI_05",
+   "CIR_DIVYA_DESAM_108"
+  ],
+  "TPL_JYO_02_MALLIKARJUNA": [
+   "CIR_JYOTIRLINGA_12",
+   "CIR_SHAKTI_PEETHA_51"
+  ],
+  "TPL_JYO_03_MAHAKALESHWAR": [
+   "CIR_JYOTIRLINGA_12",
+   "CIR_SAPTA_PURI_07"
+  ],
+  "TPL_JYO_07_KASHI_VISHWANATH": [
+   "CIR_JYOTIRLINGA_12",
+   "CIR_SAPTA_PURI_07"
+  ],
+  "TPL_JYO_09_VAIDYANATH": [
+   "CIR_JYOTIRLINGA_12",
+   "CIR_SHAKTI_PEETHA_51"
+  ],
+  "TPL_JYO_11_RAMESWARAM": [
+   "CIR_JYOTIRLINGA_12",
+   "CIR_CHARDHAM_BIG_04"
+  ],
+  "TPL_CD_PURI_JAGANNATH": [
+   "CIR_CHARDHAM_BIG_04",
+   "CIR_SAPTA_PURI_07"
+  ],
+  "TPL_CD_DWARKADHISH": [
+   "CIR_CHARDHAM_BIG_04",
+   "CIR_SAPTA_PURI_07"
+  ],
+  "TPL_SP_KANCHIPURAM_EKAMBAR": [
+   "CIR_SAPTA_PURI_07",
+   "CIR_PANCHA_BHOOTA_05"
+  ]
+ },
+ "membership_differences_not_applied": [
+  {
+   "temple": "TPL_JYO_02_MALLIKARJUNA",
+   "place_id": "jl-mallikarjuna",
+   "sec16_circuit": "CIR_SHAKTI_PEETHA_51",
+   "our_group": "shakti51",
+   "note": "SEC-16 lists this temple in this circuit; our list does not. Not changed."
+  },
+  {
+   "temple": "TPL_JYO_03_MAHAKALESHWAR",
+   "place_id": "jl-mahakaleshwar",
+   "sec16_circuit": "CIR_SAPTA_PURI_07",
+   "our_group": "saptapuri",
+   "note": "SEC-16 lists this temple in this circuit; our list does not. Not changed."
+  },
+  {
+   "temple": "TPL_JYO_07_KASHI_VISHWANATH",
+   "place_id": "jl-kashi",
+   "sec16_circuit": "CIR_SAPTA_PURI_07",
+   "our_group": "saptapuri",
+   "note": "SEC-16 lists this temple in this circuit; our list does not. Not changed."
+  },
+  {
+   "temple": "TPL_JYO_09_VAIDYANATH",
+   "place_id": "jl-vaidyanath",
+   "sec16_circuit": "CIR_SHAKTI_PEETHA_51",
+   "our_group": "shakti51",
+   "note": "SEC-16 lists this temple in this circuit; our list does not. Not changed."
+  },
+  {
+   "temple": "TPL_CD_PURI_JAGANNATH",
+   "place_id": "temple-puri-jagannatha",
+   "sec16_circuit": "CIR_SAPTA_PURI_07",
+   "our_group": "saptapuri",
+   "note": "SEC-16 lists this temple in this circuit; our list does not. Not changed."
+  },
+  {
+   "temple": "TPL_SP_KANCHIPURAM_EKAMBAR",
+   "place_id": "saptapuri-5",
+   "sec16_circuit": "CIR_PANCHA_BHOOTA_05",
+   "our_group": "panchabhuta",
+   "note": "SEC-16 lists this temple in this circuit; our list does not. Not changed."
+  }
+ ],
+ "missing_in_source": [
+  {
+   "service": "SRV_UK_BKTC_02",
+   "field": "contact_phone",
+   "note": "Verify live contact numbers on badrinath-kedarnath.gov.in"
+  },
+  {
+   "service": "SRV_GJ_SOMNATH_03",
+   "field": "contact_phone",
+   "note": "Verify live contact numbers on somnath.org"
+  },
+  {
+   "service": "SRV_AP_SRISAILAM_04",
+   "field": "contact_phone",
+   "note": "Verify live contact numbers on tms.ap.gov.in"
+  },
+  {
+   "service": "SRV_MP_MAHAKAL_05",
+   "field": "contact_phone",
+   "note": "Verify live contact numbers on shrimahakaleshwar.mp.gov.in"
+  },
+  {
+   "service": "SRV_UP_KASHI_06",
+   "field": "contact_phone",
+   "note": "Verify live contact numbers on shrikashivishwanath.org"
+  },
+  {
+   "service": "SRV_TN_RAMESWARAM_07",
+   "field": "contact_phone",
+   "note": "Verify live contact numbers on hrce.tn.gov.in"
+  }
+ ],
+ "not_in_sec16": "Telugu text for the travel fields (source is English); annadanam timings; live road/weather/booking (never stored)."
+}
