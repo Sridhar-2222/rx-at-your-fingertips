@@ -27,9 +27,9 @@ select t.ok('kb: internal reader is not callable by visitors', t.fails($$select 
 select t.ok('kb: seed loaded (places, groups, memberships, topics)', (public.temple_kb_read('counts')->>'places')::int >= 250
   and (public.temple_kb_read('counts')->>'groups')::int >= 40 and (public.temple_kb_read('counts')->>'memberships')::int >= 300
   and (public.temple_kb_read('counts')->>'topics')::int >= 45);
-select t.ok('kb: nothing staged is public', (public.temple_kb_read('counts')->>'places_public')::int = 0
-  and jsonb_array_length(public.temple_kb_read('groups')) = 0 and jsonb_array_length(public.temple_kb_read('search', '{"q":"vemulawada"}')) = 0);
-select t.ok('kb: a hidden place cannot be opened by id', t.fails($$select public.temple_kb_read('place', '{"id":"tk-vemulawada"}')$$, 'not_found'));
+select t.ok('kb: everything is public (owner 12 Dec 2026) and still marked unverified', (public.temple_kb_read('counts')->>'places_public')::int = (public.temple_kb_read('counts')->>'places')::int
+  and (public.temple_kb_read('counts')->>'places_verified')::int = 0 and jsonb_array_length(public.temple_kb_read('groups')) >= 40);
+select t.ok('kb: visitors open a place, marked unverified', public.temple_kb_read('place', '{"id":"tk-vemulawada"}')->>'verification' = 'unverified');
 select t.ok('kb: a devotee is not an editor', t.fails(format('select public.temple_kb_edit(%L, %L)', (select val from kx where k = 'k1'), 'groups'), 'not_editor'));
 select t.ok('kb: no sign-in, no editing', t.fails(format('select public.temple_kb_edit(%L, %L)', repeat('a', 64), 'groups'), 'not_signed_in'));
 
@@ -45,19 +45,18 @@ select t.ok('kb: Telugu search works for editors', jsonb_array_length(pg_temp.ed
 reset role;
 select t.ok('kb: the same English name in the same state cannot be added twice',
   t.fails($$insert into public.temple_kb_places(id, name_te, name_en, state_en) values ('dup-x', 'ఎక్స్', 'Kondagattu x', 'Telangana'), ('dup-y', 'వై', 'KONDAGATTU X', 'Telangana')$$));
-select t.ok('kb: a hidden row cannot be public without verification', t.fails($$update public.temple_kb_places set visibility = 'public' where id = 'tk-basara'$$));
 select t.as_user(null);
 
 -- Verify + publish needs a source; then it is public.
 select t.ok('kb: verify without a source is refused', t.fails(format('select public.temple_kb_edit(%L, %L, %L::jsonb)', (select val from kx where k = 'k4'), 'verify', '{"what":"place","id":"tk-basara"}'), 'source_needed'));
 insert into kx values ('V', pg_temp.ed('verify', '{"what":"place","id":"tk-basara","source":"https://example.gov.in/basara-temple","publish":true}')->>'ok');
 select t.ok('kb: editor verifies and publishes Basara', (select val from kx where k = 'V') = 'true');
-select t.ok('kb: visitors now find Basara, still not Vemulawada', jsonb_array_length(public.temple_kb_read('search', '{"q":"basara"}')) = 1
-  and public.temple_kb_read('place', '{"id":"tk-basara"}')->>'verification' = 'verified' and jsonb_array_length(public.temple_kb_read('search', '{"q":"vemulawada"}')) = 0);
+select t.ok('kb: Basara now shows verified, Vemulawada still unverified', public.temple_kb_read('place', '{"id":"tk-basara"}')->>'verification' = 'verified'
+  and public.temple_kb_read('place', '{"id":"tk-vemulawada"}')->>'verification' = 'unverified');
 insert into kx values ('G', pg_temp.ed('verify', '{"what":"group","id":"godavari-telangana","source":"Endowments Department list, 2026","publish":true}')->>'ok');
-select t.ok('kb: a published group shows only its published places', (select val from kx where k = 'G') = 'true'
-  and jsonb_array_length(public.temple_kb_read('group', '{"id":"godavari-telangana"}')->'places') = 1
-  and (select (x->>'members')::int from jsonb_array_elements(public.temple_kb_read('groups')) x where x->>'id' = 'godavari-telangana') = 1);
+select t.ok('kb: a verified group shows all its places', (select val from kx where k = 'G') = 'true'
+  and jsonb_array_length(public.temple_kb_read('group', '{"id":"godavari-telangana"}')->'places') = 5
+  and public.temple_kb_read('group', '{"id":"godavari-telangana"}')->>'verification' = 'verified');
 insert into kx values ('H', pg_temp.ed('hide', '{"what":"place","id":"tk-basara"}')->>'ok');
 select t.ok('kb: hide again', (select val from kx where k = 'H') = 'true' and jsonb_array_length(public.temple_kb_read('search', '{"q":"basara"}')) = 0);
 select t.ok('kb: unknown id is reported', t.fails(format('select public.temple_kb_edit(%L, %L, %L::jsonb)', (select val from kx where k = 'k4'), 'hide', '{"what":"place","id":"no-such"}'), 'not_found'));
@@ -87,7 +86,7 @@ select t.ok('magudi: feed filters by temple and by words', jsonb_array_length(pu
 select t.ok('magudi: phone numbers are refused', t.fails(pg_temp.eq('2', 'add', '{"temple_name":"Gudi","body":"call me on 98480 22338 for prasadam"}'), 'text_problem'));
 select t.ok('magudi: too short is refused', t.fails(pg_temp.eq('2', 'add', '{"temple_name":"Gudi","body":"good"}'), 'body_length'));
 select t.ok('magudi: future visit date is refused', t.fails(pg_temp.eq('2', 'add', jsonb_build_object('temple_name', 'Gudi', 'body', 'oka manchi anubhavam ikkada', 'visited_on', current_date + 2)), 'visited_on'));
-select t.ok('magudi: only published knowledge places can be linked', t.fails(pg_temp.eq('2', 'add', '{"temple_name":"Vemulawada","body":"rajanna darshanam chesam","place_id":"tk-vemulawada"}'), 'place'));
+select t.ok('magudi: a hidden knowledge place cannot be linked', t.fails(pg_temp.eq('2', 'add', '{"temple_name":"Basara","body":"saraswati darshanam chesam","place_id":"tk-basara"}'), 'place'));
 select t.ok('magudi: my own list', jsonb_array_length(pg_temp.e('1', 'mine')) = 1 and jsonb_array_length(pg_temp.e('2', 'mine')) = 0);
 select t.ok('magudi: cannot report own post', t.fails(pg_temp.eq('1', 'report', jsonb_build_object('id', (select val from kx where k = 'E1'))), 'own_post'));
 select pg_temp.e('2', 'report', jsonb_build_object('id', (select val from kx where k = 'E1')));

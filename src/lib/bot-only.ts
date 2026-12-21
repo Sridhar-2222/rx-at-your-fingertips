@@ -55,6 +55,8 @@ export const KEPT_SECTIONS = [
   "/work",
   // 6 Dec 2026: independent Chemist AI and Hospital AI home screens (job card Phase 2).
   "/chemist-home",
+  // 21 Dec 2026 (owner "Join them"): Fingertip AI Store Pharmacy Pack chemist home; it only opens existing chemist screens.
+  "/pharmacy-pack",
   "/hospital-home",
   "/screens",
   "/life",
@@ -89,6 +91,8 @@ export const RX_DESK_SECTIONS: string[] = [
     "/photo-pilot",
     "/photo-batch",
     "/photo-check",
+    // 21 Dec 2026 (owner "Join them"): Pharmacy Pack Expiry card, read-only report from the shop's own stock rows.
+    "/expiry-report",
     ...GOALS.flatMap((g) => g.tools.flatMap((t) => ("to" in t ? [toolPath(t.to)] : []))).map((x) =>
       x.startsWith("/biz/") ? "/biz" : x,
     ),

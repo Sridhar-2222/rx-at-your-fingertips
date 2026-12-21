@@ -9,7 +9,7 @@ Spelling: **Bharose** (not Bharosa). Telugu: భరోసే. Hindi: भरो�
 | Bharose Hospital | The hospital app |
 | Bharose Customer | The person we serve. We say "customer", not "patient". |
 | Bharose Store | Shared place: file saving, plus Sanatana, jobs, business. Replaces "File Bank" / "Vault". |
-| Bharose Jobs | Jobs |
+| Bharose Jobs | Jobs. One jobs app for every industry: "Bharose Jobs · Health", "· Hotel"… (proposal, docs/jobs/SECTOR-NAMING.md) |
 | Bharose Business | Business |
 | Bharose Employers | Employers |
 | Bharose Apps | Apps |

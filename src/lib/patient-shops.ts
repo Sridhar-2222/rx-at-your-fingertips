@@ -393,3 +393,29 @@ export function requestsThisWeek(rows: readonly { created_at: string }[], now = 
   const from = now - 7 * 24 * 60 * 60 * 1000;
   return rows.filter((r) => { const t = Date.parse(r.created_at); return Number.isFinite(t) && t >= from && t <= now + 60_000; }).length;
 }
+
+/** One loop (issue #682): a customer just asked their chemist "Is it available?". The shop's own phones get an alert,
+ *  so the chemist does not have to keep Rx Desk open. Only the customer who asked may trigger it, only while the
+ *  request is still waiting, and only within 10 minutes of asking (no replays). */
+export const NEW_REQUEST_ALERT_WINDOW_MS = 10 * 60_000;
+export function newRequestAlertBlock(
+  po: { patient_id: string; status: string; created_at: string },
+  callerId: string,
+  now = Date.now(),
+): "not_yours" | "not_waiting" | "too_old" | null {
+  if (po.patient_id !== callerId) return "not_yours";
+  if (po.status !== "requested") return "not_waiting";
+  const t = Date.parse(po.created_at);
+  if (!Number.isFinite(t) || now - t > NEW_REQUEST_ALERT_WINDOW_MS || t - now > 60_000) return "too_old";
+  return null;
+}
+
+/** The alert text. It names no medicine and no customer (rule 00: nothing medicine-related leaves the app). */
+export function newRequestAlertText(lang: string | null | undefined): { title: string; body: string; url: string } {
+  const te = lang !== "en";
+  return {
+    title: te ? "🔔 కొత్త ప్రశ్న" : "🔔 New question",
+    body: te ? "కస్టమర్ అడిగారు: ఉందా? జవాబు ఇవ్వడానికి నొక్కండి." : "A customer asked: is it available? Tap to answer.",
+    url: "/patient-orders",
+  };
+}

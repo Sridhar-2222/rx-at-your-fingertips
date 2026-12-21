@@ -60,7 +60,7 @@ import { CentralHelpPanel, LibrarySearch, LocationShare, RolesPanel, SignInBox, 
 import { CircleCard } from "./space-circle";
 import { AskTemple } from "./space-ask";
 import { GroupsView } from "./space-groups";
-import { KbView } from "./space-kb";
+import { KbView, YatraKinds, YatraTalk } from "./space-kb";
 import { MaGudiView } from "./space-magudi";
 
 const TEMPLE_VIEWS: View[] = [
@@ -252,7 +252,11 @@ export function SpaceScreen() {
   const [showLocation, setShowLocation] = useState(false);
   const tools = (
     <div className="space-y-3">
-      <VoiceBar go={go} onSignIn={() => setShowSignIn(true)} onLocation={() => setShowLocation(true)} />
+      {view === "yatra" ? (
+        <YatraTalk go={go} onSignIn={() => setShowSignIn(true)} onLocation={() => setShowLocation(true)} />
+      ) : (
+        <VoiceBar go={go} onSignIn={() => setShowSignIn(true)} onLocation={() => setShowLocation(true)} />
+      )}
       {!key && showSignIn && (
         <SignInBox
           onBeforeWhatsApp={() => saveNext(window.localStorage, { v: view, t: temple })}
@@ -572,6 +576,11 @@ function DoorView({ door, go }: { door: Door; go: (v: View) => void }) {
           </li>
         );
       })}
+      {door.id === "yatra" && (
+        <li>
+          <YatraKinds go={go} />
+        </li>
+      )}
     </ul>
   );
 }

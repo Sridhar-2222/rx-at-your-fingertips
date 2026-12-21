@@ -15,17 +15,35 @@ function config() {
 }
 
 export async function openGoLink(request: Request): Promise<Response> {
-  let code: unknown;
-  try { code = ((await request.json()) as { code?: unknown }).code; } catch { code = null; }
+  let body: { code?: unknown; pin?: unknown; reset?: unknown } = {};
+  try { body = (await request.json()) as typeof body; } catch { /* empty */ }
+  const code = body.code;
   if (!validGoCode(code)) return reply({ ok: false, error: "bad_code" }, 400);
   const c = config();
   if (!c) return reply({ ok: false, error: "not_set_up" }, 503);
   const db = createClient(c.url, c.service, { auth: { persistSession: false, autoRefreshToken: false } });
 
+  // Owner, 17 Dec 2026: a person who already made their own PIN types it before the link signs them in. The link is
+  // only looked at here (not used), so a wrong PIN never wastes it. "Forgot PIN" (reset) opens it and the page then
+  // asks for a new PIN: the link itself came to their own WhatsApp.
+  const peeked = await db.rpc("wa_go_peek", { p_code: code });
+  if (peeked.error) { console.error("wa_go_peek", peeked.error.message); return reply({ ok: false, error: "server" }, 500); }
+  const look = ((peeked.data ?? []) as { user_id: string; path: string; has_pin: boolean; number_end: string | null }[])[0];
+  if (!look || !goPathOk(look.path)) return reply({ ok: false, error: "used_or_expired" }, 410);
+  if (look.has_pin && body.reset !== true) {
+    const ask = (problem?: "wrong" | "locked") => reply({ ok: false, need_pin: true, number_end: look.number_end ?? null, ...(problem ? { problem } : {}) });
+    const pin = typeof body.pin === "string" ? body.pin : "";
+    if (!/^[0-9]{4}$/.test(pin)) return ask();
+    const checked = await db.rpc("wa_pin_check_user", { p_user: look.user_id, p_pin: pin });
+    if (checked.error) { console.error("wa_pin_check_user", checked.error.message); return reply({ ok: false, error: "server" }, 500); }
+    if (checked.data === "locked") return ask("locked");
+    if (checked.data !== null) return ask("wrong");
+  }
+
   const claimed = await db.rpc("wa_go_claim", { p_code: code });
   if (claimed.error) { console.error("wa_go_claim", claimed.error.message); return reply({ ok: false, error: "server" }, 500); }
   const row = ((claimed.data ?? []) as { user_id: string; path: string }[])[0];
-  if (!row || !goPathOk(row.path)) return reply({ ok: false, error: "used_or_expired" }, 410);
+  if (!row || !goPathOk(row.path) || row.user_id !== look.user_id) return reply({ ok: false, error: "used_or_expired" }, 410);
 
   const token_hash = await tokenFor(db, row.user_id);
   if (!token_hash) return reply({ ok: false, error: "account" }, 500);
@@ -38,6 +56,16 @@ type Db = SupabaseClient<any, any, any>;
 async function tokenFor(db: Db, userId: string): Promise<string | null> {
   const got = await db.auth.admin.getUserById(userId);
   if (got.error || !got.data.user) { console.error("go_user", got.error?.message); return null; }
+  // Owner, 17 Dec 2026: the WhatsApp number becomes the account's phone, so a later SMS OTP sign-in opens this same
+  // account. Best effort (the database trigger wa_links_set_phone does the same); never blocks the sign-in.
+  if (!got.data.user.phone) {
+    const l = await db.from("wa_links").select("wa_number").eq("user_id", userId).maybeSingle();
+    const n = (l.data as { wa_number?: string } | null)?.wa_number;
+    if (n && /^[0-9]{8,15}$/.test(n)) {
+      const ph = await db.auth.admin.updateUserById(userId, { phone: n, phone_confirm: true });
+      if (ph.error) console.error("go_phone", ph.error.message);
+    }
+  }
   let email = got.data.user.email;
   if (!email) {
     email = goEmail(userId);
