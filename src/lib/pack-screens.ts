@@ -50,11 +50,11 @@ const num = (v: unknown) => { const n = Number(String(v ?? "").replace(/,/g, "")
 export function billsFrom(drafts: BillDraft[]): Bill[] {
   const out = drafts.map((d) => {
     const lines = Array.isArray((d.details as { lines?: unknown })?.lines) ? ((d.details as { lines: Record<string, unknown>[] }).lines) : [];
-    const used = lines.filter((l) => String(l?.["product_name"] ?? "").trim() || String(l?.["entry_id"] ?? "").trim());
+    const used = lines.filter((l) => String(l?.product_name ?? "").trim() || String(l?.entry_id ?? "").trim());
     return {
       id: d.id, supplier: str(d.details, "supplier").trim(), invoice: str(d.details, "invoice").trim(),
       date: str(d.details, "date") || (d.recorded_at ?? d.created_at).slice(0, 10), lines: used.length,
-      total: Math.round(used.reduce((a, l) => a + num(l["quantity"]) * num(l["rate"]), 0) * 100) / 100,
+      total: Math.round(used.reduce((a, l) => a + num(l.quantity) * num(l.rate), 0) * 100) / 100,
       recorded: d.status === "recorded" || !!d.recorded_at, dup: 0,
     };
   });
