@@ -17,6 +17,7 @@ import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChemistRouteImport } from './routes/chemist'
 import { Route as ChemistHomeRouteImport } from './routes/chemist-home'
+import { Route as PharmacyPackRouteImport } from './routes/pharmacy-pack'
 import { Route as CircleRouteImport } from './routes/circle'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
@@ -285,6 +286,11 @@ const ChemistRoute = ChemistRouteImport.update({
 const ChemistHomeRoute = ChemistHomeRouteImport.update({
   id: '/chemist-home',
   path: '/chemist-home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PharmacyPackRoute = PharmacyPackRouteImport.update({
+  id: '/pharmacy-pack',
+  path: '/pharmacy-pack',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CircleRoute = CircleRouteImport.update({
@@ -1511,6 +1517,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/chemist-home': typeof ChemistHomeRoute
+  '/pharmacy-pack': typeof PharmacyPackRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1750,6 +1757,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/chemist-home': typeof ChemistHomeRoute
+  '/pharmacy-pack': typeof PharmacyPackRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1991,6 +1999,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/chemist-home': typeof ChemistHomeRoute
+  '/pharmacy-pack': typeof PharmacyPackRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -2232,6 +2241,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/chemist'
     | '/chemist-home'
+    | '/pharmacy-pack'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2471,6 +2481,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/chemist'
     | '/chemist-home'
+    | '/pharmacy-pack'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2711,6 +2722,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/chemist'
     | '/chemist-home'
+    | '/pharmacy-pack'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2952,6 +2964,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ChemistRoute: typeof ChemistRoute
   ChemistHomeRoute: typeof ChemistHomeRoute
+  PharmacyPackRoute: typeof PharmacyPackRoute
   CircleRoute: typeof CircleRoute
   ContactRoute: typeof ContactRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
@@ -3123,6 +3136,13 @@ declare module '@tanstack/react-router' {
       path: '/chemist-home'
       fullPath: '/chemist-home'
       preLoaderRoute: typeof ChemistHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pharmacy-pack': {
+      id: '/pharmacy-pack'
+      path: '/pharmacy-pack'
+      fullPath: '/pharmacy-pack'
+      preLoaderRoute: typeof PharmacyPackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/circle': {
@@ -4991,6 +5011,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ChemistRoute: ChemistRoute,
   ChemistHomeRoute: ChemistHomeRoute,
+  PharmacyPackRoute: PharmacyPackRoute,
   CircleRoute: CircleRoute,
   ContactRoute: ContactRoute,
   DeleteAccountRoute: DeleteAccountRoute,

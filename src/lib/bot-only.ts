@@ -55,6 +55,8 @@ export const KEPT_SECTIONS = [
   "/work",
   // 6 Dec 2026: independent Chemist AI and Hospital AI home screens (job card Phase 2).
   "/chemist-home",
+  // 21 Dec 2026 (owner "Join them"): Fingertip AI Store Pharmacy Pack chemist home; it only opens existing chemist screens.
+  "/pharmacy-pack",
   "/hospital-home",
   "/screens",
   "/life",
