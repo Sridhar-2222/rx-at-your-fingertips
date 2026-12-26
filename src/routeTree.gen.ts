@@ -17,7 +17,6 @@ import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChemistRouteImport } from './routes/chemist'
 import { Route as ChemistHomeRouteImport } from './routes/chemist-home'
-import { Route as PharmacyPackRouteImport } from './routes/pharmacy-pack'
 import { Route as CircleRouteImport } from './routes/circle'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account'
@@ -41,6 +40,7 @@ import { Route as PagesPrivacyRouteImport } from './routes/pages-privacy'
 import { Route as PassengerRouteImport } from './routes/passenger'
 import { Route as PatientRouteImport } from './routes/patient'
 import { Route as PersonalRouteImport } from './routes/personal'
+import { Route as PharmacyPackRouteImport } from './routes/pharmacy-pack'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ResumeEditRouteImport } from './routes/resume-edit'
@@ -289,11 +289,6 @@ const ChemistHomeRoute = ChemistHomeRouteImport.update({
   path: '/chemist-home',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PharmacyPackRoute = PharmacyPackRouteImport.update({
-  id: '/pharmacy-pack',
-  path: '/pharmacy-pack',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CircleRoute = CircleRouteImport.update({
   id: '/circle',
   path: '/circle',
@@ -407,6 +402,11 @@ const PatientRoute = PatientRouteImport.update({
 const PersonalRoute = PersonalRouteImport.update({
   id: '/personal',
   path: '/personal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PharmacyPackRoute = PharmacyPackRouteImport.update({
+  id: '/pharmacy-pack',
+  path: '/pharmacy-pack',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -1524,7 +1524,6 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/chemist-home': typeof ChemistHomeRoute
-  '/pharmacy-pack': typeof PharmacyPackRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1548,6 +1547,7 @@ export interface FileRoutesByFullPath {
   '/passenger': typeof PassengerRoute
   '/patient': typeof PatientRoute
   '/personal': typeof PersonalRoute
+  '/pharmacy-pack': typeof PharmacyPackRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume-edit': typeof ResumeEditRoute
@@ -1765,7 +1765,6 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/chemist-home': typeof ChemistHomeRoute
-  '/pharmacy-pack': typeof PharmacyPackRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -1789,6 +1788,7 @@ export interface FileRoutesByTo {
   '/passenger': typeof PassengerRoute
   '/patient': typeof PatientRoute
   '/personal': typeof PersonalRoute
+  '/pharmacy-pack': typeof PharmacyPackRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume-edit': typeof ResumeEditRoute
@@ -2008,7 +2008,6 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/chemist': typeof ChemistRoute
   '/chemist-home': typeof ChemistHomeRoute
-  '/pharmacy-pack': typeof PharmacyPackRoute
   '/circle': typeof CircleRoute
   '/contact': typeof ContactRoute
   '/delete-account': typeof DeleteAccountRoute
@@ -2032,6 +2031,7 @@ export interface FileRoutesById {
   '/passenger': typeof PassengerRoute
   '/patient': typeof PatientRoute
   '/personal': typeof PersonalRoute
+  '/pharmacy-pack': typeof PharmacyPackRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume-edit': typeof ResumeEditRoute
@@ -2251,7 +2251,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/chemist'
     | '/chemist-home'
-    | '/pharmacy-pack'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2275,6 +2274,7 @@ export interface FileRouteTypes {
     | '/passenger'
     | '/patient'
     | '/personal'
+    | '/pharmacy-pack'
     | '/privacy'
     | '/reset-password'
     | '/resume-edit'
@@ -2492,7 +2492,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/chemist'
     | '/chemist-home'
-    | '/pharmacy-pack'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2516,6 +2515,7 @@ export interface FileRouteTypes {
     | '/passenger'
     | '/patient'
     | '/personal'
+    | '/pharmacy-pack'
     | '/privacy'
     | '/reset-password'
     | '/resume-edit'
@@ -2734,7 +2734,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/chemist'
     | '/chemist-home'
-    | '/pharmacy-pack'
     | '/circle'
     | '/contact'
     | '/delete-account'
@@ -2758,6 +2757,7 @@ export interface FileRouteTypes {
     | '/passenger'
     | '/patient'
     | '/personal'
+    | '/pharmacy-pack'
     | '/privacy'
     | '/reset-password'
     | '/resume-edit'
@@ -2977,7 +2977,6 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ChemistRoute: typeof ChemistRoute
   ChemistHomeRoute: typeof ChemistHomeRoute
-  PharmacyPackRoute: typeof PharmacyPackRoute
   CircleRoute: typeof CircleRoute
   ContactRoute: typeof ContactRoute
   DeleteAccountRoute: typeof DeleteAccountRoute
@@ -3001,6 +3000,7 @@ export interface RootRouteChildren {
   PassengerRoute: typeof PassengerRoute
   PatientRoute: typeof PatientRoute
   PersonalRoute: typeof PersonalRoute
+  PharmacyPackRoute: typeof PharmacyPackRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ResumeEditRoute: typeof ResumeEditRoute
@@ -3149,13 +3149,6 @@ declare module '@tanstack/react-router' {
       path: '/chemist-home'
       fullPath: '/chemist-home'
       preLoaderRoute: typeof ChemistHomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pharmacy-pack': {
-      id: '/pharmacy-pack'
-      path: '/pharmacy-pack'
-      fullPath: '/pharmacy-pack'
-      preLoaderRoute: typeof PharmacyPackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/circle': {
@@ -3317,6 +3310,13 @@ declare module '@tanstack/react-router' {
       path: '/personal'
       fullPath: '/personal'
       preLoaderRoute: typeof PersonalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pharmacy-pack': {
+      id: '/pharmacy-pack'
+      path: '/pharmacy-pack'
+      fullPath: '/pharmacy-pack'
+      preLoaderRoute: typeof PharmacyPackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -5033,7 +5033,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ChemistRoute: ChemistRoute,
   ChemistHomeRoute: ChemistHomeRoute,
-  PharmacyPackRoute: PharmacyPackRoute,
   CircleRoute: CircleRoute,
   ContactRoute: ContactRoute,
   DeleteAccountRoute: DeleteAccountRoute,
@@ -5057,6 +5056,7 @@ const rootRouteChildren: RootRouteChildren = {
   PassengerRoute: PassengerRoute,
   PatientRoute: PatientRoute,
   PersonalRoute: PersonalRoute,
+  PharmacyPackRoute: PharmacyPackRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ResumeEditRoute: ResumeEditRoute,
