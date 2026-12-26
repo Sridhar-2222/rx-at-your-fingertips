@@ -21,6 +21,7 @@ import { ssUi } from "@/lib/shop-stock";
 import { captureTitles } from "@/lib/chemist-capture";
 import { orUi } from "@/lib/orders";
 import { useLang } from "@/lib/i18n";
+import { LangSelect } from "@/components/lang-select";
 import { mUi } from "@/lib/modules";
 import { psUi } from "@/lib/patient-shops";
 import { ShopInboxBell } from "@/components/shop-inbox";
@@ -38,7 +39,7 @@ import { saveVertical, verticalName, verticalPath, verticalUi } from "@/lib/vert
 /** brand: shown instead of "Rx Fingertip" (e.g. Bharose AI Store on the vault pages). */
 export type ShellBrand = { name: { en: string; te: string }; to: "/vault" | "/transport" | "/seva" | "/shop" | "/p" | "/temple/space" };
 export function SiteShell({ children, brand: pageBrand }: { children: ReactNode; brand?: ShellBrand }) {
-  const { t, toggle, lang } = useLang();
+  const { t, locale } = useLang();
   // On Bharose AI Store's own address every page carries the Store's name (lib/vault-app.ts).
   const [vaultApp, setVaultApp] = useState(false);
   useEffect(() => setVaultApp(vaultHostNow()), []);
@@ -49,7 +50,7 @@ export function SiteShell({ children, brand: pageBrand }: { children: ReactNode;
   useEffect(() => (pathname === "/vault" || pathname.startsWith("/vault/") ? wearVaultTheme() : undefined), [pathname]);
   const focusedPage = ["/chemist", "/photo-batch", "/purchase-invoice", "/sales-bill", "/shortages", "/stock-records", "/rx-reading", "/special-drugs", "/vault/saved"].includes(pathname);
   return (
-    <div lang={lang} className="flex min-h-screen flex-col bg-background text-foreground">
+    <div lang={locale} className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 text-foreground backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:gap-3">
           <Link to={brand?.to ?? (app ? verticalPath(app) : "/")} aria-label={brand ? t(brand.name) : app ? t(verticalName[app]) : "Rx Fingertip"} className="@container flex min-h-11 min-w-0 flex-1 items-center gap-2 font-display text-base font-bold leading-tight sm:text-xl">
@@ -63,14 +64,7 @@ export function SiteShell({ children, brand: pageBrand }: { children: ReactNode;
           </Link>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <AccountButton />
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label={t(ui.langAria)}
-              className="min-h-11 rounded-full border-2 border-accent px-2.5 text-sm font-semibold text-accent sm:px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t(ui.langLabel)}
-            </button>
+            <LangSelect className="min-h-11 rounded-full border-2 border-accent px-2.5 text-sm font-semibold text-accent sm:px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
         </div>
       </header>

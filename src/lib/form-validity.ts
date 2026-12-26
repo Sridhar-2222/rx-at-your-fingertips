@@ -53,9 +53,9 @@ export type FieldInfo = {
 const fill = (s: string, n: string | number) => s.replace("{n}", String(n));
 
 /** The message to show for an invalid field, in the chosen language. */
-export function validityMessage(f: FieldInfo, lang: Lang): string {
+export function validityMessage(f: FieldInfo, lang: Lang, pick?: (x: T) => string): string {
   const v = f.validity;
-  const t = (x: T) => x[lang];
+  const t = pick ?? ((x: T) => x[lang]);
   if (v.valueMissing) {
     if (f.tag === "SELECT" || f.type === "radio") return t(validityUi.requiredChoice);
     if (f.type === "checkbox") return t(validityUi.requiredCheck);
@@ -80,7 +80,7 @@ const isField = (el: EventTarget | null): el is Field =>
   el instanceof HTMLTextAreaElement;
 
 /** Install document listeners; returns a cleanup function. getLang is read at the moment a field fails. */
-export function installValidityMessages(getLang: () => Lang): () => void {
+export function installValidityMessages(getLang: () => Lang, pick?: (x: T) => string): () => void {
   const onInvalid = (e: Event) => {
     const el = e.target;
     if (!isField(el)) return;
@@ -100,6 +100,7 @@ export function installValidityMessages(getLang: () => Lang): () => void {
           max: input?.max ?? "",
         },
         getLang(),
+        pick,
       ),
     );
   };
