@@ -14,6 +14,216 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_api_cost_log: {
+        Row: {
+          cost_inr: number
+          cost_usd: number
+          created_at: string
+          fx_rate_inr: number
+          id: string
+          input_tokens: number
+          message_id: string | null
+          model: string
+          output_tokens: number
+          provider: string
+          thread_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cost_inr: number
+          cost_usd: number
+          created_at?: string
+          fx_rate_inr: number
+          id?: string
+          input_tokens: number
+          message_id?: string | null
+          model: string
+          output_tokens: number
+          provider: string
+          thread_id: string
+        }
+        Update: {
+          cost_inr?: number
+          cost_usd?: number
+          created_at?: string
+          fx_rate_inr?: number
+          id?: string
+          input_tokens?: number
+          message_id?: string | null
+          model?: string
+          output_tokens?: number
+          provider?: string
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_api_cost_log_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "agent_dialogue_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_api_cost_log_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "agent_dialogue_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_dialogue_attachments: {
+        Row: {
+          created_at: string
+          file_name: string
+          id: string
+          message_id: string
+          mime_type: string | null
+          size_bytes: number | null
+          storage_path: string | null
+          vault_document_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          file_name: string
+          id?: string
+          message_id: string
+          mime_type?: string | null
+          size_bytes?: number | null
+          storage_path?: string | null
+          vault_document_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          id?: string
+          message_id?: string
+          mime_type?: string | null
+          size_bytes?: number | null
+          storage_path?: string | null
+          vault_document_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_dialogue_attachments_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "agent_dialogue_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_dialogue_messages: {
+        Row: {
+          approval_state: string
+          approved_at: string | null
+          approved_by: string | null
+          body: string
+          cost_inr: number
+          created_at: string
+          id: string
+          input_tokens: number
+          output_tokens: number
+          owner_note: string | null
+          reply_to_id: string | null
+          sender_code: string
+          sender_role: string
+          status: string
+          thread_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approval_state?: string
+          approved_at?: string | null
+          approved_by?: string | null
+          body: string
+          cost_inr?: number
+          created_at?: string
+          id?: string
+          input_tokens?: number
+          output_tokens?: number
+          owner_note?: string | null
+          reply_to_id?: string | null
+          sender_code: string
+          sender_role: string
+          status?: string
+          thread_id: string
+        }
+        Update: {
+          approval_state?: string
+          approved_at?: string | null
+          approved_by?: string | null
+          body?: string
+          cost_inr?: number
+          created_at?: string
+          id?: string
+          input_tokens?: number
+          output_tokens?: number
+          owner_note?: string | null
+          reply_to_id?: string | null
+          sender_code?: string
+          sender_role?: string
+          status?: string
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_dialogue_messages_reply_to_id_fkey"
+            columns: ["reply_to_id"]
+            isOneToOne: false
+            referencedRelation: "agent_dialogue_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_dialogue_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "agent_dialogue_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_dialogue_threads: {
+        Row: {
+          business_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          max_budget_inr: number
+          project_code: string
+          require_approval_between_turns: boolean
+          spent_inr: number
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          max_budget_inr?: number
+          project_code?: string
+          require_approval_between_turns?: boolean
+          spent_inr?: number
+          status?: string
+          title: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          max_budget_inr?: number
+          project_code?: string
+          require_approval_between_turns?: boolean
+          spent_inr?: number
+          status?: string
+          title?: string
+        }
+        Relationships: []
+      }
       ananda_room: {
         Row: {
           code: string
@@ -142,6 +352,73 @@ export type Database = {
           added_by?: string | null
           label?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      au_jobs: {
+        Row: {
+          attempts: number | null
+          audio_seconds: number | null
+          chars_used: number | null
+          created_at: string | null
+          dedup_key: string | null
+          error: string | null
+          hospital_id: string | null
+          id: string
+          input_path: string | null
+          input_text: string | null
+          is_test: boolean | null
+          kind: string
+          lang: string | null
+          max_attempts: number | null
+          output_path: string | null
+          output_text: string | null
+          patient_phone: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number | null
+          audio_seconds?: number | null
+          chars_used?: number | null
+          created_at?: string | null
+          dedup_key?: string | null
+          error?: string | null
+          hospital_id?: string | null
+          id?: string
+          input_path?: string | null
+          input_text?: string | null
+          is_test?: boolean | null
+          kind: string
+          lang?: string | null
+          max_attempts?: number | null
+          output_path?: string | null
+          output_text?: string | null
+          patient_phone?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          attempts?: number | null
+          audio_seconds?: number | null
+          chars_used?: number | null
+          created_at?: string | null
+          dedup_key?: string | null
+          error?: string | null
+          hospital_id?: string | null
+          id?: string
+          input_path?: string | null
+          input_text?: string | null
+          is_test?: boolean | null
+          kind?: string
+          lang?: string | null
+          max_attempts?: number | null
+          output_path?: string | null
+          output_text?: string | null
+          patient_phone?: string | null
+          status?: string | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -378,6 +655,82 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      bo_interests: {
+        Row: {
+          created_at: string
+          id: string
+          name: string | null
+          phone: string
+          post_id: string
+          shared: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name?: string | null
+          phone: string
+          post_id: string
+          shared?: boolean
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string | null
+          phone?: string
+          post_id?: string
+          shared?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bo_interests_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "bo_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bo_posts: {
+        Row: {
+          body: string | null
+          created_at: string
+          draft_until: string
+          expires_at: string | null
+          id: string
+          kind: string
+          phone: string
+          poster_name: string | null
+          status: string
+          village: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          created_at?: string
+          draft_until?: string
+          expires_at?: string | null
+          id?: string
+          kind: string
+          phone: string
+          poster_name?: string | null
+          status?: string
+          village?: string | null
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          draft_until?: string
+          expires_at?: string | null
+          id?: string
+          kind?: string
+          phone?: string
+          poster_name?: string | null
+          status?: string
+          village?: string | null
+        }
+        Relationships: []
       }
       bot_assets: {
         Row: {
@@ -732,30 +1085,72 @@ export type Database = {
         }
         Relationships: []
       }
+      bz_app_owners: {
+        Row: {
+          added_at: string
+          biz_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          biz_id: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          biz_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bz_app_owners_biz_id_fkey"
+            columns: ["biz_id"]
+            isOneToOne: false
+            referencedRelation: "bz_businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bz_businesses: {
         Row: {
           active: boolean
           created_at: string
+          created_by: string | null
+          held: boolean
           id: string
           kind: string
+          live_cap: number
+          live_voice: boolean
           name: string
+          self_registered: boolean
           word: string
         }
         ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
+          created_by?: string | null
+          held?: boolean
           id?: string
           kind: string
+          live_cap?: number
+          live_voice?: boolean
           name: string
+          self_registered?: boolean
           word: string
         }
         Update: {
           active?: boolean
           created_at?: string
+          created_by?: string | null
+          held?: boolean
           id?: string
           kind?: string
+          live_cap?: number
+          live_voice?: boolean
           name?: string
+          self_registered?: boolean
           word?: string
         }
         Relationships: []
@@ -867,6 +1262,36 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "bz_live_usage_biz_id_fkey"
+            columns: ["biz_id"]
+            isOneToOne: false
+            referencedRelation: "bz_businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bz_private: {
+        Row: {
+          biz_id: string
+          body: string
+          key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          biz_id: string
+          body: string
+          key: string
+          updated_at?: string
+        }
+        Update: {
+          biz_id?: string
+          body?: string
+          key?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bz_private_biz_id_fkey"
             columns: ["biz_id"]
             isOneToOne: false
             referencedRelation: "bz_businesses"
@@ -1429,6 +1854,243 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cu_invite_tries: {
+        Row: {
+          at: string
+          id: number
+          who: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          id?: never
+          who: string
+        }
+        Update: {
+          at?: string
+          id?: never
+          who?: string
+        }
+        Relationships: []
+      }
+      cu_invites: {
+        Row: {
+          code_hash: string
+          company: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          is_test: boolean
+          last_used_at: string | null
+          max_lists: number
+          stopped_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code_hash: string
+          company: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          is_test?: boolean
+          last_used_at?: string | null
+          max_lists?: number
+          stopped_at?: string | null
+        }
+        Update: {
+          code_hash?: string
+          company?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          is_test?: boolean
+          last_used_at?: string | null
+          max_lists?: number
+          stopped_at?: string | null
+        }
+        Relationships: []
+      }
+      cu_products: {
+        Row: {
+          age: string | null
+          ai_doubt: string | null
+          allowed: boolean
+          approved: boolean
+          check_notes: string[] | null
+          check_state: string | null
+          company: string | null
+          extra: NonNullable<Json>
+          form: string | null
+          heading: string | null
+          id: number
+          kind: string | null
+          mrp: string | null
+          n: number
+          name: string | null
+          pack: string | null
+          product_type: string
+          rate: string | null
+          salts: string | null
+          size: string | null
+          sort_mark: string
+          strength: string | null
+          upload_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          age?: string | null
+          ai_doubt?: string | null
+          allowed?: boolean
+          approved?: boolean
+          check_notes?: string[] | null
+          check_state?: string | null
+          company?: string | null
+          extra?: NonNullable<Json>
+          form?: string | null
+          heading?: string | null
+          id?: never
+          kind?: string | null
+          mrp?: string | null
+          n: number
+          name?: string | null
+          pack?: string | null
+          product_type: string
+          rate?: string | null
+          salts?: string | null
+          size?: string | null
+          sort_mark?: string
+          strength?: string | null
+          upload_id: string
+        }
+        Update: {
+          age?: string | null
+          ai_doubt?: string | null
+          allowed?: boolean
+          approved?: boolean
+          check_notes?: string[] | null
+          check_state?: string | null
+          company?: string | null
+          extra?: NonNullable<Json>
+          form?: string | null
+          heading?: string | null
+          id?: never
+          kind?: string | null
+          mrp?: string | null
+          n?: number
+          name?: string | null
+          pack?: string | null
+          product_type?: string
+          rate?: string | null
+          salts?: string | null
+          size?: string | null
+          sort_mark?: string
+          strength?: string | null
+          upload_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cu_products_upload_id_fkey"
+            columns: ["upload_id"]
+            isOneToOne: false
+            referencedRelation: "cu_uploads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cu_settings: {
+        Row: {
+          id: boolean
+          is_open: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          is_open?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          is_open?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cu_uploads: {
+        Row: {
+          ai_state: string
+          counts: Json | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          file_bytes: number
+          file_name: string
+          headings: string[]
+          id: string
+          invite_id: string | null
+          list_hash: string
+          mobile: string
+          product_types: string[]
+          row_count: number
+          sender_kind: string
+          sender_name: string
+          status: string
+          uploader: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ai_state?: string
+          counts?: Json | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          file_bytes: number
+          file_name: string
+          headings?: string[]
+          id?: string
+          invite_id?: string | null
+          list_hash: string
+          mobile: string
+          product_types: string[]
+          row_count: number
+          sender_kind: string
+          sender_name: string
+          status?: string
+          uploader?: string | null
+        }
+        Update: {
+          ai_state?: string
+          counts?: Json | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          file_bytes?: number
+          file_name?: string
+          headings?: string[]
+          id?: string
+          invite_id?: string | null
+          list_hash?: string
+          mobile?: string
+          product_types?: string[]
+          row_count?: number
+          sender_kind?: string
+          sender_name?: string
+          status?: string
+          uploader?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cu_uploads_invite_id_fkey"
+            columns: ["invite_id"]
+            isOneToOne: false
+            referencedRelation: "cu_invites"
             referencedColumns: ["id"]
           },
         ]
@@ -2407,6 +3069,37 @@ export type Database = {
           },
         ]
       }
+      hj_login_links: {
+        Row: {
+          code_hash: string
+          contact_name: string | null
+          created_at: string
+          expires_at: string
+          role: string
+          used_at: string | null
+          wa_number: string
+        }
+        ComputedFields: never
+        Insert: {
+          code_hash: string
+          contact_name?: string | null
+          created_at?: string
+          expires_at?: string
+          role: string
+          used_at?: string | null
+          wa_number: string
+        }
+        Update: {
+          code_hash?: string
+          contact_name?: string | null
+          created_at?: string
+          expires_at?: string
+          role?: string
+          used_at?: string | null
+          wa_number?: string
+        }
+        Relationships: []
+      }
       hj_used_codes: {
         Row: {
           code: string
@@ -2839,6 +3532,7 @@ export type Database = {
           code: string
           id: string
           job_words: string | null
+          join_code: string | null
           name_en: string
           name_te: string
           sort: number
@@ -2848,6 +3542,7 @@ export type Database = {
           code: string
           id?: string
           job_words?: string | null
+          join_code?: string | null
           name_en: string
           name_te: string
           sort?: number
@@ -2856,6 +3551,7 @@ export type Database = {
           code?: string
           id?: string
           job_words?: string | null
+          join_code?: string | null
           name_en?: string
           name_te?: string
           sort?: number
@@ -2894,6 +3590,39 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "ic_intros_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "ic_circles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ic_invites: {
+        Row: {
+          circle_id: string
+          created_at: string
+          from_phone: string
+          offered_at: string | null
+          phone: string
+        }
+        ComputedFields: never
+        Insert: {
+          circle_id: string
+          created_at?: string
+          from_phone: string
+          offered_at?: string | null
+          phone: string
+        }
+        Update: {
+          circle_id?: string
+          created_at?: string
+          from_phone?: string
+          offered_at?: string | null
+          phone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ic_invites_circle_id_fkey"
             columns: ["circle_id"]
             isOneToOne: false
             referencedRelation: "ic_circles"
@@ -2955,6 +3684,22 @@ export type Database = {
         ]
       }
       ic_notified: {
+        Row: {
+          at: string
+          phone: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          phone: string
+        }
+        Update: {
+          at?: string
+          phone?: string
+        }
+        Relationships: []
+      }
+      ic_optout: {
         Row: {
           at: string
           phone: string
@@ -4577,35 +5322,44 @@ export type Database = {
       }
       patient_preorders: {
         Row: {
+          answered_at: string | null
           business_id: string
           client_request_id: string
+          collect_by: string | null
           created_at: string
           id: string
           note: string | null
           patient_id: string
+          price_paise: number | null
           shop_reply: string | null
           status: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          answered_at?: string | null
           business_id: string
           client_request_id: string
+          collect_by?: string | null
           created_at?: string
           id?: string
           note?: string | null
           patient_id: string
+          price_paise?: number | null
           shop_reply?: string | null
           status?: string
           updated_at?: string
         }
         Update: {
+          answered_at?: string | null
           business_id?: string
           client_request_id?: string
+          collect_by?: string | null
           created_at?: string
           id?: string
           note?: string | null
           patient_id?: string
+          price_paise?: number | null
           shop_reply?: string | null
           status?: string
           updated_at?: string
@@ -5057,6 +5811,155 @@ export type Database = {
         Update: {
           created_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      pn_offers: {
+        Row: {
+          created_at: string
+          id: string
+          request_id: string
+          shared: boolean
+          worker: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          request_id: string
+          shared?: boolean
+          worker: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          request_id?: string
+          shared?: boolean
+          worker?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pn_offers_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "pn_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pn_requests: {
+        Row: {
+          area: string | null
+          asker_name: string | null
+          created_at: string
+          draft_until: string
+          expires_at: string | null
+          id: string
+          lat: number | null
+          lng: number | null
+          phone: string
+          skill: string | null
+          status: string
+          urgency: string | null
+          village: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          area?: string | null
+          asker_name?: string | null
+          created_at?: string
+          draft_until?: string
+          expires_at?: string | null
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          phone: string
+          skill?: string | null
+          status?: string
+          urgency?: string | null
+          village?: string | null
+        }
+        Update: {
+          area?: string | null
+          asker_name?: string | null
+          created_at?: string
+          draft_until?: string
+          expires_at?: string | null
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          phone?: string
+          skill?: string | null
+          status?: string
+          urgency?: string | null
+          village?: string | null
+        }
+        Relationships: []
+      }
+      pn_workers: {
+        Row: {
+          age: number | null
+          area: string | null
+          avail: string | null
+          category: string | null
+          contact: string | null
+          created_at: string
+          detail: string | null
+          lat: number | null
+          lng: number | null
+          name: string | null
+          no_work_on: string | null
+          phone: string
+          ready_on: string | null
+          skills: string[]
+          step: string | null
+          step_until: string | null
+          updated_at: string
+          village: string | null
+          work: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          age?: number | null
+          area?: string | null
+          avail?: string | null
+          category?: string | null
+          contact?: string | null
+          created_at?: string
+          detail?: string | null
+          lat?: number | null
+          lng?: number | null
+          name?: string | null
+          no_work_on?: string | null
+          phone: string
+          ready_on?: string | null
+          skills?: string[]
+          step?: string | null
+          step_until?: string | null
+          updated_at?: string
+          village?: string | null
+          work?: string | null
+        }
+        Update: {
+          age?: number | null
+          area?: string | null
+          avail?: string | null
+          category?: string | null
+          contact?: string | null
+          created_at?: string
+          detail?: string | null
+          lat?: number | null
+          lng?: number | null
+          name?: string | null
+          no_work_on?: string | null
+          phone?: string
+          ready_on?: string | null
+          skills?: string[]
+          step?: string | null
+          step_until?: string | null
+          updated_at?: string
+          village?: string | null
+          work?: string | null
         }
         Relationships: []
       }
@@ -6120,6 +7023,7 @@ export type Database = {
           session_code: string | null
           worker_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           created_at?: string
@@ -6140,7 +7044,15 @@ export type Database = {
           session_code?: string | null
           worker_user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sb_agents_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sb_assignments: {
         Row: {
@@ -6154,6 +7066,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           actual_session?: string | null
           agent_id: string
@@ -6176,7 +7089,29 @@ export type Database = {
           status?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sb_assignments_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "sb_agents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sb_assignments_demand_id_fkey"
+            columns: ["demand_id"]
+            isOneToOne: false
+            referencedRelation: "sb_work_demands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sb_assignments_demand_id_fkey"
+            columns: ["demand_id"]
+            isOneToOne: false
+            referencedRelation: "store_box_requests"
+            referencedColumns: ["demand_id"]
+          },
+        ]
       }
       sb_data_releases: {
         Row: {
@@ -6189,6 +7124,7 @@ export type Database = {
           source_url: string | null
           version: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           approved_by?: string | null
@@ -6217,6 +7153,7 @@ export type Database = {
           file_id: string
           position: number
         }
+        ComputedFields: never
         Insert: {
           demand_id: string
           file_id: string
@@ -6227,7 +7164,29 @@ export type Database = {
           file_id?: string
           position?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sb_demand_files_demand_id_fkey"
+            columns: ["demand_id"]
+            isOneToOne: false
+            referencedRelation: "sb_work_demands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sb_demand_files_demand_id_fkey"
+            columns: ["demand_id"]
+            isOneToOne: false
+            referencedRelation: "store_box_requests"
+            referencedColumns: ["demand_id"]
+          },
+          {
+            foreignKeyName: "sb_demand_files_file_id_fkey"
+            columns: ["file_id"]
+            isOneToOne: false
+            referencedRelation: "sb_files"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sb_files: {
         Row: {
@@ -6242,6 +7201,7 @@ export type Database = {
           owner_id: string
           upload_state: string
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           bytes: number
@@ -6266,7 +7226,15 @@ export type Database = {
           owner_id?: string
           upload_state?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sb_files_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sb_help_articles: {
         Row: {
@@ -6278,6 +7246,7 @@ export type Database = {
           source: string | null
           text: string
         }
+        ComputedFields: never
         Insert: {
           approved?: boolean
           id?: string
@@ -6309,12 +7278,13 @@ export type Database = {
           occurred_at: string
           old_status: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
           assignment_id?: string | null
           demand_id: string
-          id?: number
+          id?: never
           new_status?: string | null
           occurred_at?: string
           old_status?: string | null
@@ -6324,12 +7294,34 @@ export type Database = {
           actor_id?: string
           assignment_id?: string | null
           demand_id?: string
-          id?: number
+          id?: never
           new_status?: string | null
           occurred_at?: string
           old_status?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sb_job_events_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "sb_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sb_job_events_demand_id_fkey"
+            columns: ["demand_id"]
+            isOneToOne: false
+            referencedRelation: "sb_work_demands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sb_job_events_demand_id_fkey"
+            columns: ["demand_id"]
+            isOneToOne: false
+            referencedRelation: "store_box_requests"
+            referencedColumns: ["demand_id"]
+          },
+        ]
       }
       sb_member_scope: {
         Row: {
@@ -6340,6 +7332,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           allowed_shelves?: string[]
@@ -6356,7 +7349,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sb_member_scope_business_id_user_id_fkey"
+            columns: ["business_id", "user_id"]
+            isOneToOne: true
+            referencedRelation: "business_members"
+            referencedColumns: ["business_id", "user_id"]
+          },
+        ]
       }
       sb_person_prefs: {
         Row: {
@@ -6366,6 +7367,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           lite_glass?: boolean
           locale?: string
@@ -6396,6 +7398,7 @@ export type Database = {
           summary: string | null
           version: number
         }
+        ComputedFields: never
         Insert: {
           access_state?: string
           assignment_id: string
@@ -6422,7 +7425,22 @@ export type Database = {
           summary?: string | null
           version?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sb_results_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "sb_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sb_results_file_id_fkey"
+            columns: ["file_id"]
+            isOneToOne: false
+            referencedRelation: "sb_files"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sb_saved_items: {
         Row: {
@@ -6433,6 +7451,7 @@ export type Database = {
           target_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           id?: string
@@ -6449,7 +7468,15 @@ export type Database = {
           target_id?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sb_saved_items_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sb_user_requests: {
         Row: {
@@ -6459,6 +7486,7 @@ export type Database = {
           demand_id: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           category: string
@@ -6472,6 +7500,72 @@ export type Database = {
           created_at?: string
           demand_id?: string | null
           id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sb_user_requests_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sb_user_requests_demand_id_fkey"
+            columns: ["demand_id"]
+            isOneToOne: false
+            referencedRelation: "sb_work_demands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sb_user_requests_demand_id_fkey"
+            columns: ["demand_id"]
+            isOneToOne: false
+            referencedRelation: "store_box_requests"
+            referencedColumns: ["demand_id"]
+          },
+        ]
+      }
+      sb_web_search_hour: {
+        Row: {
+          hour: string
+          n: number
+        }
+        ComputedFields: never
+        Insert: {
+          hour: string
+          n?: number
+        }
+        Update: {
+          hour?: string
+          n?: number
+        }
+        Relationships: []
+      }
+      sb_web_search_log: {
+        Row: {
+          day: string
+          found: boolean
+          last_at: string
+          searches: number
+          term: string
+          web_clicks: number
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          found: boolean
+          last_at?: string
+          searches?: number
+          term: string
+          web_clicks?: number
+        }
+        Update: {
+          day?: string
+          found?: boolean
+          last_at?: string
+          searches?: number
+          term?: string
+          web_clicks?: number
         }
         Relationships: []
       }
@@ -6488,6 +7582,7 @@ export type Database = {
           revision: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           business_id: string
           client_request_id: string
@@ -6512,7 +7607,15 @@ export type Database = {
           revision?: number
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sb_work_demands_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sc_ai_log: {
         Row: {
@@ -7194,6 +8297,51 @@ export type Database = {
             foreignKeyName: "shop_customers_business_id_fkey"
             columns: ["business_id"]
             isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_hours: {
+        Row: {
+          business_id: string
+          closed_days: number[]
+          closes: string | null
+          now_state: string | null
+          now_until: string | null
+          open_24x7: boolean
+          opens: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          closed_days?: number[]
+          closes?: string | null
+          now_state?: string | null
+          now_until?: string | null
+          open_24x7?: boolean
+          opens?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          business_id?: string
+          closed_days?: number[]
+          closes?: string | null
+          now_state?: string | null
+          now_until?: string | null
+          open_24x7?: boolean
+          opens?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_hours_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: true
             referencedRelation: "businesses"
             referencedColumns: ["id"]
           },
@@ -8213,6 +9361,108 @@ export type Database = {
           },
         ]
       }
+      temple_experience_reports: {
+        Row: {
+          at: string
+          experience_id: string
+          phone_e164: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          experience_id: string
+          phone_e164: string
+        }
+        Update: {
+          at?: string
+          experience_id?: string
+          phone_e164?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_experience_reports_experience_id_fkey"
+            columns: ["experience_id"]
+            isOneToOne: false
+            referencedRelation: "temple_experiences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "temple_experience_reports_phone_e164_fkey"
+            columns: ["phone_e164"]
+            isOneToOne: false
+            referencedRelation: "temple_bot_users"
+            referencedColumns: ["phone_e164"]
+          },
+        ]
+      }
+      temple_experiences: {
+        Row: {
+          body: string
+          created_at: string
+          deity: string | null
+          id: string
+          kind: string
+          phone_e164: string
+          place_id: string | null
+          reports: number
+          status: string
+          temple_id: string | null
+          temple_name: string
+          visited_on: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          deity?: string | null
+          id?: string
+          kind?: string
+          phone_e164: string
+          place_id?: string | null
+          reports?: number
+          status?: string
+          temple_id?: string | null
+          temple_name: string
+          visited_on?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          deity?: string | null
+          id?: string
+          kind?: string
+          phone_e164?: string
+          place_id?: string | null
+          reports?: number
+          status?: string
+          temple_id?: string | null
+          temple_name?: string
+          visited_on?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_experiences_phone_e164_fkey"
+            columns: ["phone_e164"]
+            isOneToOne: false
+            referencedRelation: "temple_bot_users"
+            referencedColumns: ["phone_e164"]
+          },
+          {
+            foreignKeyName: "temple_experiences_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "temple_experiences_temple_id_fkey"
+            columns: ["temple_id"]
+            isOneToOne: false
+            referencedRelation: "temple_temples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       temple_flows: {
         Row: {
           enabled: boolean
@@ -8237,6 +9487,193 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      temple_group_members: {
+        Row: {
+          group_id: string
+          joined_at: string
+          lat: number | null
+          lng: number | null
+          located_at: string | null
+          phone_e164: string
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          group_id: string
+          joined_at?: string
+          lat?: number | null
+          lng?: number | null
+          located_at?: string | null
+          phone_e164: string
+          role: string
+        }
+        Update: {
+          group_id?: string
+          joined_at?: string
+          lat?: number | null
+          lng?: number | null
+          located_at?: string | null
+          phone_e164?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "temple_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "temple_group_members_phone_e164_fkey"
+            columns: ["phone_e164"]
+            isOneToOne: false
+            referencedRelation: "temple_bot_users"
+            referencedColumns: ["phone_e164"]
+          },
+        ]
+      }
+      temple_group_posts: {
+        Row: {
+          body: string
+          created_at: string
+          group_id: string
+          id: string
+          phone_e164: string
+          photo: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          group_id: string
+          id?: string
+          phone_e164: string
+          photo?: string | null
+          status?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          group_id?: string
+          id?: string
+          phone_e164?: string
+          photo?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_group_posts_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "temple_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "temple_group_posts_phone_e164_fkey"
+            columns: ["phone_e164"]
+            isOneToOne: false
+            referencedRelation: "temple_bot_users"
+            referencedColumns: ["phone_e164"]
+          },
+        ]
+      }
+      temple_group_reports: {
+        Row: {
+          at: string
+          phone_e164: string
+          post_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          phone_e164: string
+          post_id: string
+        }
+        Update: {
+          at?: string
+          phone_e164?: string
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_group_reports_phone_e164_fkey"
+            columns: ["phone_e164"]
+            isOneToOne: false
+            referencedRelation: "temple_bot_users"
+            referencedColumns: ["phone_e164"]
+          },
+          {
+            foreignKeyName: "temple_group_reports_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "temple_group_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      temple_groups: {
+        Row: {
+          about: string | null
+          code: string | null
+          created_at: string
+          created_by: string | null
+          ends_on: string | null
+          hidden: boolean
+          id: string
+          kind: string
+          name: string
+          place: string | null
+          starts_on: string | null
+          temple_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          about?: string | null
+          code?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_on?: string | null
+          hidden?: boolean
+          id?: string
+          kind: string
+          name: string
+          place?: string | null
+          starts_on?: string | null
+          temple_id?: string | null
+        }
+        Update: {
+          about?: string | null
+          code?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_on?: string | null
+          hidden?: boolean
+          id?: string
+          kind?: string
+          name?: string
+          place?: string | null
+          starts_on?: string | null
+          temple_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_groups_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "temple_bot_users"
+            referencedColumns: ["phone_e164"]
+          },
+          {
+            foreignKeyName: "temple_groups_temple_id_fkey"
+            columns: ["temple_id"]
+            isOneToOne: false
+            referencedRelation: "temple_temples"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       temple_invites: {
         Row: {
@@ -8269,6 +9706,744 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "temple_bot_users"
             referencedColumns: ["phone_e164"]
+          },
+        ]
+      }
+      temple_kb_circuits: {
+        Row: {
+          best_season: string | null
+          circuit_id: string
+          group_id: string | null
+          imported_at: string
+          mandatory_rules: string | null
+          name_en: string
+          official_url: string | null
+          pilot_phase: string | null
+          religious_tradition: string | null
+          source: string
+          states_covered: string | null
+          total_shrines: number | null
+          tradition_category: string | null
+          verification_status: string | null
+          verified_date: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          best_season?: string | null
+          circuit_id: string
+          group_id?: string | null
+          imported_at?: string
+          mandatory_rules?: string | null
+          name_en: string
+          official_url?: string | null
+          pilot_phase?: string | null
+          religious_tradition?: string | null
+          source?: string
+          states_covered?: string | null
+          total_shrines?: number | null
+          tradition_category?: string | null
+          verification_status?: string | null
+          verified_date?: string | null
+        }
+        Update: {
+          best_season?: string | null
+          circuit_id?: string
+          group_id?: string | null
+          imported_at?: string
+          mandatory_rules?: string | null
+          name_en?: string
+          official_url?: string | null
+          pilot_phase?: string | null
+          religious_tradition?: string | null
+          source?: string
+          states_covered?: string | null
+          total_shrines?: number | null
+          tradition_category?: string | null
+          verification_status?: string | null
+          verified_date?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_kb_circuits_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      temple_kb_groups: {
+        Row: {
+          about_en: string | null
+          about_te: string | null
+          expected_count: number | null
+          id: string
+          kind: string
+          name_en: string
+          name_te: string
+          river_topic: string | null
+          source_note: string | null
+          updated_at: string
+          variant_note: string | null
+          verification: string
+          verified_at: string | null
+          verified_by: string | null
+          visibility: string
+        }
+        ComputedFields: never
+        Insert: {
+          about_en?: string | null
+          about_te?: string | null
+          expected_count?: number | null
+          id: string
+          kind: string
+          name_en: string
+          name_te: string
+          river_topic?: string | null
+          source_note?: string | null
+          updated_at?: string
+          variant_note?: string | null
+          verification?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          visibility?: string
+        }
+        Update: {
+          about_en?: string | null
+          about_te?: string | null
+          expected_count?: number | null
+          id?: string
+          kind?: string
+          name_en?: string
+          name_te?: string
+          river_topic?: string | null
+          source_note?: string | null
+          updated_at?: string
+          variant_note?: string | null
+          verification?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_kb_groups_river_fk"
+            columns: ["river_topic"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      temple_kb_members: {
+        Row: {
+          group_id: string
+          note: string | null
+          place_id: string
+          seq: number
+        }
+        ComputedFields: never
+        Insert: {
+          group_id: string
+          note?: string | null
+          place_id: string
+          seq: number
+        }
+        Update: {
+          group_id?: string
+          note?: string | null
+          place_id?: string
+          seq?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_kb_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "temple_kb_members_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_places"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      temple_kb_phrases: {
+        Row: {
+          english: string | null
+          garhwali_pahadi: string | null
+          gujarati: string | null
+          hindi: string | null
+          imported_at: string
+          intent: string
+          marathi: string | null
+          phrase_id: string
+          source: string
+          tamil: string | null
+          telugu: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          english?: string | null
+          garhwali_pahadi?: string | null
+          gujarati?: string | null
+          hindi?: string | null
+          imported_at?: string
+          intent: string
+          marathi?: string | null
+          phrase_id: string
+          source?: string
+          tamil?: string | null
+          telugu?: string | null
+        }
+        Update: {
+          english?: string | null
+          garhwali_pahadi?: string | null
+          gujarati?: string | null
+          hindi?: string | null
+          imported_at?: string
+          intent?: string
+          marathi?: string | null
+          phrase_id?: string
+          source?: string
+          tamil?: string | null
+          telugu?: string | null
+        }
+        Relationships: []
+      }
+      temple_kb_place_topics: {
+        Row: {
+          note: string | null
+          place_id: string
+          topic_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          note?: string | null
+          place_id: string
+          topic_id: string
+        }
+        Update: {
+          note?: string | null
+          place_id?: string
+          topic_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_kb_place_topics_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "temple_kb_place_topics_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      temple_kb_places: {
+        Row: {
+          aliases: string[]
+          deity_en: string | null
+          deity_te: string | null
+          district_en: string | null
+          doubt: string | null
+          entity_type: string
+          id: string
+          lat: number | null
+          lng: number | null
+          name_en: string
+          name_te: string
+          official_url: string | null
+          parent_id: string | null
+          place_en: string | null
+          provenance: NonNullable<Json>
+          source_note: string | null
+          state_en: string | null
+          state_te: string | null
+          summary_en: string | null
+          summary_te: string | null
+          updated_at: string
+          verification: string
+          verified_at: string | null
+          verified_by: string | null
+          visibility: string
+          temple_kb_place_json: Json | null
+        }
+        ComputedFields: "temple_kb_place_json"
+        Insert: {
+          aliases?: string[]
+          deity_en?: string | null
+          deity_te?: string | null
+          district_en?: string | null
+          doubt?: string | null
+          entity_type?: string
+          id: string
+          lat?: number | null
+          lng?: number | null
+          name_en: string
+          name_te: string
+          official_url?: string | null
+          parent_id?: string | null
+          place_en?: string | null
+          provenance?: NonNullable<Json>
+          source_note?: string | null
+          state_en?: string | null
+          state_te?: string | null
+          summary_en?: string | null
+          summary_te?: string | null
+          updated_at?: string
+          verification?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          visibility?: string
+        }
+        Update: {
+          aliases?: string[]
+          deity_en?: string | null
+          deity_te?: string | null
+          district_en?: string | null
+          doubt?: string | null
+          entity_type?: string
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name_en?: string
+          name_te?: string
+          official_url?: string | null
+          parent_id?: string | null
+          place_en?: string | null
+          provenance?: NonNullable<Json>
+          source_note?: string | null
+          state_en?: string | null
+          state_te?: string | null
+          summary_en?: string | null
+          summary_te?: string | null
+          updated_at?: string
+          verification?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_kb_places_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_places"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      temple_kb_rituals: {
+        Row: {
+          imported_at: string
+          mandatory_vs_tradition: string | null
+          mantra_or_sankalpa: string | null
+          place_id: string
+          puja_name: string
+          ritual_id: string
+          sequence: string | null
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          imported_at?: string
+          mandatory_vs_tradition?: string | null
+          mantra_or_sankalpa?: string | null
+          place_id: string
+          puja_name: string
+          ritual_id: string
+          sequence?: string | null
+          source?: string
+        }
+        Update: {
+          imported_at?: string
+          mandatory_vs_tradition?: string | null
+          mantra_or_sankalpa?: string | null
+          place_id?: string
+          puja_name?: string
+          ritual_id?: string
+          sequence?: string | null
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_kb_rituals_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_places"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      temple_kb_route_segments: {
+        Row: {
+          circuit_id: string
+          distance_km: number | null
+          est_duration: string | null
+          from_point: string
+          imported_at: string
+          intermediate_towns: string | null
+          mode: string | null
+          notes: string | null
+          segment_id: string
+          source: string
+          to_point: string
+          trek_km: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          circuit_id: string
+          distance_km?: number | null
+          est_duration?: string | null
+          from_point: string
+          imported_at?: string
+          intermediate_towns?: string | null
+          mode?: string | null
+          notes?: string | null
+          segment_id: string
+          source?: string
+          to_point: string
+          trek_km?: number | null
+        }
+        Update: {
+          circuit_id?: string
+          distance_km?: number | null
+          est_duration?: string | null
+          from_point?: string
+          imported_at?: string
+          intermediate_towns?: string | null
+          mode?: string | null
+          notes?: string | null
+          segment_id?: string
+          source?: string
+          to_point?: string
+          trek_km?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_kb_route_segments_circuit_id_fkey"
+            columns: ["circuit_id"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_circuits"
+            referencedColumns: ["circuit_id"]
+          },
+        ]
+      }
+      temple_kb_services: {
+        Row: {
+          booking_portals: string | null
+          category: string | null
+          circuit_id: string | null
+          contact_phone: string | null
+          details: string | null
+          emergency_numbers: string | null
+          food_water_guidance: string | null
+          imported_at: string
+          official_url: string | null
+          place_id: string | null
+          provider_name: string
+          service_id: string
+          source: string
+          verification_status: string | null
+          verified_date: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_portals?: string | null
+          category?: string | null
+          circuit_id?: string | null
+          contact_phone?: string | null
+          details?: string | null
+          emergency_numbers?: string | null
+          food_water_guidance?: string | null
+          imported_at?: string
+          official_url?: string | null
+          place_id?: string | null
+          provider_name: string
+          service_id: string
+          source?: string
+          verification_status?: string | null
+          verified_date?: string | null
+        }
+        Update: {
+          booking_portals?: string | null
+          category?: string | null
+          circuit_id?: string | null
+          contact_phone?: string | null
+          details?: string | null
+          emergency_numbers?: string | null
+          food_water_guidance?: string | null
+          imported_at?: string
+          official_url?: string | null
+          place_id?: string | null
+          provider_name?: string
+          service_id?: string
+          source?: string
+          verification_status?: string | null
+          verified_date?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_kb_services_circuit_id_fkey"
+            columns: ["circuit_id"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_circuits"
+            referencedColumns: ["circuit_id"]
+          },
+          {
+            foreignKeyName: "temple_kb_services_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_places"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      temple_kb_start_plans: {
+        Row: {
+          alternative_routes: string | null
+          circuit_id: string
+          entry_gateway: string | null
+          imported_at: string
+          origin_region: string
+          overnight_stops: string | null
+          plan_id: string
+          recommended_days: string | null
+          route_sequence: string | null
+          source: string
+          starting_hubs: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alternative_routes?: string | null
+          circuit_id: string
+          entry_gateway?: string | null
+          imported_at?: string
+          origin_region: string
+          overnight_stops?: string | null
+          plan_id: string
+          recommended_days?: string | null
+          route_sequence?: string | null
+          source?: string
+          starting_hubs?: string | null
+        }
+        Update: {
+          alternative_routes?: string | null
+          circuit_id?: string
+          entry_gateway?: string | null
+          imported_at?: string
+          origin_region?: string
+          overnight_stops?: string | null
+          plan_id?: string
+          recommended_days?: string | null
+          route_sequence?: string | null
+          source?: string
+          starting_hubs?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_kb_start_plans_circuit_id_fkey"
+            columns: ["circuit_id"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_circuits"
+            referencedColumns: ["circuit_id"]
+          },
+        ]
+      }
+      temple_kb_topics: {
+        Row: {
+          id: string
+          kind: string
+          name_en: string
+          name_te: string
+          provenance: NonNullable<Json>
+          source_note: string | null
+          summary_en: string | null
+          summary_te: string | null
+          updated_at: string
+          verification: string
+          verified_at: string | null
+          verified_by: string | null
+          visibility: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          kind: string
+          name_en: string
+          name_te: string
+          provenance?: NonNullable<Json>
+          source_note?: string | null
+          summary_en?: string | null
+          summary_te?: string | null
+          updated_at?: string
+          verification?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          visibility?: string
+        }
+        Update: {
+          id?: string
+          kind?: string
+          name_en?: string
+          name_te?: string
+          provenance?: NonNullable<Json>
+          source_note?: string | null
+          summary_en?: string | null
+          summary_te?: string | null
+          updated_at?: string
+          verification?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          visibility?: string
+        }
+        Relationships: []
+      }
+      temple_kb_travel: {
+        Row: {
+          altitude_m: number | null
+          bus_hub: string | null
+          circuit_ids: string[]
+          deity: string | null
+          district: string | null
+          dress_code: string | null
+          etiquette_note: string | null
+          imported_at: string
+          lat: number | null
+          local_languages: string | null
+          lon: number | null
+          medical_weather_note: string | null
+          name_en: string
+          nearby_sacred_places: string | null
+          nearest_airport: string | null
+          nearest_railway: string | null
+          official_url: string | null
+          photography_rule: string | null
+          place_id: string
+          senior_disabled_assist: string | null
+          source: string
+          source_id: string
+          timings_general: string | null
+          trek_required: string | null
+          verification_status: string | null
+          verified_date: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          altitude_m?: number | null
+          bus_hub?: string | null
+          circuit_ids?: string[]
+          deity?: string | null
+          district?: string | null
+          dress_code?: string | null
+          etiquette_note?: string | null
+          imported_at?: string
+          lat?: number | null
+          local_languages?: string | null
+          lon?: number | null
+          medical_weather_note?: string | null
+          name_en: string
+          nearby_sacred_places?: string | null
+          nearest_airport?: string | null
+          nearest_railway?: string | null
+          official_url?: string | null
+          photography_rule?: string | null
+          place_id: string
+          senior_disabled_assist?: string | null
+          source?: string
+          source_id: string
+          timings_general?: string | null
+          trek_required?: string | null
+          verification_status?: string | null
+          verified_date?: string | null
+        }
+        Update: {
+          altitude_m?: number | null
+          bus_hub?: string | null
+          circuit_ids?: string[]
+          deity?: string | null
+          district?: string | null
+          dress_code?: string | null
+          etiquette_note?: string | null
+          imported_at?: string
+          lat?: number | null
+          local_languages?: string | null
+          lon?: number | null
+          medical_weather_note?: string | null
+          name_en?: string
+          nearby_sacred_places?: string | null
+          nearest_airport?: string | null
+          nearest_railway?: string | null
+          official_url?: string | null
+          photography_rule?: string | null
+          place_id?: string
+          senior_disabled_assist?: string | null
+          source?: string
+          source_id?: string
+          timings_general?: string | null
+          trek_required?: string | null
+          verification_status?: string | null
+          verified_date?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_kb_travel_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: true
+            referencedRelation: "temple_kb_places"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      temple_kb_waters: {
+        Row: {
+          collection_rule: string | null
+          imported_at: string
+          name: string
+          place_id: string
+          safety_note: string | null
+          source: string
+          type: string | null
+          water_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          collection_rule?: string | null
+          imported_at?: string
+          name: string
+          place_id: string
+          safety_note?: string | null
+          source?: string
+          type?: string | null
+          water_id: string
+        }
+        Update: {
+          collection_rule?: string | null
+          imported_at?: string
+          name?: string
+          place_id?: string
+          safety_note?: string | null
+          source?: string
+          type?: string | null
+          water_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_kb_waters_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "temple_kb_places"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -8492,6 +10667,83 @@ export type Database = {
           },
         ]
       }
+      temple_space_circle: {
+        Row: {
+          joined_at: string
+          phone_e164: string
+          temple_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          joined_at?: string
+          phone_e164: string
+          temple_id: string
+        }
+        Update: {
+          joined_at?: string
+          phone_e164?: string
+          temple_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_space_circle_phone_e164_fkey"
+            columns: ["phone_e164"]
+            isOneToOne: false
+            referencedRelation: "temple_bot_users"
+            referencedColumns: ["phone_e164"]
+          },
+          {
+            foreignKeyName: "temple_space_circle_temple_id_fkey"
+            columns: ["temple_id"]
+            isOneToOne: false
+            referencedRelation: "temple_temples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      temple_space_delegates: {
+        Row: {
+          activity: string
+          granted_at: string
+          granted_by: string
+          phone_e164: string
+          temple_id: string
+          until_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity: string
+          granted_at?: string
+          granted_by: string
+          phone_e164: string
+          temple_id: string
+          until_on: string
+        }
+        Update: {
+          activity?: string
+          granted_at?: string
+          granted_by?: string
+          phone_e164?: string
+          temple_id?: string
+          until_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_space_delegates_phone_e164_fkey"
+            columns: ["phone_e164"]
+            isOneToOne: false
+            referencedRelation: "temple_bot_users"
+            referencedColumns: ["phone_e164"]
+          },
+          {
+            foreignKeyName: "temple_space_delegates_temple_id_fkey"
+            columns: ["temple_id"]
+            isOneToOne: false
+            referencedRelation: "temple_temples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       temple_space_editors: {
         Row: {
           added_at: string
@@ -8557,6 +10809,42 @@ export type Database = {
             foreignKeyName: "temple_space_help_temple_id_fkey"
             columns: ["temple_id"]
             isOneToOne: false
+            referencedRelation: "temple_temples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      temple_space_home: {
+        Row: {
+          boxes: NonNullable<Json>
+          greeting: string | null
+          temple_id: string
+          tone: string
+          updated_at: string
+          updated_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          boxes?: NonNullable<Json>
+          greeting?: string | null
+          temple_id: string
+          tone?: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          boxes?: NonNullable<Json>
+          greeting?: string | null
+          temple_id?: string
+          tone?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_space_home_temple_id_fkey"
+            columns: ["temple_id"]
+            isOneToOne: true
             referencedRelation: "temple_temples"
             referencedColumns: ["id"]
           },
@@ -8778,6 +11066,57 @@ export type Database = {
           },
         ]
       }
+      temple_space_repeats: {
+        Row: {
+          at_time: string
+          by_phone: string
+          created_at: string
+          id: string
+          monthday: number | null
+          place: string | null
+          rule: string
+          temple_id: string
+          title: string
+          until_on: string | null
+          weekday: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          at_time: string
+          by_phone: string
+          created_at?: string
+          id?: string
+          monthday?: number | null
+          place?: string | null
+          rule: string
+          temple_id: string
+          title: string
+          until_on?: string | null
+          weekday?: number | null
+        }
+        Update: {
+          at_time?: string
+          by_phone?: string
+          created_at?: string
+          id?: string
+          monthday?: number | null
+          place?: string | null
+          rule?: string
+          temple_id?: string
+          title?: string
+          until_on?: string | null
+          weekday?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_space_repeats_temple_id_fkey"
+            columns: ["temple_id"]
+            isOneToOne: false
+            referencedRelation: "temple_temples"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       temple_space_reports: {
         Row: {
           body: string
@@ -8863,6 +11202,79 @@ export type Database = {
             columns: ["post_id"]
             isOneToOne: false
             referencedRelation: "temple_space_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      temple_space_sponsors: {
+        Row: {
+          body: string | null
+          by_phone: string
+          commercial_ok_at: string | null
+          commercial_ok_by: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          ends_on: string | null
+          from_kind: string
+          id: string
+          kind: string
+          name: string
+          starts_on: string | null
+          status: string
+          temple_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          by_phone: string
+          commercial_ok_at?: string | null
+          commercial_ok_by?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          ends_on?: string | null
+          from_kind: string
+          id?: string
+          kind: string
+          name: string
+          starts_on?: string | null
+          status?: string
+          temple_id: string
+          title: string
+        }
+        Update: {
+          body?: string | null
+          by_phone?: string
+          commercial_ok_at?: string | null
+          commercial_ok_by?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          ends_on?: string | null
+          from_kind?: string
+          id?: string
+          kind?: string
+          name?: string
+          starts_on?: string | null
+          status?: string
+          temple_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "temple_space_sponsors_by_phone_fkey"
+            columns: ["by_phone"]
+            isOneToOne: false
+            referencedRelation: "temple_bot_users"
+            referencedColumns: ["phone_e164"]
+          },
+          {
+            foreignKeyName: "temple_space_sponsors_temple_id_fkey"
+            columns: ["temple_id"]
+            isOneToOne: false
+            referencedRelation: "temple_temples"
             referencedColumns: ["id"]
           },
         ]
@@ -9773,6 +12185,31 @@ export type Database = {
         }
         Relationships: []
       }
+      wa_pins: {
+        Row: {
+          fails: number
+          locked_until: string | null
+          pin_hash: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          fails?: number
+          locked_until?: string | null
+          pin_hash: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          fails?: number
+          locked_until?: string | null
+          pin_hash?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       wa_reply_allow: {
         Row: {
           added_at: string
@@ -10006,7 +12443,16 @@ export type Database = {
           total_count: number | null
           updated_at: string | null
         }
-        Relationships: []
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "sb_work_demands_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       vital_daily_reports: {
         Row: {
@@ -10070,6 +12516,36 @@ export type Database = {
           p_path: string
         }
         Returns: string
+      }
+      au_claim_jobs: {
+        Args: { n?: number }
+        Returns: {
+          attempts: number | null
+          audio_seconds: number | null
+          chars_used: number | null
+          created_at: string | null
+          dedup_key: string | null
+          error: string | null
+          hospital_id: string | null
+          id: string
+          input_path: string | null
+          input_text: string | null
+          is_test: boolean | null
+          kind: string
+          lang: string | null
+          max_attempts: number | null
+          output_path: string | null
+          output_text: string | null
+          patient_phone: string | null
+          status: string | null
+          updated_at: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "au_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       auto_admin_active: {
         Args: { p_on: boolean; p_phone: string; p_role: string }
@@ -10463,6 +12939,28 @@ export type Database = {
         Returns: Json
       }
       biz_talk_read: { Args: { p_word: string }; Returns: Json }
+      bo_close_svc: { Args: { p_phone: string; p_post: string }; Returns: Json }
+      bo_draft_svc: { Args: { p_phone: string }; Returns: Json }
+      bo_interest_svc: {
+        Args: { p_name: string; p_phone: string; p_post: string }
+        Returns: Json
+      }
+      bo_list_svc: { Args: { p_phone: string }; Returns: Json }
+      bo_mine_svc: { Args: { p_phone: string }; Returns: Json }
+      bo_publish_svc: {
+        Args: { p_phone: string; p_text: string; p_village: string }
+        Returns: Json
+      }
+      bo_share_svc: {
+        Args: { p_interest: string; p_owner: string }
+        Returns: Json
+      }
+      bo_start_svc: {
+        Args: { p_kind: string; p_name: string; p_phone: string }
+        Returns: Json
+      }
+      bo_text_problem: { Args: { p: string }; Returns: string }
+      bo_view_svc: { Args: { p_id: string }; Returns: Json }
       bot_admin_activity: { Args: Record<PropertyKey, never>; Returns: Json }
       bs_is_owner: { Args: { p_shop: string }; Returns: boolean }
       bs_photo_ok: { Args: { p_name: string }; Returns: boolean }
@@ -10575,6 +13073,21 @@ export type Database = {
         }[]
       }
       business_plan_of: { Args: { p_business: string }; Returns: string }
+      bz_admin_add_owner: {
+        Args: { p_email: string; p_word: string }
+        Returns: Json
+      }
+      bz_admin_create: {
+        Args: { p_kind: string; p_name: string; p_word: string }
+        Returns: Json
+      }
+      bz_admin_list: { Args: Record<PropertyKey, never>; Returns: Json }
+      bz_admin_remove: { Args: { p_word: string }; Returns: Json }
+      bz_admin_set_live: {
+        Args: { p_cap: number; p_on: boolean; p_word: string }
+        Returns: Json
+      }
+      bz_app_owner_of: { Args: { p_word: string }; Returns: string }
       bz_kb_add: {
         Args: {
           p_biz: string
@@ -10597,8 +13110,31 @@ export type Database = {
         Returns: Json
       }
       bz_live_claim: { Args: { p_cap: number; p_word: string }; Returns: Json }
+      bz_make_word: {
+        Args: { p_name: string; p_word: string }
+        Returns: string
+      }
+      bz_my_businesses: { Args: Record<PropertyKey, never>; Returns: Json }
       bz_open: { Args: { p_phone: string; p_word: string }; Returns: Json }
+      bz_owner_go_live: { Args: { p_word: string }; Returns: Json }
+      bz_owner_live_off: { Args: { p_word: string }; Returns: Json }
+      bz_owner_remove: {
+        Args: { p_key: string; p_word: string }
+        Returns: Json
+      }
+      bz_owner_rename: {
+        Args: { p_name: string; p_word: string }
+        Returns: Json
+      }
+      bz_owner_save: {
+        Args: { p_body: string; p_key: string; p_topic: string; p_word: string }
+        Returns: Json
+      }
       bz_owners: { Args: { p_biz: string }; Returns: string[] }
+      bz_register: {
+        Args: { p_kind: string; p_name: string; p_word?: string }
+        Returns: Json
+      }
       bz_report_add: {
         Args: {
           p_biz: string
@@ -10669,6 +13205,7 @@ export type Database = {
       }
       caregiver_view: { Args: { p_link: string }; Returns: Json }
       check_my_pin: { Args: { p_pin: string }; Returns: Json }
+      check_own_pin: { Args: { p_pin: string }; Returns: Json }
       claim_claude_read: { Args: { p_draft: string }; Returns: boolean }
       claim_driver_self: {
         Args: { p_code: string; p_phone: string }
@@ -10761,6 +13298,31 @@ export type Database = {
       }
       create_trade_invite: { Args: { p_distributor: string }; Returns: string }
       create_wa_link_code: { Args: Record<PropertyKey, never>; Returns: string }
+      cu_can_upload: { Args: Record<PropertyKey, never>; Returns: boolean }
+      cu_decide: {
+        Args: {
+          p_action: string
+          p_checks?: Json
+          p_counts?: Json
+          p_upload: string
+        }
+        Returns: number
+      }
+      cu_invite_find: {
+        Args: { p_code: string }
+        Returns: Record<string, unknown>
+      }
+      cu_invite_new: {
+        Args: { p_company: string; p_test?: boolean }
+        Returns: string
+      }
+      cu_invite_open: { Args: { p_code: string }; Returns: Json }
+      cu_invite_submit: {
+        Args: { p_code: string; p_list: Json; p_rows: Json }
+        Returns: Json
+      }
+      cu_owner_mails: { Args: Record<PropertyKey, never>; Returns: string[] }
+      cu_submit: { Args: { p_list: Json; p_rows: Json }; Returns: string }
       decide_return: {
         Args: {
           p_accept: boolean
@@ -10864,6 +13426,19 @@ export type Database = {
           phone: string
         }[]
       }
+      get_shop_hours: {
+        Args: { p_business: string }
+        Returns: {
+          business_id: string
+          closed_days: number[]
+          closes: string
+          now_state: string
+          now_until: string
+          open_24x7: boolean
+          opens: string
+          updated_at: string
+        }[]
+      }
       gr_accept_friend_link: {
         Args: { p_code: string; p_display: string }
         Returns: string
@@ -10958,6 +13533,8 @@ export type Database = {
           role: string
         }[]
       }
+      has_my_pin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      hj_claim_link: { Args: { p_code: string }; Returns: Json }
       hj_claim_login: { Args: { p_code: string }; Returns: Json }
       hj_clean_profile: { Args: { p_profile: Json }; Returns: Json }
       hj_clean_text: {
@@ -10969,6 +13546,10 @@ export type Database = {
       hj_edit_save: {
         Args: { p_code: string; p_profile: Json }
         Returns: boolean
+      }
+      hj_login_link: {
+        Args: { p_name: string; p_number: string; p_role: string }
+        Returns: string
       }
       hj_my_number: { Args: Record<PropertyKey, never>; Returns: string }
       hj_web_answer: {
@@ -11006,7 +13587,13 @@ export type Database = {
         Returns: boolean
       }
       ic_circle_json: { Args: { p_id: string }; Returns: Json }
+      ic_feed_svc: {
+        Args: { p_best?: boolean; p_phone: string }
+        Returns: Json
+      }
+      ic_hello_svc: { Args: { p_phone: string }; Returns: Json }
       ic_home_svc: { Args: { p_phone: string }; Returns: Json }
+      ic_invite_svc: { Args: { p_phone: string; p_to: string }; Returns: Json }
       ic_jobs_daily_svc: {
         Args: { p_on: boolean; p_phone: string }
         Returns: Json
@@ -11023,11 +13610,19 @@ export type Database = {
       }
       ic_jobs_kick_svc: { Args: Record<PropertyKey, never>; Returns: boolean }
       ic_jobs_svc: { Args: { p_phone: string }; Returns: Json }
+      ic_join_by_id: { Args: { c: string; p_phone: string }; Returns: Json }
+      ic_join_code_svc: {
+        Args: { p_code: string; p_phone: string }
+        Returns: Json
+      }
+      ic_join_invite_svc: { Args: { p_phone: string }; Returns: Json }
       ic_leave_svc: { Args: { p_phone: string }; Returns: Json }
       ic_list_svc: { Args: { p_phone: string }; Returns: Json }
       ic_me_svc: { Args: { p_phone: string }; Returns: Json }
       ic_mute_svc: { Args: { p_mute: boolean; p_phone: string }; Returns: Json }
       ic_name_svc: { Args: { p_name: string; p_phone: string }; Returns: Json }
+      ic_new_join_code: { Args: Record<PropertyKey, never>; Returns: string }
+      ic_optout_svc: { Args: { p_phone: string }; Returns: Json }
       ic_pick_svc: { Args: { p_n: number; p_phone: string }; Returns: Json }
       ic_ping_targets: {
         Args: { p_circle: string; p_except: string; p_limit: number }
@@ -11404,10 +13999,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           business_id: string
+          collect_by: string
           created_at: string
           id: string
           items: Json
-          collect_by: string
           note: string
           price_paise: number
           shop_name: string
@@ -11457,14 +14052,14 @@ export type Database = {
       list_shop_preorders: {
         Args: { p_business: string }
         Returns: {
+          collect_by: string
           created_at: string
           id: string
           items: Json
-          collect_by: string
           note: string
-          price_paise: number
           patient_name: string
           patient_phone: string
+          price_paise: number
           shop_reply: string
           status: string
           updated_at: string
@@ -11863,6 +14458,18 @@ export type Database = {
         Returns: Json
       }
       my_pin: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_shops_hours: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          business_id: string
+          closed_days: number[]
+          closes: string
+          now_state: string
+          now_until: string
+          open_24x7: boolean
+          opens: string
+        }[]
+      }
       new_join_code: { Args: Record<PropertyKey, never>; Returns: string }
       open_ride_svc: {
         Args: { p_passenger_phone: string }
@@ -11924,6 +14531,50 @@ export type Database = {
         }[]
       }
       pin_of: { Args: { p_user: string }; Returns: string }
+      pn_board_svc: { Args: { p_phone: string }; Returns: Json }
+      pn_get_svc: { Args: { p_phone: string }; Returns: Json }
+      pn_mine: { Args: Record<PropertyKey, never>; Returns: Json }
+      pn_near: {
+        Args: {
+          alat: number
+          alng: number
+          av: string
+          blat: number
+          blng: number
+          bv: string
+        }
+        Returns: number
+      }
+      pn_need_get_svc: { Args: { p_phone: string }; Returns: Json }
+      pn_need_save_svc: { Args: { p: Json; p_phone: string }; Returns: Json }
+      pn_offer_svc: {
+        Args: { p_request: string; p_worker: string }
+        Returns: Json
+      }
+      pn_place: {
+        Args: {
+          ra: string
+          rlat: number
+          rlng: number
+          rv: string
+          wa: string
+          wlat: number
+          wlng: number
+          wv: string
+        }
+        Returns: number
+      }
+      pn_save_mine: { Args: { p: Json }; Returns: Json }
+      pn_save_svc: { Args: { p: Json; p_phone: string }; Returns: Json }
+      pn_share_svc: {
+        Args: { p_asker: string; p_offer: string }
+        Returns: Json
+      }
+      pn_skill_svc: {
+        Args: { p_phone: string; p_skills: string[] }
+        Returns: Json
+      }
+      pn_view_svc: { Args: { p_id: string }; Returns: Json }
       preview_caregiver_invite: {
         Args: { p_code: string }
         Returns: {
@@ -12151,14 +14802,53 @@ export type Database = {
         }
         Returns: string
       }
-      sb_add_result: { Args: { p_assignment: string; p_file: string; p_summary: string; p_url: string }; Returns: string }
+      sb_add_result: {
+        Args: {
+          p_assignment: string
+          p_file: string
+          p_summary: string
+          p_url: string
+        }
+        Returns: string
+      }
       sb_can_see_demand: { Args: { p_demand: string }; Returns: boolean }
       sb_can_see_file: { Args: { p_file: string }; Returns: boolean }
-      sb_check_result: { Args: { p_opens: boolean; p_result: string }; Returns: string }
-      sb_create_demand: { Args: { p_business: string; p_client_request_id: string; p_file_ids?: string[]; p_msg_id: string; p_targets: string[]; p_text: string }; Returns: string }
-      sb_edit_demand: { Args: { p_demand: string; p_msg_id: string; p_revision: number; p_text: string }; Returns: number }
-      sb_path_ok: { Args: { p_bucket: string; p_name: string }; Returns: boolean }
-      sb_start_assignment: { Args: { p_actual_session?: string; p_assignment: string }; Returns: string }
+      sb_check_result: {
+        Args: { p_opens: boolean; p_result: string }
+        Returns: string
+      }
+      sb_create_demand: {
+        Args: {
+          p_business: string
+          p_client_request_id: string
+          p_file_ids?: string[]
+          p_msg_id: string
+          p_targets: string[]
+          p_text: string
+        }
+        Returns: string
+      }
+      sb_edit_demand: {
+        Args: {
+          p_demand: string
+          p_msg_id: string
+          p_revision: number
+          p_text: string
+        }
+        Returns: number
+      }
+      sb_log_search: {
+        Args: { p_found: boolean; p_term: string; p_web?: boolean }
+        Returns: undefined
+      }
+      sb_path_ok: {
+        Args: { p_bucket: string; p_name: string }
+        Returns: boolean
+      }
+      sb_start_assignment: {
+        Args: { p_actual_session?: string; p_assignment: string }
+        Returns: string
+      }
       sb_status_of: { Args: { p_demand: string }; Returns: string }
       sc_ai_context: {
         Args: { p_token: string; p_word: string }
@@ -12319,12 +15009,27 @@ export type Database = {
         Returns: string
       }
       set_duty_self: { Args: { p_on: boolean }; Returns: string }
+      set_my_pin: { Args: { p_pin: string }; Returns: boolean }
       set_notify_wamid_svc: {
         Args: { p_ride_id: string; p_wamid: string }
         Returns: undefined
       }
       set_order_item_rates: {
         Args: { p_items: Json; p_order: string }
+        Returns: undefined
+      }
+      set_shop_hours: {
+        Args: {
+          p_business: string
+          p_closed_days: number[]
+          p_closes: string
+          p_open_24x7: boolean
+          p_opens: string
+        }
+        Returns: undefined
+      }
+      set_shop_now: {
+        Args: { p_business: string; p_minutes: number; p_state: string }
         Returns: undefined
       }
       seva_add_item: {
@@ -12573,6 +15278,10 @@ export type Database = {
         Args: { p_args?: Json; p_op: string; p_token: string }
         Returns: Json
       }
+      temple_commercial_ok: {
+        Args: { p_phone: string; p_temple: string }
+        Returns: boolean
+      }
       temple_decor_ok: { Args: { d: Json }; Returns: boolean }
       temple_event_json: {
         Args: {
@@ -12584,7 +15293,48 @@ export type Database = {
         }
         Returns: Json
       }
+      temple_exp_do: {
+        Args: { p_args?: Json; p_op: string; p_token: string }
+        Returns: Json
+      }
+      temple_exp_feed: { Args: { p_args?: Json }; Returns: Json }
+      temple_group_core: {
+        Args: { p_args: Json; p_group: string; p_op: string; p_phone: string }
+        Returns: Json
+      }
+      temple_group_do: {
+        Args: { p_args?: Json; p_group?: string; p_op: string; p_token: string }
+        Returns: Json
+      }
+      temple_group_role: {
+        Args: { p_group: string; p_phone: string }
+        Returns: string
+      }
+      temple_group_wa: {
+        Args: { p_args?: Json; p_group?: string; p_op: string; p_phone: string }
+        Returns: Json
+      }
       temple_hash: { Args: { p: string }; Returns: string }
+      temple_kb_counts: { Args: Record<PropertyKey, never>; Returns: Json }
+      temple_kb_edit: {
+        Args: { p_args?: Json; p_op: string; p_token: string }
+        Returns: Json
+      }
+      temple_kb_pack: { Args: { p_args?: Json; p_op: string }; Returns: Json }
+      temple_kb_place_json: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["temple_kb_places"]["Row"],
+            Database["public"]["Tables"]["temple_kb_places"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      temple_kb_query: {
+        Args: { p_all: boolean; p_args: Json; p_op: string }
+        Returns: Json
+      }
+      temple_kb_read: { Args: { p_args?: Json; p_op: string }; Returns: Json }
       temple_kick: { Args: Record<PropertyKey, never>; Returns: boolean }
       temple_new_code: { Args: Record<PropertyKey, never>; Returns: string }
       temple_outbox_due_svc: {
@@ -12623,6 +15373,18 @@ export type Database = {
         Args: { p_phone: string; p_temple: string }
         Returns: boolean
       }
+      temple_space_can: {
+        Args: { p_activity: string; p_phone: string; p_temple: string }
+        Returns: boolean
+      }
+      temple_space_circle_do: {
+        Args: { p_op: string; p_temple?: string; p_token: string }
+        Returns: Json
+      }
+      temple_space_circle_public: {
+        Args: { p_temple: string }
+        Returns: number
+      }
       temple_space_do: {
         Args: {
           p_args?: Json
@@ -12641,6 +15403,11 @@ export type Database = {
         }
         Returns: Json
       }
+      temple_space_home_do: {
+        Args: { p_args?: Json; p_op: string; p_temple: string; p_token: string }
+        Returns: Json
+      }
+      temple_space_home_public: { Args: { p_temple: string }; Returns: Json }
       temple_space_image: { Args: { p_id: string }; Returns: string }
       temple_space_kshetra_do: {
         Args: { p_args?: Json; p_op: string; p_token: string }
@@ -12654,6 +15421,11 @@ export type Database = {
       }
       temple_space_programmes: { Args: { p_temple?: string }; Returns: Json }
       temple_space_public: { Args: { p_temple?: string }; Returns: Json }
+      temple_space_repeat_do: {
+        Args: { p_args?: Json; p_op: string; p_temple: string; p_token: string }
+        Returns: Json
+      }
+      temple_space_repeats: { Args: { p_temple: string }; Returns: Json }
       temple_space_report_add: {
         Args: {
           p_body: string
@@ -12666,6 +15438,10 @@ export type Database = {
       }
       temple_space_report_mod: {
         Args: { p_id: string; p_op: string; p_token: string }
+        Returns: Json
+      }
+      temple_space_report_queue: {
+        Args: { p_temple: string; p_token: string }
         Returns: Json
       }
       temple_space_reports: { Args: { p_temple: string }; Returns: Json }
@@ -12847,6 +15623,16 @@ export type Database = {
         Args: { p_number: string; p_user: string }
         Returns: string
       }
+      wa_biz_catalog_add: {
+        Args: {
+          p_business: string
+          p_name: string
+          p_number: string
+          p_photo_path: string
+          p_price_paise: number
+        }
+        Returns: string
+      }
       wa_biz_login: {
         Args: { p_code: string; p_name: string }
         Returns: {
@@ -12856,6 +15642,35 @@ export type Database = {
           worker_n: number
         }[]
       }
+      wa_biz_mine: {
+        Args: { p_number: string }
+        Returns: {
+          business_id: string
+          health: boolean
+          name: string
+          role: string
+        }[]
+      }
+      wa_biz_order_ready: {
+        Args: { p_business: string; p_number: string; p_order: string }
+        Returns: string
+      }
+      wa_biz_orders: {
+        Args: { p_business: string; p_number: string }
+        Returns: {
+          customer_code: string
+          id: string
+          lines: number
+          number: number
+          status: string
+          total_paise: number
+        }[]
+      }
+      wa_biz_summary: {
+        Args: { p_business: string; p_number: string }
+        Returns: Json
+      }
+      wa_bot_keep_warm: { Args: Record<PropertyKey, never>; Returns: boolean }
       wa_chem_add_staff: {
         Args: {
           p_business: string
@@ -12918,6 +15733,15 @@ export type Database = {
         Returns: string
       }
       wa_go_path_ok: { Args: { p_path: string }; Returns: boolean }
+      wa_go_peek: {
+        Args: { p_code: string }
+        Returns: {
+          has_pin: boolean
+          number_end: string
+          path: string
+          user_id: string
+        }[]
+      }
       wa_guard_check: {
         Args: { p_number: string; p_signals: string[] }
         Returns: string
@@ -12940,6 +15764,18 @@ export type Database = {
           shop_name: string
         }[]
       }
+      wa_pin_check: {
+        Args: { p_number: string; p_pin: string }
+        Returns: {
+          problem: string
+          user_id: string
+        }[]
+      }
+      wa_pin_check_user: {
+        Args: { p_pin: string; p_user: string }
+        Returns: string
+      }
+      wa_pin_ok: { Args: { p: string }; Returns: boolean }
       wa_reg_patient: {
         Args: {
           p_age: number
