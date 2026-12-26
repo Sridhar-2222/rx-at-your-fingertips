@@ -79,6 +79,7 @@ const SCREEN_NAME: Record<ReachPath, T> = {
   "/photo-batch": p("Batch photos", "బ్యాచ్ ఫోటోలు"),
   "/photo-check": p("Check & confirm", "తనిఖీ & నిర్ధారణ"),
   "/shop-poster": p("Shop join poster", "షాప్ జాయిన్ పోస్టర్"),
+  "/my-chemist": p("My shop's code", "నా షాపు కోడ్"),
   "/my-records": p("My records", "నా రికార్డులు"),
   "/gst-books": p("Profit & GST", "లాభం & GST"),
   "/diet-plan": p("Diet plan", "ఆహార ప్రణాళిక"),
