@@ -6,9 +6,14 @@
 // sign in there) and the link page for this number. Rule 00: no product, patient or order words in these replies.
 import type { Lang, Out } from "./bot.ts";
 import type { ChemShop } from "./chemist.ts";
+import { pharmaOut } from "./pharma.ts";
+
+/** v133 (owner FINAL DECISION 14 Dec 2026, item 4): CHEMIST opens the new Bharose Pharma; the old Rx Desk reply is kept for
+ *  rollback. Rollback = set this to "rxdesk" (no other change). RX / RX DESK always open Rx Desk (its own name, no conflict). */
+export const CHEMIST_OPENS: "pharma" | "rxdesk" = "pharma";
 
 export const CHEM_AI_ROW = "hm.r.chemist";
-export const CHEM_AI_TITLE: [string, string] = ["💊 కెమిస్ట్ AI", "💊 Chemist AI"];
+export const CHEM_AI_TITLE: [string, string] = CHEMIST_OPENS === "pharma" ? ["💊 భరోసే ఫార్మా", "💊 Bharose Pharma"] : ["💊 కెమిస్ట్ AI", "💊 Chemist AI"];
 export const CHEM_AI_NOTE: [string, string] = ["మీ షాప్ డెస్క్: యజమాని, ఉద్యోగులు", "Your shop desk: owner and staff"];
 
 // Whole message only, so a sentence that merely mentions a chemist is not taken over.
@@ -18,6 +23,14 @@ const WORDS = new Set([
   "కెమిస్ట్", "కెమిస్ట్ ai", "కెమిస్ట్ ఏఐ", "కెమిస్ట్ డెస్క్", "మెడికల్ షాప్", "మెడికల్ స్టోర్", "మెడికల్", "ఫార్మసీ",
   "ఆర్ఎక్స్ డెస్క్", "కెమిస్ట్ ఏ ఐ", "💊",
 ]);
+
+// Words that name Rx Desk itself (not the chemist role): they keep opening Rx Desk.
+const RX_DESK_WORDS = new Set(["rx desk", "rxdesk", "open rx desk", "ఆర్ఎక్స్ డెస్క్"]);
+const norm = (t: string) => t.toLowerCase().replace(/[.!?।,]+$/u, "").replace(/\s+/g, " ").trim();
+/** v133: is this whole message one of the Rx Desk names (not the chemist role)? */
+export function isRxDeskWord(text: string | undefined | null): boolean {
+  return RX_DESK_WORDS.has(norm((text ?? "").trim()));
+}
 
 /** Is this whole message a request for Chemist AI? (row tap, or the words in Telugu / English, any case, end marks ignored) */
 export function isChemAi(text: string | undefined | null): boolean {
@@ -53,8 +66,18 @@ const T = (lang: Lang, te: string, en: string) => (lang === "te" ? te : en);
 const isOwner = (role: string) => role === "owner" || role === "admin";
 export const RX_DESK_PATH = "/rx-desk";
 
-/** The reply for Chemist AI. Never throws for a missing link: falls back to the plain Rx Desk button. */
+/** The CHEMIST reply: v133 the Bharose Pharma button alone (CHEMIST_OPENS "pharma"), else the old Rx Desk reply. */
 export async function chemistAi(n: string, lang: Lang, ops: ChemAiOps): Promise<Out[]> {
+  if (CHEMIST_OPENS === "pharma") {
+    if (ops.remember) await ops.remember(n).catch(() => undefined);
+    return [pharmaOut("home", lang)];
+  }
+  return await rxDesk(n, lang, ops);
+}
+
+/** The Rx Desk reply (RX / RX DESK, and CHEMIST on rollback). Never throws for a missing link: falls back to the plain
+ *  Rx Desk button. */
+export async function rxDesk(n: string, lang: Lang, ops: ChemAiOps): Promise<Out[]> {
   const base = ops.appBase.replace(/\/+$/, "");
   const plain = base + RX_DESK_PATH;
   const btn = T(lang, "Rx Desk తెరవండి", "Open Rx Desk");
