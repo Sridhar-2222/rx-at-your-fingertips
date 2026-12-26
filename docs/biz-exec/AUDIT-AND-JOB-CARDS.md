@@ -92,3 +92,9 @@ Tests: `bun test src/lib/biz-exec` → 23 pass, 0 fail, 601 checks (incl. 162 ne
 - Screens: `/biz-exec` register form (name + type buttons) → straight to training; go-live button appears when the required answers are in; rename. `/biz-exec/admin`: labels above inputs, link word follows the name until typed by hand, rename, hold, remove (asks twice).
 - Delivery now: send the owner `https://rx-fingertip.lovable.app/biz-exec`; they sign in, register, answer, switch on and share their own link/QR. We only watch the list and hold or remove anything wrong.
 
+## 10. Operational journey and pause (7 Dec 2026, owner job card)
+
+- PR #697 merged; its live publication is unverified. No further deployment from this department until approved.
+- The complete journey (registration → verification → knowledge → enquiry → voice/text → request → unanswered → human help → follow-up → feedback → outcomes → cost controls), 16 screens with buttons, roles and destinations, the audit and confirmed gaps, compliance (WhatsApp Commerce Policy, Schedule H/H1/X advertising incl. draft G.S.R. 861(E), Gemini free-tier data terms) and voice cost estimates are in https://claude.ai/artifact/KG3o1BTPPdcvgyneoFRMex.
+- Correction to section 5: a 3-minute live call is about ₹3.5–6 on Google's paid tier (not ₹1–3); free tier ₹0; ~14 MB of the caller's mobile data.
+
