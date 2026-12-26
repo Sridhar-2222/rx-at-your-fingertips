@@ -75,6 +75,8 @@ import { FAILED as CIRCLE_FAILED, handleCircle, type CircleMe, type CircleOps } 
 import { handleJobZone, type JzOps } from "./jobzone.ts";
 import { AUTO_PAUSED } from "./homemenu.ts";
 import { routeOf } from "./router.ts";
+import { APP_WORDS, HJ_APP_DEFAULT, HJ_ROW, LOGIN_RE, appAlsoOut, bharoseJobsOut, healthEmployerOut, healthJobOf, loginOut } from "./healthjobs.ts";
+import { START as HJ_START } from "./hjres.ts";
 import { planEntry, roleMenu, employerAppOut, HI_WORDS, MENU_WORDS, needsPref, RUN_WORD, driverNotReady, jobPageOut, JOB_PAGE, businessOut, bizToolsOut, BUSINESS_PAGE, chemistOut, CHEMIST_PAGE, homeOut, HOME_PAGE, type EntryPref } from "./entry.ts";
 import { handlePani, instantWorkList, jobsMenu, JOB_WORDS, NAUKRI_WORDS, type PnMe, type PnOps } from "./pani.ts";
 import { boardOut, handleNeed, NB, type BoardRow, type NeedOps } from "./need.ts";
@@ -567,9 +569,16 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
       const rid0 = m.media ? "" : (m.text || "").trim();
       // v130: one role per message — the route table (router.ts) first, then "Hi <role>" names, else the words as typed.
       const rid = routeOf(rid0) ?? roleFromWords(rid0) ?? rid0;
+      // v132 (owner, 13 Dec 2026): health jobs lead to ONE place, the Bharose Jobs app (healthjobs.ts).
+      const hjBase = deps.hj?.appUrl || HJ_APP_DEFAULT;
       // Explicit welcome/menu and Temple entry never traverse the legacy service chain.
       // STOP, opt-out and duplicate checks still happen in processPayload; the guard remains enforced here.
       if (!m.media && !m.flow && (m.kind === "text" || m.kind === "interactive" || m.kind === "button")) {
+        // v132: the app's one-time login message is answered before any waiting step can take it (the app signs the person
+        // in from the inbox row either way; this is only the reply). The 🏥 row, BHAROSE JOBS and the old HCJOBS page word
+        // open the app.
+        if (m.kind === "text" && LOGIN_RE.test(rid0)) return held.has(m.from) ? null : [loginOut(lang)];
+        if (rid === HJ_ROW || APP_WORDS.test(rid0.replace(/[.!?।]+$/u, ""))) return held.has(m.from) ? null : [bharoseJobsOut(lang, hjBase)];
         // v121: "నాకు పని కావాలి" / "ఉద్యోగం కావాలి" / "job కావాలి" → the work list at once: fixed reply, no AI, and only
         // one small write (the waiting step, so a spoken work type after the list is still understood).
         if (deps.pani && JOB_WORDS.test(rid0.replace(/[.!।]+$/u, ""))) {
@@ -666,7 +675,8 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
           const menu = await hookInner({ ...m, text: entryId }, lang);
           // v74 (owner, 2 Dec 2026: "after Hi, give them the screen option with each role"): every role gets its screen button after the role buttons.
           const page = roleScreen(rid, lang, appUrl);
-          return [...toOuts(menu), ...(page ?? [])];
+          // v132: hospitals, clinics and pharmacies are pointed to Bharose Jobs as well (the general employer screen stays).
+          return [...toOuts(menu), ...(page ?? []), ...(role === "employer" ? [healthEmployerOut(lang, hjBase)] : [])];
         }
         let res: Out[] = [];
         if (spec.word) {
@@ -676,10 +686,19 @@ export async function processRow(id: number, deps0: Deps, env: Env) {
         }
         if (res.some((o) => o.cta)) return res;
         const page = roleScreen(rid, lang, appUrl);
-        if (page) return page;
+        if (page) return role === "employer" ? [...page, healthEmployerOut(lang, hjBase)] : page;
         return [{ text: lang === "te" ? spec.fallback![0] : spec.fallback![1] }];
       }
       const out = await hookInner(m, lang);
+      if (!m.media && !m.flow && m.kind === "text") {
+        // v132: a health job name that nothing else took (it used to fall back to the Hi list) → Bharose Jobs, filtered.
+        if (out === undefined) {
+          const tg = healthJobOf(rid0);
+          if (tg) return held.has(m.from) ? null : [bharoseJobsOut(lang, hjBase, tg)];
+        }
+        // v132: the in-chat job card (HEALTH JOBS / HOSPITAL JOBS / RESUME) also offers the app.
+        if (out != null && HJ_START.test(rid0)) return [...toOuts(out), appAlsoOut(lang, hjBase)];
+      }
       const id = m.media ? "" : (m.text || "").trim();
       if (!id.startsWith("hm.")) return out;
       const extra = id === "hm.circle" ? await hookInner({ ...m, text: "SCREEN CIRCLE" }, lang).catch(() => null) : screenButton(id, lang, appUrl);

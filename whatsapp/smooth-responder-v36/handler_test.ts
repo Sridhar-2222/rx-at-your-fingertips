@@ -761,3 +761,59 @@ Deno.test("v127: the 💡 Business opportunities row opens the trade board menu 
   const all = JSON.stringify(sent);
   assert(all.includes("BO_K:offer") && all.includes("BO_K:need") && all.includes("BO_SEE"), all);
 });
+
+// v132 (owner, 13 Dec 2026): health jobs → the Bharose Jobs app. Whole webhook path, live send captured.
+async function v132Send(text: string | { listId: string }, setup?: (f: ReturnType<typeof fake>) => void) {
+  const live = envOf({ WHATSAPP_APP_SECRET: SECRET, WA_LIVE_SEND: "true", WHATSAPP_ACCESS_TOKEN: "t" });
+  const sent: any[] = []; const orig = globalThis.fetch;
+  globalThis.fetch = ((_u: string, init?: RequestInit) => { sent.push(JSON.parse(String(init?.body))); return Promise.resolve(new Response('{"messages":[{"id":"x"}]}')); }) as typeof fetch;
+  try {
+    const f = fake(); f.deps.replyOk = () => Promise.resolve(true);
+    f.deps.entry = { get: () => Promise.resolve(null), set: () => Promise.resolve() }; // the live bot always has services
+    setup?.(f);
+    const raw = typeof text === "string" ? body("v132", text)
+      : JSON.stringify({ entry: [{ changes: [{ value: { metadata: { phone_number_id: "1" }, messages: [{ id: "v132", from: "919000000001", type: "interactive", interactive: { type: "list_reply", list_reply: { id: text.listId, title: "x" } } }] } }] }] });
+    await post(f, raw, live);
+    return sent;
+  } finally { globalThis.fetch = orig; }
+}
+const ctaUrls = (sent: any[]) => sent.filter((s) => s.interactive?.type === "cta_url").map((s) => s.interactive.action.parameters.url as string);
+const textOf = (s: any) => s.text?.body ?? s.interactive?.body?.text ?? "";
+
+Deno.test("v132: 'nurse' (nothing else takes it) → one Bharose Jobs button filtered to Nursing", async () => {
+  const sent = await v132Send("nurse");
+  assertEquals(ctaUrls(sent), ["https://karimnagar-health-connect.lovable.app/jobs?group=nursing"]);
+});
+
+Deno.test("v132: JOBS LOGIN <code> → the Bharose Jobs login reply, even with a waiting step in another module", async () => {
+  let paniAsked = 0;
+  const sent = await v132Send("JOBS LOGIN AB12CD34EF", (f) => {
+    // A module that would swallow any text while its step waits must never see the login message.
+    (f.deps as any).pani = new Proxy({}, { get: () => () => { paniAsked++; return Promise.resolve(null); } });
+  });
+  assertEquals(sent.length, 1);
+  assert(/భరోసే జాబ్స్|Bharose Jobs/.test(textOf(sent[0])), textOf(sent[0]));
+  assertEquals(paniAsked, 0);
+});
+
+Deno.test("v132: Hi lists 🏥 Hospital jobs; its tap, BHAROSE JOBS and the old HCJOBS word open the app", async () => {
+  const hi = await v132Send("Hi");
+  const ids = hi[0].interactive.action.sections.flatMap((s: any) => s.rows.map((r: any) => r.id));
+  assert(ids.includes("hm.r.health"));
+  for (const t of [{ listId: "hm.r.health" }, "Bharose Jobs", "HCJOBS"] as const) {
+    assertEquals(ctaUrls(await v132Send(t as any)), ["https://karimnagar-health-connect.lovable.app/jobs"], JSON.stringify(t));
+  }
+});
+
+Deno.test("v132: 'doctor' and 'hospital' stay patient help (no Bharose Jobs button)", async () => {
+  for (const w of ["doctor", "hospital", "ambulance"]) {
+    const urls = ctaUrls(await v132Send(w));
+    assert(!urls.some((u) => u.includes("karimnagar-health-connect")), w);
+  }
+});
+
+Deno.test("v132: 'I give jobs' keeps the general employer screen and adds Post on Bharose Jobs", async () => {
+  const urls = ctaUrls(await v132Send({ listId: "hm.r.employer" }));
+  assert(urls.includes("https://rx-fingertip.lovable.app/jobzone"), JSON.stringify(urls));
+  assertEquals(urls.at(-1), "https://karimnagar-health-connect.lovable.app/employer");
+});
