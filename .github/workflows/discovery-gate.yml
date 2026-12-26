@@ -1,0 +1,13 @@
+name: Temple discovery gate
+# Supervisor 7641905772: staged, unverified temple data must never ship in a normal build.
+on:
+  pull_request:
+    paths: ["src/**", "vite.config.ts", "scripts/discovery-gate-check.sh", ".github/workflows/discovery-gate.yml"]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bash scripts/discovery-gate-check.sh

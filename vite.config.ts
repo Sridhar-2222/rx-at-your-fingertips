@@ -14,6 +14,8 @@ export default defineConfig({
   vite: { define: {
     ...publicSupabaseDefines(process.env),
     "import.meta.env.VITE_PILOT_DEVICE_ACCESS": JSON.stringify("disabled"), // pilot codes retired 7 Nov 2026: email OTP sign-in
+    // Temple discovery preview (#780): OFF unless the build is made with VITE_TEMPLE_DISCOVERY_PREVIEW=on, so staged data never ships.
+    "import.meta.env.VITE_TEMPLE_DISCOVERY_PREVIEW": JSON.stringify(process.env["VITE_TEMPLE_DISCOVERY_PREVIEW"] === "on" ? "on" : "off"),
   } },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).

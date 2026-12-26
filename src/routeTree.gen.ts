@@ -195,6 +195,7 @@ import { Route as StockChecklistRouteImport } from './routes/stock.checklist'
 import { Route as StockStatusRouteImport } from './routes/stock.status'
 import { Route as TalkBizRouteImport } from './routes/talk.$biz'
 import { Route as TempleConsultRouteImport } from './routes/temple_.consult'
+import { Route as TempleDiscoverRouteImport } from './routes/temple_.discover'
 import { Route as TempleJyotishaRouteImport } from './routes/temple_.jyotisha'
 import { Route as TempleSpaceRouteImport } from './routes/temple_.space'
 import { Route as TempleYatraRouteImport } from './routes/temple_.yatra'
@@ -1211,6 +1212,11 @@ const TempleConsultRoute = TempleConsultRouteImport.update({
   path: '/temple/consult',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TempleDiscoverRoute = TempleDiscoverRouteImport.update({
+  id: '/temple_/discover',
+  path: '/temple/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TempleJyotishaRoute = TempleJyotishaRouteImport.update({
   id: '/temple_/jyotisha',
   path: '/temple/jyotisha',
@@ -1697,6 +1703,7 @@ export interface FileRoutesByFullPath {
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/temple/consult': typeof TempleConsultRoute
+  '/temple/discover': typeof TempleDiscoverRoute
   '/temple/jyotisha': typeof TempleJyotishaRoute
   '/temple/space': typeof TempleSpaceRoute
   '/temple/yatra': typeof TempleYatraRoute
@@ -1938,6 +1945,7 @@ export interface FileRoutesByTo {
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/temple/consult': typeof TempleConsultRoute
+  '/temple/discover': typeof TempleDiscoverRoute
   '/temple/jyotisha': typeof TempleJyotishaRoute
   '/temple/space': typeof TempleSpaceRoute
   '/temple/yatra': typeof TempleYatraRoute
@@ -2181,6 +2189,7 @@ export interface FileRoutesById {
   '/stock/status': typeof StockStatusRoute
   '/talk/$biz': typeof TalkBizRoute
   '/temple_/consult': typeof TempleConsultRoute
+  '/temple_/discover': typeof TempleDiscoverRoute
   '/temple_/jyotisha': typeof TempleJyotishaRoute
   '/temple_/space': typeof TempleSpaceRoute
   '/temple_/yatra': typeof TempleYatraRoute
@@ -2424,6 +2433,7 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/talk/$biz'
     | '/temple/consult'
+    | '/temple/discover'
     | '/temple/jyotisha'
     | '/temple/space'
     | '/temple/yatra'
@@ -2665,6 +2675,7 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/talk/$biz'
     | '/temple/consult'
+    | '/temple/discover'
     | '/temple/jyotisha'
     | '/temple/space'
     | '/temple/yatra'
@@ -2907,6 +2918,7 @@ export interface FileRouteTypes {
     | '/stock/status'
     | '/talk/$biz'
     | '/temple_/consult'
+    | '/temple_/discover'
     | '/temple_/jyotisha'
     | '/temple_/space'
     | '/temple_/yatra'
@@ -3079,6 +3091,7 @@ export interface RootRouteChildren {
   StockStatusRoute: typeof StockStatusRoute
   TalkBizRoute: typeof TalkBizRoute
   TempleConsultRoute: typeof TempleConsultRoute
+  TempleDiscoverRoute: typeof TempleDiscoverRoute
   TempleJyotishaRoute: typeof TempleJyotishaRoute
   TempleSpaceRoute: typeof TempleSpaceRoute
   TempleYatraRoute: typeof TempleYatraRoute
@@ -4397,6 +4410,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TempleConsultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/temple_/discover': {
+      id: '/temple_/discover'
+      path: '/temple/discover'
+      fullPath: '/temple/discover'
+      preLoaderRoute: typeof TempleDiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/temple_/jyotisha': {
       id: '/temple_/jyotisha'
       path: '/temple/jyotisha'
@@ -5135,6 +5155,7 @@ const rootRouteChildren: RootRouteChildren = {
   StockStatusRoute: StockStatusRoute,
   TalkBizRoute: TalkBizRoute,
   TempleConsultRoute: TempleConsultRoute,
+  TempleDiscoverRoute: TempleDiscoverRoute,
   TempleJyotishaRoute: TempleJyotishaRoute,
   TempleSpaceRoute: TempleSpaceRoute,
   TempleYatraRoute: TempleYatraRoute,
