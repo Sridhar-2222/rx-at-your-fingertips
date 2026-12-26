@@ -69,6 +69,7 @@ import { Route as AuthenticatedChemistPageRouteImport } from './routes/_authenti
 import { Route as AuthenticatedCirclesRouteImport } from './routes/_authenticated/circles'
 import { Route as AuthenticatedCommandsRouteImport } from './routes/_authenticated/commands'
 import { Route as AuthenticatedCompanionRouteImport } from './routes/_authenticated/companion'
+import { Route as AuthenticatedComputerExportRouteImport } from './routes/_authenticated/computer-export'
 import { Route as AuthenticatedCustomerAppRouteImport } from './routes/_authenticated/customer-app'
 import { Route as AuthenticatedDailySummaryRouteImport } from './routes/_authenticated/daily-summary'
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
@@ -556,6 +557,12 @@ const AuthenticatedCompanionRoute = AuthenticatedCompanionRouteImport.update({
   path: '/companion',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedComputerExportRoute =
+  AuthenticatedComputerExportRouteImport.update({
+    id: '/computer-export',
+    path: '/computer-export',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCustomerAppRoute =
   AuthenticatedCustomerAppRouteImport.update({
     id: '/customer-app',
@@ -1576,6 +1583,7 @@ export interface FileRoutesByFullPath {
   '/circles': typeof AuthenticatedCirclesRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/companion': typeof AuthenticatedCompanionRoute
+  '/computer-export': typeof AuthenticatedComputerExportRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
@@ -1817,6 +1825,7 @@ export interface FileRoutesByTo {
   '/circles': typeof AuthenticatedCirclesRoute
   '/commands': typeof AuthenticatedCommandsRoute
   '/companion': typeof AuthenticatedCompanionRoute
+  '/computer-export': typeof AuthenticatedComputerExportRoute
   '/customer-app': typeof AuthenticatedCustomerAppRoute
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
@@ -2060,6 +2069,7 @@ export interface FileRoutesById {
   '/_authenticated/circles': typeof AuthenticatedCirclesRoute
   '/_authenticated/commands': typeof AuthenticatedCommandsRoute
   '/_authenticated/companion': typeof AuthenticatedCompanionRoute
+  '/_authenticated/computer-export': typeof AuthenticatedComputerExportRoute
   '/_authenticated/customer-app': typeof AuthenticatedCustomerAppRoute
   '/_authenticated/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
@@ -2303,6 +2313,7 @@ export interface FileRouteTypes {
     | '/circles'
     | '/commands'
     | '/companion'
+    | '/computer-export'
     | '/customer-app'
     | '/daily-summary'
     | '/directory-admin'
@@ -2544,6 +2555,7 @@ export interface FileRouteTypes {
     | '/circles'
     | '/commands'
     | '/companion'
+    | '/computer-export'
     | '/customer-app'
     | '/daily-summary'
     | '/directory-admin'
@@ -2786,6 +2798,7 @@ export interface FileRouteTypes {
     | '/_authenticated/circles'
     | '/_authenticated/commands'
     | '/_authenticated/companion'
+    | '/_authenticated/computer-export'
     | '/_authenticated/customer-app'
     | '/_authenticated/daily-summary'
     | '/_authenticated/directory-admin'
@@ -3513,6 +3526,13 @@ declare module '@tanstack/react-router' {
       path: '/companion'
       fullPath: '/companion'
       preLoaderRoute: typeof AuthenticatedCompanionRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/computer-export': {
+      id: '/_authenticated/computer-export'
+      path: '/computer-export'
+      fullPath: '/computer-export'
+      preLoaderRoute: typeof AuthenticatedComputerExportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/customer-app': {
@@ -4796,6 +4816,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCirclesRoute: typeof AuthenticatedCirclesRoute
   AuthenticatedCommandsRoute: typeof AuthenticatedCommandsRoute
   AuthenticatedCompanionRoute: typeof AuthenticatedCompanionRoute
+  AuthenticatedComputerExportRoute: typeof AuthenticatedComputerExportRoute
   AuthenticatedCustomerAppRoute: typeof AuthenticatedCustomerAppRoute
   AuthenticatedDailySummaryRoute: typeof AuthenticatedDailySummaryRoute
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
@@ -4917,6 +4938,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCirclesRoute: AuthenticatedCirclesRoute,
   AuthenticatedCommandsRoute: AuthenticatedCommandsRoute,
   AuthenticatedCompanionRoute: AuthenticatedCompanionRoute,
+  AuthenticatedComputerExportRoute: AuthenticatedComputerExportRoute,
   AuthenticatedCustomerAppRoute: AuthenticatedCustomerAppRoute,
   AuthenticatedDailySummaryRoute: AuthenticatedDailySummaryRoute,
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,

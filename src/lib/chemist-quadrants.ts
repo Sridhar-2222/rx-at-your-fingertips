@@ -122,6 +122,7 @@ export const ENTRIES: Entry[] = [
       s("Team commands", "టీమ్ కమాండ్స్", "Saved instructions for your team", "బృందానికి సేవ్ చేసిన సూచనలు", "/commands"),
       s("Special-category drug records", "ప్రత్యేక మందుల రికార్డులు", "Schedule records", "షెడ్యూల్ రికార్డులు", "/special-drugs"),
       s("Learning videos", "నేర్చుకునే వీడియోలు", "Short videos for you and staff", "మీకు, సిబ్బందికి చిన్న వీడియోలు", "/learn"),
+      s("Send to my computer", "నా కంప్యూటర్‌కు పంపండి", "Sales, purchases and stock as Excel files", "అమ్మకాలు, కొనుగోళ్లు, స్టాక్ Excel ఫైళ్లుగా", "/computer-export", true),
       s("Ask for something new", "కొత్తది అడగండి", "Tell us what you need", "మీకు ఏమి కావాలో చెప్పండి", "/rx-desk/i-want"),
       s("Counter calculator", "కౌంటర్ కాలిక్యులేటర్", "Not built yet", "ఇంకా తయారు కాలేదు"),
     ],
