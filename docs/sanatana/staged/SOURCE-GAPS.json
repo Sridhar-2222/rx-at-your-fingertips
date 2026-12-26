@@ -1,0 +1,454 @@
+{
+ "generated": "2026-12-09",
+ "purpose": "Machine-readable source-gap manifest. Supervisor may supply source references via GitHub; nothing here is verified.",
+ "divya_desam": {
+  "target_total": 108,
+  "staged": 63,
+  "missing": 45,
+  "numbering_asserted": false,
+  "staged_ids": [
+   {
+    "id": "divya-1",
+    "name_en": "Srirangam",
+    "name_te": "శ్రీరంగం"
+   },
+   {
+    "id": "divya-2",
+    "name_en": "Thiruvenkatam (Tirumala)",
+    "name_te": "తిరువెంకటం (తిరుమల)"
+   },
+   {
+    "id": "divya-3",
+    "name_en": "Thiru Ooragam / Ulagalanda Perumal, Kanchipuram",
+    "name_te": "కాంచీపురం ఉలగళంద పెరుమాళ్"
+   },
+   {
+    "id": "divya-4",
+    "name_en": "Varadaraja Perumal, Kanchipuram (Attiyur)",
+    "name_te": "వరదరాజ పెరుమాళ్, కాంచీపురం"
+   },
+   {
+    "id": "divya-5",
+    "name_en": "Thiruvallikeni (Parthasarathy)",
+    "name_te": "తిరువల్లిక్కేణి"
+   },
+   {
+    "id": "divya-6",
+    "name_en": "Ahobilam",
+    "name_te": "అహోబిలం"
+   },
+   {
+    "id": "divya-7",
+    "name_en": "Thiruvananthapuram",
+    "name_te": "తిరువనంతపురం"
+   },
+   {
+    "id": "divya-8",
+    "name_en": "Thirukkudanthai (Sarangapani)",
+    "name_te": "కుంభకోణం సారంగపాణి"
+   },
+   {
+    "id": "divya-9",
+    "name_en": "Srivilliputhur",
+    "name_te": "శ్రీవిల్లిపుత్తూరు"
+   },
+   {
+    "id": "divya-10",
+    "name_en": "Koodal Azhagar, Madurai",
+    "name_te": "మధురై కూడల్ అళగర్"
+   },
+   {
+    "id": "divya-11",
+    "name_en": "Thirumaliruncholai (Azhagar Koil)",
+    "name_te": "అళగర్ కోయిల్"
+   },
+   {
+    "id": "divya-12",
+    "name_en": "Thirukkurugur (Alwar Thirunagari)",
+    "name_te": "ఆళ్వార్ తిరునగరి"
+   },
+   {
+    "id": "divya-13",
+    "name_en": "Thirukkurungudi",
+    "name_te": "తిరుక్కురుంగుడి"
+   },
+   {
+    "id": "divya-14",
+    "name_en": "Thirukoshtiyur",
+    "name_te": "తిరుక్కోష్టియూర్"
+   },
+   {
+    "id": "divya-15",
+    "name_en": "Thirumeyyam",
+    "name_te": "తిరుమెయ్యం"
+   },
+   {
+    "id": "divya-16",
+    "name_en": "Thirukkadigai (Sholingur)",
+    "name_te": "శోలింగూర్ (తిరుక్కడిగై)"
+   },
+   {
+    "id": "divya-17",
+    "name_en": "Thiruvahindrapuram",
+    "name_te": "తిరువహీంద్రపురం"
+   },
+   {
+    "id": "divya-18",
+    "name_en": "Thirukkadalmallai (Mahabalipuram)",
+    "name_te": "తిరుక్కడల్ మల్లై (మహాబలిపురం)"
+   },
+   {
+    "id": "divya-19",
+    "name_en": "Thiruvidandai",
+    "name_te": "తిరువిదందై"
+   },
+   {
+    "id": "divya-20",
+    "name_en": "Dwarka",
+    "name_te": "ద్వారక"
+   },
+   {
+    "id": "divya-21",
+    "name_en": "Mathura",
+    "name_te": "మథుర"
+   },
+   {
+    "id": "divya-22",
+    "name_en": "Ayodhya",
+    "name_te": "అయోధ్య"
+   },
+   {
+    "id": "divya-23",
+    "name_en": "Naimisharanyam",
+    "name_te": "నైమిశారణ్యం"
+   },
+   {
+    "id": "divya-24",
+    "name_en": "Badrinath",
+    "name_te": "బదరీనాథ్"
+   },
+   {
+    "id": "divya-25",
+    "name_en": "Salagramam (Muktinath)",
+    "name_te": "ముక్తినాథ్ (సాలగ్రామం)"
+   },
+   {
+    "id": "divya-26",
+    "name_en": "Thiruppaarkadal (Milky Ocean)",
+    "name_te": "తిరుప్పాల్కడల్"
+   },
+   {
+    "id": "divya-27",
+    "name_en": "Thiruparamapadam (Vaikuntha)",
+    "name_te": "పరమపదం"
+   },
+   {
+    "id": "divya-28",
+    "name_en": "Thiruvattar",
+    "name_te": "తిరువట్టార్"
+   },
+   {
+    "id": "divya-29",
+    "name_en": "Thiruvanvandoor",
+    "name_te": "తిరువన్వండూర్"
+   },
+   {
+    "id": "divya-30",
+    "name_en": "Thiruchenkunroor (Chengannur)",
+    "name_te": "చెంగన్నూర్"
+   },
+   {
+    "id": "divya-31",
+    "name_en": "Thiruppuliyur (Kuttanad)",
+    "name_te": "తిరుప్పులియూర్ (కుట్టనాడ్)"
+   },
+   {
+    "id": "divya-32",
+    "name_en": "Thiruvaranvilai (Aranmula)",
+    "name_te": "ఆరన్ముళ"
+   },
+   {
+    "id": "divya-33",
+    "name_en": "Thirukkadittanam",
+    "name_te": "తిరుక్కడిత్తానం"
+   },
+   {
+    "id": "divya-34",
+    "name_en": "Thirukkakkara (Thrikkakara)",
+    "name_te": "తృక్కాకర"
+   },
+   {
+    "id": "divya-35",
+    "name_en": "Thiruvalla",
+    "name_te": "తిరువల్ల"
+   },
+   {
+    "id": "divya-36",
+    "name_en": "Thirunavaya",
+    "name_te": "తిరునావాయ"
+   },
+   {
+    "id": "divya-37",
+    "name_en": "Thirumoozhikkalam",
+    "name_te": "తిరుమూళిక్కళం"
+   },
+   {
+    "id": "divya-38",
+    "name_en": "Thiruvithuvakkodu",
+    "name_te": "తిరువిత్తువక్కోడు"
+   },
+   {
+    "id": "divya-39",
+    "name_en": "Thirukkandamenum Kadinagar (Devprayag)",
+    "name_te": "దేవప్రయాగ"
+   },
+   {
+    "id": "divya-40",
+    "name_en": "Thiruppirithi (Joshimath)",
+    "name_te": "జోషిమఠ్"
+   },
+   {
+    "id": "divya-41",
+    "name_en": "Thirumogur",
+    "name_te": "తిరుమోగూర్"
+   },
+   {
+    "id": "divya-42",
+    "name_en": "Thirupullani",
+    "name_te": "తిరుప్పుళ్ళాణి"
+   },
+   {
+    "id": "divya-43",
+    "name_en": "Srivaikuntam",
+    "name_te": "శ్రీవైకుంఠం"
+   },
+   {
+    "id": "divya-44",
+    "name_en": "Thirukkolur",
+    "name_te": "తిరుక్కోళూర్"
+   },
+   {
+    "id": "divya-45",
+    "name_en": "Thirupuliyangudi",
+    "name_te": "తిరుప్పులింగుడి"
+   },
+   {
+    "id": "divya-46",
+    "name_en": "Varagunamangai (Naththam)",
+    "name_te": "వరగుణమంగై"
+   },
+   {
+    "id": "divya-47",
+    "name_en": "Thenthiruperai",
+    "name_te": "తెన్‌తిరుపేరై"
+   },
+   {
+    "id": "divya-48",
+    "name_en": "Thirukkozhi (Uraiyur)",
+    "name_te": "ఉరైయూర్ (తిరుక్కోళి)"
+   },
+   {
+    "id": "divya-49",
+    "name_en": "Thirukkarambanur (Uthamar Koil)",
+    "name_te": "తిరుక్కరంబనూర్ (ఉత్తమర్ కోయిల్)"
+   },
+   {
+    "id": "divya-50",
+    "name_en": "Thiruvellarai",
+    "name_te": "తిరువెళ్లరై"
+   },
+   {
+    "id": "divya-51",
+    "name_en": "Thiru Anbil",
+    "name_te": "తిరు అన్బిల్"
+   },
+   {
+    "id": "divya-52",
+    "name_en": "Thirukkandiyur",
+    "name_te": "తిరుక్కండియూర్"
+   },
+   {
+    "id": "divya-53",
+    "name_en": "Thirupper Nagar (Koviladi)",
+    "name_te": "కోయిలడి (తిరుప్పేర్ నగర్)"
+   },
+   {
+    "id": "divya-54",
+    "name_en": "Thiruvinnagar (Oppiliappan Koil)",
+    "name_te": "తిరువిణ్ణగరం (ఒప్పిలియప్పన్)"
+   },
+   {
+    "id": "divya-55",
+    "name_en": "Thirunaraiyur (Nachiyar Koil)",
+    "name_te": "తిరునరైయూర్ (నాచియార్ కోయిల్)"
+   },
+   {
+    "id": "divya-56",
+    "name_en": "Thirucherai",
+    "name_te": "తిరుచ్చేరై"
+   },
+   {
+    "id": "divya-57",
+    "name_en": "Thirukkannapuram",
+    "name_te": "తిరుక్కణ్ణపురం"
+   },
+   {
+    "id": "divya-58",
+    "name_en": "Thirukkannamangai",
+    "name_te": "తిరుక్కణ్ణమంగై"
+   },
+   {
+    "id": "divya-59",
+    "name_en": "Thirunagai (Nagapattinam)",
+    "name_te": "తిరునాగై"
+   },
+   {
+    "id": "divya-60",
+    "name_en": "Thiruvazhundur",
+    "name_te": "తిరువళుందూర్"
+   },
+   {
+    "id": "divya-61",
+    "name_en": "Thirukkazhicheeramavinnagaram (Sirkazhi)",
+    "name_te": "సీర్‌కాళి (తాడాళన్)"
+   },
+   {
+    "id": "divya-62",
+    "name_en": "Thirucchitrakoodam (Chidambaram)",
+    "name_te": "చిదంబరం తిరుచ్చిత్రకూటం"
+   },
+   {
+    "id": "divya-63",
+    "name_en": "Thirukkavalampadi",
+    "name_te": "తిరుక్కవళంపాడి"
+   }
+  ],
+  "missing_ids": [
+   "divya-64",
+   "divya-65",
+   "divya-66",
+   "divya-67",
+   "divya-68",
+   "divya-69",
+   "divya-70",
+   "divya-71",
+   "divya-72",
+   "divya-73",
+   "divya-74",
+   "divya-75",
+   "divya-76",
+   "divya-77",
+   "divya-78",
+   "divya-79",
+   "divya-80",
+   "divya-81",
+   "divya-82",
+   "divya-83",
+   "divya-84",
+   "divya-85",
+   "divya-86",
+   "divya-87",
+   "divya-88",
+   "divya-89",
+   "divya-90",
+   "divya-91",
+   "divya-92",
+   "divya-93",
+   "divya-94",
+   "divya-95",
+   "divya-96",
+   "divya-97",
+   "divya-98",
+   "divya-99",
+   "divya-100",
+   "divya-101",
+   "divya-102",
+   "divya-103",
+   "divya-104",
+   "divya-105",
+   "divya-106",
+   "divya-107",
+   "divya-108"
+  ],
+  "missing_note": "Names of the 45 missing temples are intentionally NOT guessed. Slot ids divya-64..divya-108 are placeholders, not the traditional order.",
+  "needed_from_supervisor": "Per-temple extract (Tamil/English name, locality, deity, region) for the 45 missing, or the full list of 108 from one named source (the TTD PDF is the most canonical), supplied as text/CSV in GitHub.",
+  "traditional_groups_unverified": {
+   "Chola Nadu": 40,
+   "Pandya Nadu": 18,
+   "Malai Nadu": 13,
+   "Tondai Nadu": 22,
+   "Vada Nadu": 11,
+   "Other": 4
+  },
+  "coverage_by_region": {
+   "Chola": {
+    "canonical": 40,
+    "staged": 18,
+    "missing": 22
+   },
+   "Pandya": {
+    "canonical": 18,
+    "staged": 14,
+    "missing": 4
+   },
+   "Tondai": {
+    "canonical": 22,
+    "staged": 7,
+    "missing": 15
+   },
+   "Malai": {
+    "canonical": 13,
+    "staged": 12,
+    "missing": 1
+   },
+   "Nadu": {
+    "canonical": 2,
+    "staged": 1,
+    "missing": 1
+   },
+   "Vada": {
+    "canonical": 11,
+    "staged": 9,
+    "missing": 2
+   },
+   "Celestial": {
+    "canonical": 2,
+    "staged": 2,
+    "missing": 0
+   }
+  },
+  "canonical_counts_source": "Supervisor comment 7561229705 (Chola 40, Pandya 18, Thondai 22, Malai 13, Nadu 2, Vada 11, celestial 2; 106 earthly + 2 celestial)",
+  "reconciliation_notes": [
+   "Region labels on staged records were assigned by the AI agent from memory and may differ from the canonical grouping (e.g. Tirumala, Ahobilam, twin shrines at Kanchipuram, Malai Nadu entries in Kerala/Kanyakumari); each needs checking against the supplied sources.",
+   "Per-region missing counts add up to 45 and assume the staged region labels are right.",
+   "The five supplied sources (cholantours.com, svsk.org, globalpanchang.com, uveda.org, ebooks.tirumala.org PDF) could not be read from this session: outbound access is denied (HTTP 403 at the proxy), and the earlier Wikipedia host request was denied by the owner."
+  ]
+ },
+ "other_gaps": [
+  {
+   "area": "Telangana/AP district directories",
+   "status": "not written",
+   "note": "Owner chat said not required; supervisor 7560956538 asks again. Needs clarification; no accessible source."
+  },
+  {
+   "area": "India/world destinations",
+   "status": "not written",
+   "note": "Owner chat said leave it."
+  },
+  {
+   "area": "Sanatana history/philosophy/festivals depth",
+   "status": "11 overview records only",
+   "needed": "source references"
+  },
+  {
+   "area": "Source coverage",
+   "status": "0 sources fetched",
+   "needed": "reachable official sources or reviewer-supplied lists"
+  },
+  {
+   "area": "Release gate",
+   "status": "open",
+   "needed": "named reviewer + licence option (see REVIEW-AND-LICENCE.md)"
+  }
+ ]
+}
