@@ -81,7 +81,7 @@ function ResumeForm({ initial, isNew, onSave, onCancel }: { initial: HjProfile; 
   const save = async () => {
     const y = yearsFrom(years);
     if (y === "bad") return setMsg({ v: PROBLEMS.bad_years, bad: true });
-    const p: HjProfile = { name: name.trim(), title: title.trim(), town: town.trim(), expected_salary: pay.trim(), experience_years: y, qualification: edu };
+    const p: HjProfile = { ...initial, name: name.trim(), title: title.trim(), town: town.trim(), expected_salary: pay.trim(), experience_years: y, qualification: edu };
     const problem = profileProblem(p, isNew);
     if (problem) return setMsg({ v: PROBLEMS[problem], bad: true });
     setBusy(true);
@@ -207,9 +207,9 @@ export function SeekerSection({ view, me, act, onNeedResume }: { view: SeekerVie
 
 function NeedResume({ onNeedResume }: { onNeedResume?: (() => void) | undefined }) {
   return (
-    <div className="space-y-2 rounded-2xl bg-[#fff3c4] p-3">
+    <div className="space-y-2 rounded-2xl bg-[#e9f2ff] p-3">
       <p className="text-sm font-bold">ముందు రెజ్యూమ్ సేవ్ చేయండి · Save your resume first</p>
-      {onNeedResume && <BigButton role="seeker" v={{ te: "📄 రెజ్యూమ్ (A2.1)", en: "Resume" }} onClick={onNeedResume} />}
+      {onNeedResume && <BigButton role="seeker" v={{ te: "📄 రెజ్యూమ్", en: "Resume" }} onClick={onNeedResume} />}
     </div>
   );
 }
@@ -306,17 +306,17 @@ function PostedRow({ j, act }: { j: PostedJob; act: HireActions }) {
   );
 }
 
-export function HirePage({ me, act }: { me: Me; act: HireActions }) {
+export function HirePage({ me, act, mode = "all" }: { me: Me; act: HireActions; mode?: "all" | "post" | "posted" }) {
   return (
     <div className="space-y-4">
-      <Card role="employer" icon="➕" title={{ te: "ఉద్యోగం పెట్టు", en: "Post a job" }}>
+      {mode !== "posted" && <Card role="employer" icon="➕" title={{ te: "ఉద్యోగం పెట్టు", en: "Post a job" }}>
         <PostForm onPost={act.postJob} />
-      </Card>
-      <Card role="employer" icon="📋" title={{ te: "నా ఉద్యోగాలు", en: "My jobs" }}>
+      </Card>}
+      {mode !== "post" && <Card role="employer" icon="📋" title={{ te: "నా ఉద్యోగాలు", en: "My jobs" }}>
         {(me.posted?.length ?? 0) === 0 ? <p className="text-sm font-bold opacity-70">ఇంకా లేవు · None yet</p> : (
           <ul className="space-y-3">{me.posted!.map((j) => <PostedRow key={j.code} j={j} act={act} />)}</ul>
         )}
-      </Card>
+      </Card>}
     </div>
   );
 }

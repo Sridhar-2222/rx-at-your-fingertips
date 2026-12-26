@@ -72,3 +72,33 @@ export const SCREEN_CHAT: Record<string, string> = {
 /** Screen 01 buttons that open an existing page instead of the chat. Health and travel stay unconnected (paused). */
 export const PAGE_FOR: Record<string, string> = { "దేవాలయాలు": "/temple/space" };
 export function chatWordFor(screenId: string): string | null { return SCREEN_CHAT[screenId] ?? null; }
+
+/** Direct app work: only link to verified backend-backed screens. Existing chat-only functions stay out of this map. */
+const DIRECT_WORK: Readonly<Record<string, string>> = {
+  "03:నా వివరాలు": "/work/hire?role=seeker&view=resume",
+  "04:దగ్గరలో ఉద్యోగాలు": "/work/hire?role=seeker&view=jobs",
+  "05:తయారు చేయండి": "/work/hire?role=seeker&view=resume",
+  "05:సవరించండి": "/work/hire?role=seeker&view=resume",
+  "05:డౌన్‌లోడ్": "/work/hire?role=seeker&view=download",
+  "06:దరఖాస్తులు": "/work/hire?role=seeker&view=applied",
+  "06:షార్ట్‌లిస్ట్": "/work/hire?role=seeker&view=shortlisted",
+  "07:ఉద్యోగ ప్రకటన": "/work/hire?view=post",
+  "07:దరఖాస్తులు": "/work/hire?view=posted",
+  "07:నా ప్రకటనలు": "/work/hire?view=posted",
+  "07:నా సంస్థ": "/business-app?section=settings",
+  "08:ప్రకటించండి": "/work/hire?view=post",
+  "21:వ్యాపార ప్రచారం": "/business-app?section=catalog",
+  "24:వ్యాపార వివరాలు": "/business-app?section=settings",
+  "24:ఉత్పత్తులు": "/business-app?section=catalog",
+  "24:సేవలు": "/business-app?section=catalog",
+  "24:షేర్ చేయండి": "/business-app?section=catalog",
+  "25:అభ్యర్థనలు": "/business-app?section=orders",
+  "27:వ్యాపారం పేరు": "/business-app?section=settings",
+  "27:లోగో": "/business-app?section=settings",
+  "27:ఉత్పత్తులు": "/business-app?section=catalog",
+  "27:సేవలు": "/business-app?section=catalog",
+  "27:సంప్రదింపు": "/business-app?section=settings",
+};
+export function directWorkPath(screen: string, label: string): string | undefined {
+  return DIRECT_WORK[`${screen}:${label}`];
+}
