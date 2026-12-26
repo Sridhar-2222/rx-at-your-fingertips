@@ -53,7 +53,7 @@ Deno.test("hj: unreadable, missing title, cancel, login reply", async () => {
   g.st.set("919000000001", { step: "details" });
   assertStringIncludes((await handleHj(txt("Raju GNM Karimnagar"), "en", g.ops))!, "Which job");
   assertStringIncludes((await handleHj(txt("0"), "en", g.ops))!, "stopped"); assertEquals(g.st.size, 0);
-  assertStringIncludes((await handleHj(txt("JOBS LOGIN ABCDE12345"), "en", g.ops))!, "Logged in");
+  assertStringIncludes((await handleHj(txt("JOBS LOGIN ABCDE12345"), "en", g.ops))!, "Login message received");
 });
 Deno.test("hj: proof kinds and profile clean-up", () => {
   assertEquals(proofKind("Ambulance driver"), "licence"); assertEquals(proofKind("Ward boy"), "id"); assertEquals(proofKind("Pharmacist"), "certificate");

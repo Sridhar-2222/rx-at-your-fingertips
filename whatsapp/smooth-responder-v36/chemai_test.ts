@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { CHEM_AI_ROW, chemistAi, isChemAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
+import { CHEM_AI_ROW, chemistAi as chemistAiNow, isChemAi, rxDesk as chemistAi, wantsChemAi, type ChemAiOps } from "./chemai.ts";
+// v133: CHEMIST opens Bharose Pharma; these tests keep covering the Rx Desk reply (RX / RX DESK, and the rollback).
 import { HOME_ROWS, homeMenu, WORK_ROWS } from "./homemenu.ts";
 import type { ChemShop } from "./chemist.ts";
 
@@ -24,7 +25,7 @@ Deno.test("Hi list shows 👷 work first (v119, owner), 🙋 need a worker (v120
   const te = homeMenu("te")[0]!.list!.rows;
   const en = homeMenu("en")[0]!.list!.rows;
   assertEquals(te[0]!.title, "👷 నాకు పని కావాలి");
-  assertEquals(te[2]!.title, "🙋 పనివారు కావాలి");
+  assertEquals(te[3]!.title, "🙋 పనివారు కావాలి"); // v132: 🏥 Hospital jobs sits right under 🎓 I want a job
   assertEquals(te[1]!.title, "🎓 ఉద్యోగం కావాలి"); // v125: work menu; Chemist AI stays in HOME_ROWS and its words
   assert(!te.some((r) => r.id === CHEM_AI_ROW));
   assert(te.length <= 10 && en.length <= 10);
@@ -79,5 +80,14 @@ Deno.test("rule 00: no medicine, order, bill or patient words in any Chemist AI 
     ...(await chemistAi("9", "en", ops({ linked: false }).x)), ...(await chemistAi("9", "te", ops({ shops: [] }).x)),
   ];
   const all = outs.map((o) => o.text).join("\n");
+  assertEquals(/medicine|tablet|order|bill|prescri|patient|మందు|ఆర్డర్|బిల్|రోగి/i.test(all), false, all);
+});
+
+Deno.test("v133: CHEMIST opens Bharose Pharma alone, never asks for an Rx Desk link", async () => {
+  const o = ops({ shops: [shop("owner")] });
+  const out = await chemistAiNow("9", "en", o.x);
+  assertEquals(out.length, 1);
+  assertEquals(out[0]!.cta!.url, "https://sridhar-2222.github.io/Medical-Store-Final-Complete/app/");
+  const all = out.map((x) => x.text).join("\n") + (await chemistAiNow("9", "te", o.x)).map((x) => x.text).join("\n");
   assertEquals(/medicine|tablet|order|bill|prescri|patient|మందు|ఆర్డర్|బిల్|రోగి/i.test(all), false, all);
 });
