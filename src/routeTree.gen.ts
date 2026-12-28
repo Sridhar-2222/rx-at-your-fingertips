@@ -40,6 +40,7 @@ import { Route as PagesPrivacyRouteImport } from './routes/pages-privacy'
 import { Route as PassengerRouteImport } from './routes/passenger'
 import { Route as PatientRouteImport } from './routes/patient'
 import { Route as PersonalRouteImport } from './routes/personal'
+import { Route as PharmacyPackRouteImport } from './routes/pharmacy-pack'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ResumeEditRouteImport } from './routes/resume-edit'
@@ -72,6 +73,7 @@ import { Route as AuthenticatedCustomerAppRouteImport } from './routes/_authenti
 import { Route as AuthenticatedDailySummaryRouteImport } from './routes/_authenticated/daily-summary'
 import { Route as AuthenticatedDirectoryAdminRouteImport } from './routes/_authenticated/directory-admin'
 import { Route as AuthenticatedExpiryRegisterRouteImport } from './routes/_authenticated/expiry-register'
+import { Route as AuthenticatedExpiryReportRouteImport } from './routes/_authenticated/expiry-report'
 import { Route as AuthenticatedFeaturesRouteImport } from './routes/_authenticated/features'
 import { Route as AuthenticatedGstBooksRouteImport } from './routes/_authenticated/gst-books'
 import { Route as AuthenticatedGstInvoiceRouteImport } from './routes/_authenticated/gst-invoice'
@@ -402,6 +404,11 @@ const PersonalRoute = PersonalRouteImport.update({
   path: '/personal',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PharmacyPackRoute = PharmacyPackRouteImport.update({
+  id: '/pharmacy-pack',
+  path: '/pharmacy-pack',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -571,6 +578,12 @@ const AuthenticatedExpiryRegisterRoute =
   AuthenticatedExpiryRegisterRouteImport.update({
     id: '/expiry-register',
     path: '/expiry-register',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedExpiryReportRoute =
+  AuthenticatedExpiryReportRouteImport.update({
+    id: '/expiry-report',
+    path: '/expiry-report',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedFeaturesRoute = AuthenticatedFeaturesRouteImport.update({
@@ -1534,6 +1547,7 @@ export interface FileRoutesByFullPath {
   '/passenger': typeof PassengerRoute
   '/patient': typeof PatientRoute
   '/personal': typeof PersonalRoute
+  '/pharmacy-pack': typeof PharmacyPackRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume-edit': typeof ResumeEditRoute
@@ -1566,6 +1580,7 @@ export interface FileRoutesByFullPath {
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/expiry-register': typeof AuthenticatedExpiryRegisterRoute
+  '/expiry-report': typeof AuthenticatedExpiryReportRoute
   '/features': typeof AuthenticatedFeaturesRoute
   '/gst-books': typeof AuthenticatedGstBooksRoute
   '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
@@ -1773,6 +1788,7 @@ export interface FileRoutesByTo {
   '/passenger': typeof PassengerRoute
   '/patient': typeof PatientRoute
   '/personal': typeof PersonalRoute
+  '/pharmacy-pack': typeof PharmacyPackRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume-edit': typeof ResumeEditRoute
@@ -1805,6 +1821,7 @@ export interface FileRoutesByTo {
   '/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/expiry-register': typeof AuthenticatedExpiryRegisterRoute
+  '/expiry-report': typeof AuthenticatedExpiryReportRoute
   '/features': typeof AuthenticatedFeaturesRoute
   '/gst-books': typeof AuthenticatedGstBooksRoute
   '/gst-invoice': typeof AuthenticatedGstInvoiceRoute
@@ -2014,6 +2031,7 @@ export interface FileRoutesById {
   '/passenger': typeof PassengerRoute
   '/patient': typeof PatientRoute
   '/personal': typeof PersonalRoute
+  '/pharmacy-pack': typeof PharmacyPackRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume-edit': typeof ResumeEditRoute
@@ -2046,6 +2064,7 @@ export interface FileRoutesById {
   '/_authenticated/daily-summary': typeof AuthenticatedDailySummaryRoute
   '/_authenticated/directory-admin': typeof AuthenticatedDirectoryAdminRoute
   '/_authenticated/expiry-register': typeof AuthenticatedExpiryRegisterRoute
+  '/_authenticated/expiry-report': typeof AuthenticatedExpiryReportRoute
   '/_authenticated/features': typeof AuthenticatedFeaturesRoute
   '/_authenticated/gst-books': typeof AuthenticatedGstBooksRoute
   '/_authenticated/gst-invoice': typeof AuthenticatedGstInvoiceRoute
@@ -2255,6 +2274,7 @@ export interface FileRouteTypes {
     | '/passenger'
     | '/patient'
     | '/personal'
+    | '/pharmacy-pack'
     | '/privacy'
     | '/reset-password'
     | '/resume-edit'
@@ -2287,6 +2307,7 @@ export interface FileRouteTypes {
     | '/daily-summary'
     | '/directory-admin'
     | '/expiry-register'
+    | '/expiry-report'
     | '/features'
     | '/gst-books'
     | '/gst-invoice'
@@ -2494,6 +2515,7 @@ export interface FileRouteTypes {
     | '/passenger'
     | '/patient'
     | '/personal'
+    | '/pharmacy-pack'
     | '/privacy'
     | '/reset-password'
     | '/resume-edit'
@@ -2526,6 +2548,7 @@ export interface FileRouteTypes {
     | '/daily-summary'
     | '/directory-admin'
     | '/expiry-register'
+    | '/expiry-report'
     | '/features'
     | '/gst-books'
     | '/gst-invoice'
@@ -2734,6 +2757,7 @@ export interface FileRouteTypes {
     | '/passenger'
     | '/patient'
     | '/personal'
+    | '/pharmacy-pack'
     | '/privacy'
     | '/reset-password'
     | '/resume-edit'
@@ -2766,6 +2790,7 @@ export interface FileRouteTypes {
     | '/_authenticated/daily-summary'
     | '/_authenticated/directory-admin'
     | '/_authenticated/expiry-register'
+    | '/_authenticated/expiry-report'
     | '/_authenticated/features'
     | '/_authenticated/gst-books'
     | '/_authenticated/gst-invoice'
@@ -2975,6 +3000,7 @@ export interface RootRouteChildren {
   PassengerRoute: typeof PassengerRoute
   PatientRoute: typeof PatientRoute
   PersonalRoute: typeof PersonalRoute
+  PharmacyPackRoute: typeof PharmacyPackRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ResumeEditRoute: typeof ResumeEditRoute
@@ -3286,6 +3312,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pharmacy-pack': {
+      id: '/pharmacy-pack'
+      path: '/pharmacy-pack'
+      fullPath: '/pharmacy-pack'
+      preLoaderRoute: typeof PharmacyPackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -3508,6 +3541,13 @@ declare module '@tanstack/react-router' {
       path: '/expiry-register'
       fullPath: '/expiry-register'
       preLoaderRoute: typeof AuthenticatedExpiryRegisterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/expiry-report': {
+      id: '/_authenticated/expiry-report'
+      path: '/expiry-report'
+      fullPath: '/expiry-report'
+      preLoaderRoute: typeof AuthenticatedExpiryReportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/features': {
@@ -4760,6 +4800,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDailySummaryRoute: typeof AuthenticatedDailySummaryRoute
   AuthenticatedDirectoryAdminRoute: typeof AuthenticatedDirectoryAdminRoute
   AuthenticatedExpiryRegisterRoute: typeof AuthenticatedExpiryRegisterRoute
+  AuthenticatedExpiryReportRoute: typeof AuthenticatedExpiryReportRoute
   AuthenticatedFeaturesRoute: typeof AuthenticatedFeaturesRoute
   AuthenticatedGstBooksRoute: typeof AuthenticatedGstBooksRoute
   AuthenticatedGstInvoiceRoute: typeof AuthenticatedGstInvoiceRoute
@@ -4880,6 +4921,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDailySummaryRoute: AuthenticatedDailySummaryRoute,
   AuthenticatedDirectoryAdminRoute: AuthenticatedDirectoryAdminRoute,
   AuthenticatedExpiryRegisterRoute: AuthenticatedExpiryRegisterRoute,
+  AuthenticatedExpiryReportRoute: AuthenticatedExpiryReportRoute,
   AuthenticatedFeaturesRoute: AuthenticatedFeaturesRoute,
   AuthenticatedGstBooksRoute: AuthenticatedGstBooksRoute,
   AuthenticatedGstInvoiceRoute: AuthenticatedGstInvoiceRoute,
@@ -5014,6 +5056,7 @@ const rootRouteChildren: RootRouteChildren = {
   PassengerRoute: PassengerRoute,
   PatientRoute: PatientRoute,
   PersonalRoute: PersonalRoute,
+  PharmacyPackRoute: PharmacyPackRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ResumeEditRoute: ResumeEditRoute,

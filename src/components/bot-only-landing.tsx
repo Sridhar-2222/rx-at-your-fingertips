@@ -2,23 +2,18 @@
 import { Link } from "@tanstack/react-router";
 import { MessageCircle, Phone } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { LangSelect } from "@/components/lang-select";
 import { FROM_WA_KEY } from "@/lib/wa-go";
 import { botChatWith, botOnlyText as x } from "@/lib/bot-only";
 
 export function BotOnlyLanding({ hiddenPage }: { hiddenPage: boolean }) {
-  const { t, toggle } = useLang();
+  const { t } = useLang();
   return (
     <main className="min-h-screen bg-background px-4 py-6 text-foreground">
       <div className="mx-auto flex max-w-md flex-col gap-5">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-muted-foreground">Fingertip</span>
-          <button
-            type="button"
-            onClick={toggle}
-            className="min-h-10 rounded-full border border-input px-4 text-sm font-semibold"
-          >
-            {t(x.lang)}
-          </button>
+          <LangSelect className="min-h-10 rounded-full border border-input px-4 text-sm font-semibold" />
         </div>
 
         <header className="rounded-3xl bg-gradient-to-br from-[#0f766e] to-[#1d4ed8] p-5 text-white shadow-lg">

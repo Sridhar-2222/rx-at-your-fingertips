@@ -12,7 +12,7 @@ where they stopped before ending. The owner (Sridhar) decides priorities and app
 ## Baton (only one helper changes code at a time)
 | Holder | Since | Task | Branch |
 | --- | --- | --- | --- |
-| — (free) | 26 Nov 2026 | Claude RELEASED (all work merged: #343, #344). ChatGPT/Codex may take it for its lane below. | — |
+| ChatGPT/Codex | 28 Dec 2026 | PR #852 — Jobs & Business integration and CI | codex/jobs-business-direct-app-20261218 |
 
 To take the baton: check the holder above has written "released" in the log below (or 24 h have passed with no log
 entry), then put your name here in the same commit as your first change.
@@ -615,3 +615,5 @@ Helpers merge to `main` on green Checks. Only the owner publishes (Lovable Publi
   - The Pharma QR codes and ?open handling are owned by the Pharma session (Medical-Store-Final-Complete). This session checked them independently.
   - Environment allows sridhar-2222.github.io (owner permitted).
 - 17 Dec 2026 · Claude (Coordinator) · Health Jobs App Links: the 14 Dec signing key's private part was never stored (no GitHub secrets, last APK debug-signed, nothing in Drive), so a new Bharose key was made (PKCS12, alias bharose, SHA-256 FA:33:E0:6A:…:8D:D9:8F, valid to 2057). Health Jobs PR #14 (assetlinks fingerprint) merged and the site published: /.well-known/assetlinks.json now serves the new fingerprint as JSON. Rx PR #845: the Health Jobs APK workflow needs only ANDROID_KEYSTORE_BASE64 + ANDROID_KEYSTORE_PASSWORD. Key note saved privately in the Google Drive of the account used in this chat ("Bharose Android signing key - PRIVATE.txt"); never in the repo or chat. WAITING-OWNER: add the two Actions secrets in GitHub (this session's proxy cannot write them), then the next build is signed; uninstall the old Health Jobs app and install the new APK once.
+
+- 28 Dec 2026 · ChatGPT/Codex · Owner requested applying the consolidated Rx Fingertip Jobs & Business handoff. PR #852 draft had passed app CI and failed database CI because local auth.users lacked phone_confirmed_at. Latest main already fixes the local/staging stub. Synchronizing the draft with main (30 commits, nine disjoint PR paths); no production data, WhatsApp, legacy repo, merge or publish. Next: recheck CI and the owner-locked screen rules; real two-account phone acceptance still required.

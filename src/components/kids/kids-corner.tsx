@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { useLang } from "@/lib/i18n";
+import { LangSelect } from "@/components/lang-select";
 import { dayNo, kidsUi as u, OK_KEY, playedOne, playsLeft, PLAYS_KEY, SHOW_KEY, todayIST, youtubeId, KIDS_SHELF, type Game, type Two } from "@/lib/kids-corner";
 import { listPapers, removePaper } from "@/lib/phone-papers";
 import { hush } from "@/lib/kids-sound";
@@ -35,7 +36,7 @@ const SCREENS: Screen[] = ["home", "riddle", "maths", "draw", "music", "watch", 
 const asScreen = (s: string | undefined): Screen => (SCREENS.includes(s as Screen) ? (s as Screen) : "home");
 
 export function KidsCorner() {
-  const { t, toggle } = useLang();
+  const { t } = useLang();
   const [ready, setReady] = useState(false);
   const [ok, setOk] = useState(false);
   // The open screen lives in the address (?s=), so the phone's Back / Forward step through screens. Moving back or
@@ -119,7 +120,7 @@ export function KidsCorner() {
           <li>🌳 {t(u.gate3)}</li>
         </ul>
         <button type="button" onClick={() => { write(OK_KEY, "yes"); setOk(true); }} className={`${bigBtn} w-full bg-emerald-400 text-emerald-950`}>✅ {t(u.gateYes)}</button>
-        <button type="button" onClick={toggle} className="w-full text-center font-semibold text-primary underline">{t(u.lang)}</button>
+        <LangSelect className="min-h-11 justify-center self-center font-semibold text-primary underline" />
       </div>
     );
 
@@ -130,7 +131,7 @@ export function KidsCorner() {
         {screen === "home"
           ? <h1 className="text-3xl font-extrabold text-sky-900"><span aria-hidden>🎈</span> {t(u.title)}</h1>
           : <button type="button" onClick={back} className="min-h-12 shrink-0 rounded-full bg-white px-5 text-lg font-extrabold text-sky-900 shadow-sm">⬅️ {t(u.back)}</button>}
-        <button type="button" onClick={toggle} className="min-h-10 shrink-0 rounded-full bg-white px-4 text-sm font-bold shadow-sm">{t(u.lang)}</button>
+        <LangSelect className="min-h-10 rounded-full bg-white px-4 text-sm font-bold shadow-sm" />
       </div>
 
       {screen === "home" && (
