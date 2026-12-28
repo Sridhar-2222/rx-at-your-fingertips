@@ -25,7 +25,7 @@ const seekerTitles: Record<SeekerView | "download", { te: string; en: string }> 
 function DownloadResume({ profile, onCreate }: { profile?: HjProfile | undefined; onCreate: () => void }) {
   function download() {
     if (!profile) return;
-    const url = URL.createObjectURL(new Blob(["\\uFEFF", resumeText(profile)], { type: "text/plain;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob(["\uFEFF", resumeText(profile)], { type: "text/plain;charset=utf-8" }));
     const a = document.createElement("a"); a.href = url; a.download = "Bharose-Resume.txt";
     document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }

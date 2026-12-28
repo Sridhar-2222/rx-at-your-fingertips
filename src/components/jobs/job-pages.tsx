@@ -264,7 +264,7 @@ function ApplicantRow({ a, onShortlist }: { a: Applicant; onShortlist: (id: stri
   const p = a.profile ?? {};
   return (
     <li className="rounded-2xl bg-[#f6f1fb] p-3">
-      <p className="font-bold">🔖 {a.code ?? "—"} · {p.name || "—"}{a.verified ? " · ✅" : ""}</p>
+      <p className="font-bold">🔖 {a.code ?? "—"}{status === "shared" && p.name ? ` · ${p.name}` : ""}{a.verified ? " · ✅" : ""}</p>
       <p className="text-sm font-semibold">{p.title || "—"} · 📍 {p.town || "—"}{p.experience_years != null ? ` · ⏳ ${p.experience_years} సం.` : ""}{p.expected_salary ? ` · 💰 ${p.expected_salary}` : ""}</p>
       {p.qualification && <p className="text-sm opacity-80">🎓 {p.qualification}</p>}
       <div className="mt-2">
