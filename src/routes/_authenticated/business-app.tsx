@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
+import { parseBusinessLaunch, type BusinessLaunchSection } from "@/lib/jobs-business-actions";
 import qrcode from "qrcode-generator";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
@@ -23,6 +24,7 @@ import { shelfFor } from "@/lib/phone-papers";
 import { addTag, bizUi as u, businessCustomers, createBusiness, inviteText, joinCode, joinLink, logoFromFile, myBusinesses, removeTag, saveProfile, TAG_CHOICES, waNumber, type Business, type Profile } from "@/lib/biz-app";
 
 export const Route = createFileRoute("/_authenticated/business-app")({
+  validateSearch: parseBusinessLaunch,
   head: () => ({ meta: [{ title: "Fingertip Business" }, { name: "robots", content: "noindex" }] }),
   component: BusinessAppPage,
 });
@@ -32,6 +34,7 @@ type View = "home" | "Bharose Stores" | "customers" | "catalog" | "orders" | "bi
 
 function BusinessAppPage() {
   const { t } = useLang();
+  const { section } = Route.useSearch();
   useAppManifest("/apps/business.webmanifest");
   const list = useQuery({ queryKey: ["biz-app", "mine"], queryFn: myBusinesses });
   const [picked, setPicked] = useState<string | null>(null);
@@ -53,7 +56,7 @@ function BusinessAppPage() {
                 {list.data!.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
             )}
-            <BusinessHome key={biz.id} biz={biz} onAdd={() => setAdding(true)} />
+            <BusinessHome key={`${biz.id}:${section ?? "home"}`} biz={biz} initialSection={section} onAdd={() => setAdding(true)} />
           </>
         )}
       </main>
@@ -76,10 +79,10 @@ function Logo({ biz, size = 56 }: { biz: Pick<Business, "logo" | "name">; size?:
     : <span aria-hidden className="grid shrink-0 place-items-center rounded-xl bg-primary font-bold text-primary-foreground" style={{ width: size, height: size, fontSize: size / 2.4 }}>{biz.name.slice(0, 1).toUpperCase()}</span>;
 }
 
-function BusinessHome({ biz, onAdd }: { biz: Business; onAdd: () => void }) {
+function BusinessHome({ biz, onAdd, initialSection }: { biz: Business; onAdd: () => void; initialSection?: BusinessLaunchSection | undefined }) {
   const { t } = useLang();
-  const [view, setView] = useState<View>("home");
   const manager = biz.role === "owner" || biz.role === "admin";
+  const [view, setView] = useState<View>(initialSection === "settings" && !manager ? "home" : initialSection ?? "home");
   // Five apps, step 3 (owner, 25 Nov 2026): the BharoSearch shop catalogue opens this person's own shop at Edit;
   // without one, the list of shops.
   const myShop = useQuery({ queryKey: ["bs-my-shop"], queryFn: myCatalogue });
