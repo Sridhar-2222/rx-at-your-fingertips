@@ -57,6 +57,8 @@ export const KEPT_SECTIONS = [
   "/chemist-home",
   // 21 Dec 2026 (owner "Join them"): Fingertip AI Store Pharmacy Pack chemist home; it only opens existing chemist screens.
   "/pharmacy-pack",
+  // 31 Dec 2026 (owner): Tech Book, the chemist companion home beside eVitalRx; records stay on the phone.
+  "/tech-book",
   "/hospital-home",
   "/screens",
   "/life",

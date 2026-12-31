@@ -46,6 +46,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ResumeEditRouteImport } from './routes/resume-edit'
 import { Route as ScreensRouteImport } from './routes/screens'
 import { Route as SevaRouteImport } from './routes/seva'
+import { Route as TechBookRouteImport } from './routes/tech-book'
 import { Route as TempleRouteImport } from './routes/temple'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TransportRouteImport } from './routes/transport'
@@ -432,6 +433,11 @@ const ScreensRoute = ScreensRouteImport.update({
 const SevaRoute = SevaRouteImport.update({
   id: '/seva',
   path: '/seva',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TechBookRoute = TechBookRouteImport.update({
+  id: '/tech-book',
+  path: '/tech-book',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TempleRoute = TempleRouteImport.update({
@@ -1553,6 +1559,7 @@ export interface FileRoutesByFullPath {
   '/resume-edit': typeof ResumeEditRoute
   '/screens': typeof ScreensRoute
   '/seva': typeof SevaRoute
+  '/tech-book': typeof TechBookRoute
   '/temple': typeof TempleRoute
   '/terms': typeof TermsRoute
   '/transport': typeof TransportRoute
@@ -1794,6 +1801,7 @@ export interface FileRoutesByTo {
   '/resume-edit': typeof ResumeEditRoute
   '/screens': typeof ScreensRoute
   '/seva': typeof SevaRoute
+  '/tech-book': typeof TechBookRoute
   '/temple': typeof TempleRoute
   '/terms': typeof TermsRoute
   '/transport': typeof TransportRoute
@@ -2037,6 +2045,7 @@ export interface FileRoutesById {
   '/resume-edit': typeof ResumeEditRoute
   '/screens': typeof ScreensRoute
   '/seva': typeof SevaRoute
+  '/tech-book': typeof TechBookRoute
   '/temple': typeof TempleRoute
   '/terms': typeof TermsRoute
   '/transport': typeof TransportRoute
@@ -2280,6 +2289,7 @@ export interface FileRouteTypes {
     | '/resume-edit'
     | '/screens'
     | '/seva'
+    | '/tech-book'
     | '/temple'
     | '/terms'
     | '/transport'
@@ -2521,6 +2531,7 @@ export interface FileRouteTypes {
     | '/resume-edit'
     | '/screens'
     | '/seva'
+    | '/tech-book'
     | '/temple'
     | '/terms'
     | '/transport'
@@ -2763,6 +2774,7 @@ export interface FileRouteTypes {
     | '/resume-edit'
     | '/screens'
     | '/seva'
+    | '/tech-book'
     | '/temple'
     | '/terms'
     | '/transport'
@@ -3006,6 +3018,7 @@ export interface RootRouteChildren {
   ResumeEditRoute: typeof ResumeEditRoute
   ScreensRoute: typeof ScreensRoute
   SevaRoute: typeof SevaRoute
+  TechBookRoute: typeof TechBookRoute
   TempleRoute: typeof TempleRoute
   TermsRoute: typeof TermsRoute
   TransportRoute: typeof TransportRoute
@@ -3352,6 +3365,13 @@ declare module '@tanstack/react-router' {
       path: '/seva'
       fullPath: '/seva'
       preLoaderRoute: typeof SevaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tech-book': {
+      id: '/tech-book'
+      path: '/tech-book'
+      fullPath: '/tech-book'
+      preLoaderRoute: typeof TechBookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/temple': {
@@ -5062,6 +5082,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResumeEditRoute: ResumeEditRoute,
   ScreensRoute: ScreensRoute,
   SevaRoute: SevaRoute,
+  TechBookRoute: TechBookRoute,
   TempleRoute: TempleRoute,
   TermsRoute: TermsRoute,
   TransportRoute: TransportRoute,
