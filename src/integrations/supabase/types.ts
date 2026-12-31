@@ -13534,6 +13534,11 @@ export type Database = {
         }[]
       }
       has_my_pin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      hb_can_enter: { Args: { p_number: string }; Returns: boolean }
+      hb_login_link: {
+        Args: { p_name: string; p_number: string }
+        Returns: string
+      }
       hj_claim_link: { Args: { p_code: string }; Returns: Json }
       hj_claim_login: { Args: { p_code: string }; Returns: Json }
       hj_clean_profile: { Args: { p_profile: Json }; Returns: Json }
