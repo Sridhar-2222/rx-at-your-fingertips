@@ -328,3 +328,9 @@ Not changed: nothing live was altered. Next: owner decisions on ka_members and t
 - Claude's choices, the owner may reverse any: staff can save what they read but only the owner/admin can list or download; files are plain Excel-readable CSV until the owner names an accounting program.
 - Ideas the owner raised the same day, recorded as direction only (nothing built): chemists lose their controls when the yearly subscription lapses (Claude proposed the existing "Premium until" date on the shop, not PINs; patients keep their own accounts); one benefit opened automatically each week per shop; drug-inspector reminders.
 
+## Tech Book beside eVitalRx (owner, 31 Dec 2026)
+- Decision: eVitalRx is the transaction backbone when the chemist uses it (GST billing, sales, batch deduction, purchase CSV, accounting, statutory reports). Rx Fingertip is the companion intelligence and exception layer.
+- Built (phase 1, preview only, not published): /tech-book with Upload documents, Check purchases, Record counter shortage, Expiry actions, Non-moving value and manual (fallback) Sales capture. Records stay on the phone; seeded examples are marked Demo.
+- Not built and not claimed: any eVitalRx connection, CSV import or photo reading. The status card says "Not connected"; its two buttons only say a connection is required.
+- Rule for later: eVitalRx integration only after verified API / CSV specifications are supplied by the owner.
+- Assumptions to confirm: near expiry = within 90 days; non-moving = no sale for 60 days, return or transfer suggested past 90; value = quantity left × the rate typed on the purchase batch (rows without a rate are counted apart, never estimated).
