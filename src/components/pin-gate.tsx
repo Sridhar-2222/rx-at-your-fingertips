@@ -12,7 +12,7 @@ import { useLang } from "@/lib/i18n";
 import { isDeviceAccount } from "@/lib/pilot-session";
 import { SetPin } from "@/components/pin-forms";
 import { backToWhatsApp } from "@/lib/wa-go";
-import { cleanPin, freshSignIn, maskPin, parsePin, parseUnlock, PEEK_MS, pinUi as u, shownKey, unlockKey, type UnlockResult } from "@/lib/my-pin";
+import { PIN_ON_ENTRY, cleanPin, freshSignIn, maskPin, parsePin, parseUnlock, PEEK_MS, pinUi as u, shownKey, unlockKey, type UnlockResult } from "@/lib/my-pin";
 
 const read = (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } };
 const write = (k: string) => { try { sessionStorage.setItem(k, "1"); } catch { /* private mode: asks again next time */ } };
@@ -35,7 +35,7 @@ export function PinGate({ children }: { children: ReactNode }) {
   });
   const own = useQuery({   // has this person made their own PIN?
     queryKey: ["has-own-pin", user?.id],
-    enabled: !!user && !skip,
+    enabled: !!user && !skip && PIN_ON_ENTRY,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("has_my_pin" as never);
       if (error) throw error;
@@ -49,6 +49,8 @@ export function PinGate({ children }: { children: ReactNode }) {
 
   if (!ready) return null;
   if (skip) return <>{children}</>;
+  // PIN screen off on app entry (owner, 21 Dec 2026, lib/my-pin.ts PIN_ON_ENTRY); the masked delivery code bar stays.
+  if (!PIN_ON_ENTRY) return <>{pin.data && <PinBar pin={pin.data} />}{children}</>;
   if (open === null) return null;
   const unlock = () => { write(shownKey(user.id)); write(unlockKey(user.id)); setMakeOwn(false); setOpen(true); };
   if (!open && own.isLoading) return <div className="flex min-h-screen items-center justify-center"><Loader2 className="size-10 animate-spin text-primary" /></div>;

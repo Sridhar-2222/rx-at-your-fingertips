@@ -36,8 +36,8 @@
   --color-mint-foreground: var(--mint-foreground);
   --color-warm: var(--warm);
   --color-warm-foreground: var(--warm-foreground);
-  --font-display: "Fraunces", "Noto Sans Telugu", Georgia, serif;
-  --font-body: "Manrope", "Noto Sans Telugu", sans-serif;
+  --font-display: "Fraunces", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", Georgia, serif;
+  --font-body: "Manrope", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", sans-serif;
 }
 
 :root {

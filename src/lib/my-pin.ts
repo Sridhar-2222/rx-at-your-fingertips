@@ -29,6 +29,11 @@ export const pinUi = {
 /** Security correction (owner, 7 Dec 2026: "exposed authentication PIN"): the PIN is no longer printed on every page.
  *  The bar shows dots; one tap shows the digits for PEEK_MS (the PIN is still the delivery handover code), then hides. */
 export const PEEK_MS = 10_000;
+
+/** Owner, 21 Dec 2026 ("Remove PIN entry", after a lost WhatsApp sign-in left him at the PIN screen): the PIN screen no
+ *  longer shows when the app opens, for anyone. A saved sign-in goes straight in; signed-out people use /auth (email code).
+ *  Saved PINs stay in the database untouched. Set back to true (and publish) to bring the PIN screen back. */
+export const PIN_ON_ENTRY = false;
 export const maskPin = (pin: string) => "•".repeat(pin.length);
 
 export const cleanPin = (v: string) => v.replace(/\D/g, "").slice(0, 4);

@@ -22,6 +22,7 @@ import { BOT_ONLY, pageStays, testerMayOpen } from "@/lib/bot-only";
 import { useTester } from "@/hooks/use-tester";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { BotOnlyLanding } from "../components/bot-only-landing";
+import { ChangeNotes } from "../components/change-notes";
 
 function NotFoundComponent() {
   const { t } = useLang();
@@ -105,7 +106,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
@@ -169,6 +170,8 @@ function RootContent() {
             owner's work screens (/work) instead of the old cards screen. BotOnlyLanding stays in the code for rollback. */}
         {botScreen ? (testerChecking ? null : <Navigate to="/work" replace />) : <Outlet />}
         {!BOT_ONLY && <VoiceAssistant />}
+        {/* Edit button for change notes, only on phones opened once with ?edit=on (owner, 21 Dec 2026). */}
+        <ChangeNotes />
       </LangProvider>
   );
 }
