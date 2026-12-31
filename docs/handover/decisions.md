@@ -327,3 +327,9 @@ Not changed: nothing live was altered. Next: owner decisions on ka_members and t
 - Claude's assumption, to confirm: a shop gives its drug licence number when asking to join and the circle admin checks it before approving (a distributor may sell medicines only to a licensed chemist, as far as Claude knows; the owner should confirm the exact rule).
 - **Later the same day:** "Chemist to distributor, chemist to chemist is universal." "Chemist to patient is with control for one who enable login" ("will hold the pin and create his own circle which could be controlled by him"). Recorded as direction; chemist-to-chemist and any change to the patient side are not built. Open question put to the owner: who holds a patient's PIN.
 
+## Tech Book beside eVitalRx (owner, 31 Dec 2026)
+- Decision: eVitalRx is the transaction backbone when the chemist uses it (GST billing, sales, batch deduction, purchase CSV, accounting, statutory reports). Rx Fingertip is the companion intelligence and exception layer.
+- Built (phase 1, preview only, not published): /tech-book with Upload documents, Check purchases, Record counter shortage, Expiry actions, Non-moving value and manual (fallback) Sales capture. Records stay on the phone; seeded examples are marked Demo.
+- Not built and not claimed: any eVitalRx connection, CSV import or photo reading. The status card says "Not connected"; its two buttons only say a connection is required.
+- Rule for later: eVitalRx integration only after verified API / CSV specifications are supplied by the owner.
+- Assumptions to confirm: near expiry = within 90 days; non-moving = no sale for 60 days, return or transfer suggested past 90; value = quantity left × the rate typed on the purchase batch (rows without a rate are counted apart, never estimated).
