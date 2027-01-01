@@ -515,7 +515,7 @@ export function YatraTalk({
         speech,
         title: "🚩 మీ ఆలయాల గురించి వినండి, మాట్లాడండి",
         onUnknown: (heard) => setAsk({ q: heard, n: Date.now() }),
-        children: <TempleFind ask={ask} />,
+        children: <TempleFind ask={ask} go={go} />,
       }}
     />
   );

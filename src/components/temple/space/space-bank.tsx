@@ -61,24 +61,35 @@ const TempleRow = ({ t, onClick }: { t: BankTemple; onClick: () => void }) => (
   <Row icon="🛕" label={t.te ?? t.n} sub={[t.p, t.st].filter(Boolean).join(" · ")} onClick={onClick} />
 );
 
-/** Top of పుణ్యక్షేత్రాలు: search and the states row. Everything already on that page stays below. */
-export function BankDoor({ go }: { go: (v: View) => void }) {
-  const [q, setQ] = useState("");
+const HITS = 6;
+/** Our own temples for the words in the one search box of పుణ్యక్షేత్రాలు (space-find.tsx): a tap opens the temple page. */
+export function BankHits({ q, go }: { q: string; go: (v: View) => void }) {
+  const [all, setAll] = useState(false);
+  useEffect(() => setAll(false), [q]);
   const on = q.trim().length >= 2;
   const temples = useQuery({ queryKey: ["bank-temples"], queryFn: loadTemples, staleTime: Infinity, enabled: on });
-  const hits = on && temples.data ? findTemples(temples.data, q) : [];
+  if (!on) return null;
+  if (!temples.data) return <Wait q={temples} />;
+  const hits = findTemples(temples.data, q);
+  if (!hits.length) return <Empty t="ఈ పేరుతో గుడి మా జాబితాలో లేదు. కింద AI తో వెతకండి" />;
   return (
-    <section className="mb-2 space-y-2" data-testid="bank-door">
-      <SearchBox value={q} onChange={setQ} placeholder="గుడి పేరు లేదా ఊరు" />
-      {on && !temples.data && <Wait q={temples} />}
-      {on && temples.data && hits.length === 0 && <Empty t="ఈ పేరుతో గుడి దొరకలేదు. రాష్ట్రం, జిల్లా ద్వారా చూడండి" />}
-      {hits.slice(0, 20).map((t) => (
+    <div className="space-y-2" data-testid="bank-hits">
+      {hits.slice(0, all ? hits.length : HITS).map((t) => (
         <TempleRow key={t.id} t={t} onClick={() => openBank(go, { tb: t.id })} />
       ))}
-      <Row icon="🗺" label="రాష్ట్రాల వారీగా ఆలయాలు" sub="రాష్ట్రం › జిల్లా › గుడి" onClick={() => go("tbank")} />
-    </section>
+      {!all && hits.length > HITS && (
+        <button type="button" className={`${SOFT} w-full`} onClick={() => setAll(true)}>
+          మరిన్ని ({num(hits.length - HITS)})
+        </button>
+      )}
+    </div>
   );
 }
+
+/** First row of పుణ్యక్షేత్రాలు: the states. Everything already on that page stays below. */
+export const BankDoor = ({ go }: { go: (v: View) => void }) => (
+  <Row icon="🗺" label="రాష్ట్రాల వారీగా ఆలయాలు" sub="రాష్ట్రం › జిల్లా › గుడి" onClick={() => go("tbank")} />
+);
 
 /** Rows under సనాతన ధర్మం, beside the nine subjects. */
 export const DharmaRows = ({ go }: { go: (v: View) => void }) => (
