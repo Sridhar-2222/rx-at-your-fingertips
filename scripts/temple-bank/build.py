@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Temple data bank for Temple Circles (పుణ్యక్షేత్రాలు, సనాతన ధర్మం). Writes static files only; no database.
+
+  python3 scripts/temple-bank/build.py bank scripts/temple-bank/bank.json      the 155 main temples, their facts, festivals, life lines
+  python3 scripts/temple-bank/build.py state <list.xlsx> "<State name in English>"
+      add or refresh ONE state's big list (sheet "All temples"). No code change is needed: the screens read
+      public/temple-bank/states/index.json. New state or district names get Telugu from names-te.json.
+
+photos.json  one free-licence Wikimedia Commons photo per temple, each looked at by hand, with author and licence.
+links.json   site = the same temple in temple_kb_places (matched by hand), row = its line in a state's big list,
+             so one temple opens one page and is never listed twice.
+"""
+import json, re, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parent.parent / "public" / "temple-bank"
+NAMES = json.loads((HERE / "names-te.json").read_text("utf8"))
+LINKS = json.loads((HERE / "links.json").read_text("utf8"))
+FIXES = json.loads((HERE / "fixes.json").read_text("utf8"))
+PHOTOS = json.loads((HERE / "photos.json").read_text("utf8"))
+MAIN_BY_ROW = {v["row"]: k for k, v in LINKS.items() if "row" in v}
+
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def dump(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", "utf8")
+
+
+def clean(v):
+    s = re.sub(r"\s+", " ", str(v)).strip() if v is not None else ""
+    return "" if s.lower() in ("", "none", "not found", "not given") else s
+
+
+# A line that only points at the working spreadsheet tells a visitor nothing.
+INTERNAL = re.compile(r"Temple_Master|_Bank\b|our (sheet|file)", re.I)
+
+
+# Working notes inside a fact ("month not on page", "…; check") are for us, not for visitors. A "check" note becomes the small mark.
+NOTE = re.compile(r"\s*\((?=[^()]*(?:\bpage\b|from image names|holiday list|\bcheck\b))[^()]*\)", re.I)
+
+
+def tidy(s):
+    """(text without our working notes, True when a note asked for a check)"""
+    hit = NOTE.findall(s)
+    return NOTE.sub("", s).strip(), any(re.search(r"check|another line|from image", h, re.I) for h in hit)
+
+
+def bank(src):
+    d = json.loads(Path(src).read_text("utf8"))
+    temples, facts = [], {}
+    for e in d["e"]:
+        if INTERNAL.search(e["x"]):
+            continue
+        x, doubt = tidy(FIXES.get(f"{e['i']}|{e['b']}|{e['t']}", e["x"]) or "")
+        if not x:
+            continue
+        f = {"b": e["b"], "t": e["t"], "x": x}
+        if e["q"] != "filled" or doubt:
+            f["q"] = e["q"] if e["q"] != "filled" else "check"
+        if e["u"]:
+            f["u"] = e["u"].split()[0]
+        facts.setdefault(e["i"], []).append(f)
+    for t in sorted(d["t"], key=lambda t: t["id"]):
+        r = {k: t[k] for k in ("id", "n", "te", "s", "m") if t[k]}
+        for k in ("p", "d", "k", "t"):
+            v, doubt = tidy(FIXES.get(f"{t['id']}|{k}", t[k]) or "")
+            if v:
+                r[k] = v
+            if doubt and k == "t":
+                r["tq"] = 1
+        if t["c"]:
+            r["c"] = t["c"]
+        r["sl"] = slug(t["s"])
+        r["st"] = NAMES["states"][t["s"]]
+        if "site" in LINKS.get(t["id"], {}):
+            r["site"] = LINKS[t["id"]]["site"]
+        if t["id"] in PHOTOS:
+            r["ph"] = PHOTOS[t["id"]]
+        temples.append(r)
+    dump(OUT / "temples.json", temples)
+    dump(OUT / "facts.json", facts)
+    fest = []
+    for f in d["f"]:
+        n, sure = re.subn(r" \((?:to check|expected)\)", "", f["n"])
+        fest.append({"n": n, "te": NAMES["festivals"][n], "d": f["d"], "w": f["w"], **({"q": "check"} if sure else {})})
+    life = []
+    for e in d["l"]:
+        x = re.sub(r"^Temple examples in the bank: |^Temple beliefs about health found so far \(belief, not advice\): ", "", tidy(e["x"])[0])
+        r = {"t": e["t"], "x": x}
+        if e["t"] == "health temple beliefs":
+            r["x"] = "Temple beliefs, not medical advice: " + x
+        if e["q"] != "filled":
+            r["q"] = e["q"]
+        if e["u"]:
+            r["u"] = e["u"].split()[0]
+        life.append(r)
+    dump(OUT / "dharma.json", {"fest": fest, "life": life})
+    print(len(temples), "temples,", sum(map(len, facts.values())), "facts,", sum("ph" in t for t in temples), "photos")
+
+
+def state(src, name):
+    import openpyxl
+
+    rows = openpyxl.load_workbook(src, read_only=True, data_only=True)["All temples"].iter_rows(values_only=True)
+    h = list(next(rows))
+    block = "Mandal" if "Mandal" in h else "Taluk"
+    ix = [h.index(c) for c in ("District", "Temple_Name_Telugu", "Temple_Name", "Village_Town", block, "Main_Deity_Telugu", "Verification_Status", "Temple_ID")]
+    by = {}
+    for x in rows:
+        if not any(x):
+            continue
+        dist, te, en, town, blk, deity, status, rid = (clean(x[i]) for i in ix)
+        if not (te or en):
+            continue
+        r = [te, en, town, blk if blk != town else "", deity, 1 if status == "Verified" else 0]
+        if rid in MAIN_BY_ROW:
+            r.append(MAIN_BY_ROW[rid])
+        by.setdefault(dist, []).append(r)
+    sl = slug(name)
+    districts = []
+    for dist in sorted(by):
+        by[dist].sort(key=lambda r: (len(r) < 7, -r[5]))  # the famous and the checked ones first, then source order
+        dump(OUT / "states" / sl / f"{slug(dist)}.json", by[dist])
+        districts.append({"sl": slug(dist), "en": dist, "te": NAMES["districts"].get(dist, ""), "n": len(by[dist])})
+    ixf = OUT / "states" / "index.json"
+    index = json.loads(ixf.read_text("utf8")) if ixf.exists() else []
+    index = [s for s in index if s["sl"] != sl]
+    index.append({"sl": sl, "en": name, "te": NAMES["states"].get(name, ""), "n": sum(d["n"] for d in districts), "d": districts})
+    index.sort(key=lambda s: (s["en"] != "Telangana", s["en"] != "Andhra Pradesh", s["en"]))
+    dump(ixf, index)
+    print(name, len(districts), "districts,", index[[s["sl"] for s in index].index(sl)]["n"], "temples, no Telugu name for", [d["en"] for d in districts if not d["te"]])
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "bank":
+        bank(sys.argv[2])
+    elif len(sys.argv) == 4 and sys.argv[1] == "state":
+        state(sys.argv[2], sys.argv[3])
+    else:
+        sys.exit(__doc__)

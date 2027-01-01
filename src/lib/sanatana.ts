@@ -42,7 +42,13 @@ export type View =
   | "astronomy"
   | "panchangam"
   | "kbgroups"
-  | "magudi";
+  | "magudi"
+  | "tbank"
+  | "bpooja"
+  | "bfest"
+  | "bhist"
+  | "bkids"
+  | "blife";
 
 export const VIEWS: View[] = [
   "home",
@@ -82,7 +88,13 @@ export const VIEWS: View[] = [
   "panchangam",
   "kbgroups",
   "magudi",
-];
+  "tbank",
+  "bpooja",
+  "bfest",
+  "bhist",
+  "bkids",
+  "blife",
+]; // the last six: temple data bank (lib/temple-bank.ts, 1 Jan 2027)
 export const viewFrom = (v: string | null): View =>
   (VIEWS as string[]).includes(v ?? "") ? (v as View) : "home";
 
@@ -235,7 +247,7 @@ export function paletteOf(v: View): Palette {
   if (v === "pujari" || v === "pgroup") return PALETTES.pujari;
   if (v === "mahadev") return PALETTES.mahadev;
   if (v === "live" || v === "temples" || v === "sadhana" || v === "gudi" || v === "kshetras" || v === "tgroup" || v === "dgroups" || v === "circles") return PALETTES.darshan;
-  if (v === "daily" || v === "special" || v === "pilgrimage" || v === "yatra" || v === "ygroups" || v === "kbgroups") return PALETTES.programs;
+  if (v === "daily" || v === "special" || v === "pilgrimage" || v === "yatra" || v === "ygroups" || v === "kbgroups" || v === "tbank") return PALETTES.programs;
   if (v === "magudi") return PALETTES.darshan;
   if (
     v === "family" ||
@@ -245,7 +257,8 @@ export function paletteOf(v: View): Palette {
     v === "knowledge" ||
     v === "jeevana" ||
     v === "sanatani" ||
-    v === "dharma" || v === "granthalu" || v === "yoga" || v === "astrology" || v === "palmistry" || v === "vastu" || v === "astronomy" || v === "panchangam"
+    v === "dharma" || v === "granthalu" || v === "yoga" || v === "astrology" || v === "palmistry" || v === "vastu" || v === "astronomy" || v === "panchangam" ||
+    v === "bpooja" || v === "bfest" || v === "bhist" || v === "bkids" || v === "blife"
   )
     return PALETTES.family;
   if (v === "membership" || v === "support") return PALETTES.membership;
@@ -290,6 +303,12 @@ export const TITLES: Record<View, string> = {
   pgroup: "పూజారుల సమూహం",
   kbgroups: "క్షేత్ర సముదాయాలు · మార్గాలు",
   magudi: "మా గుడి – మా దైవం – మా అనుభవాలు",
+  tbank: "ఆలయాలు",
+  bpooja: "నిత్య పూజ",
+  bfest: "పండుగలు 2027",
+  bhist: "ఆలయ చరిత్ర, కథలు",
+  bkids: "పిల్లల కథలు",
+  blife: "జీవన మార్గం",
 };
 
 // ---------- demo page text (EDIT HERE — the owner's one place for demo wording) ----------

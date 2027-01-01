@@ -62,6 +62,7 @@ import { AskTemple } from "./space-ask";
 import { GroupsView } from "./space-groups";
 import { KbView, YatraKinds, YatraTalk } from "./space-kb";
 import { MaGudiView } from "./space-magudi";
+import { BankDoor, BankView, DailyPooja, DharmaRows, Festivals, LifeLines, Stories } from "./space-bank";
 
 const TEMPLE_VIEWS: View[] = [
   "temples",
@@ -386,6 +387,12 @@ export function SpaceScreen() {
               {view === "kshetras" && (
                 <TemplesView pub={pub} go={go} keyId={key} temples={temples.data?.temples ?? []} act={act} initial="national" />
               )}
+              {view === "tbank" && <BankView />}
+              {view === "bpooja" && <DailyPooja />}
+              {view === "bfest" && <Festivals />}
+              {view === "bhist" && <Stories key="hist" tab="hist" go={go} />}
+              {view === "bkids" && <Stories key="kids" tab="kids" go={go} />}
+              {view === "blife" && <LifeLines />}
               {view === "live" && <LiveView pub={pub} go={go} />}
               {view === "sadhana" && <SadhanaView pub={pub} />}
               {view === "seva" && (
@@ -547,6 +554,8 @@ function DoorView({ door, go }: { door: Door; go: (v: View) => void }) {
     "flex min-h-16 w-full items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-left";
   return (
     <ul className="space-y-2" data-testid={`door-list-${door.id}`}>
+      {door.id === "yatra" && <li><BankDoor go={go} /></li>}
+      {door.id === "sanatani" && <li><DharmaRows go={go} /></li>}
       {door.items.map((i) => {
         const body = (
           <>
