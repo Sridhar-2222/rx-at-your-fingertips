@@ -11,6 +11,7 @@ import {
   Table2,
 } from "lucide-react";
 import { SiteShell } from "@/components/site-shell";
+import { PrintPhotoPanel } from "@/components/print-photo-panel";
 import { BackHome, NotMember } from "@/components/task-nav";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { supabase } from "@/integrations/supabase/client";
@@ -461,6 +462,7 @@ function Book({ biz }: { biz: string }) {
             </>
           ))}
       </section>
+      <PrintPhotoPanel />
     </div>
   );
 }
