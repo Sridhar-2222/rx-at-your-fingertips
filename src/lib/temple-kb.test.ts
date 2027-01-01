@@ -18,7 +18,6 @@ import {
   expArgs,
   expProblem,
   mapUrl,
-  photoSearchUrl,
   routeLegs,
   type ExperienceForm,
   type KbPlace,
@@ -57,7 +56,6 @@ describe("temple knowledge links", () => {
     expect(mapUrl(place("c", { lat: 18.1, lng: 79.2, verification: "verified" }))).toContain(
       "query=18.1,79.2",
     );
-    expect(photoSearchUrl(place("a"))).toContain("commons.wikimedia.org");
   });
   test("routes split into legs of four, each next leg starts at the last place", () => {
     const legs = routeLegs(["1", "2", "3", "4", "5", "6"].map((i) => place(i)));

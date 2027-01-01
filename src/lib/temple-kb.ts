@@ -1,8 +1,8 @@
 // Temple Knowledge DB + మా గుడి – మా దైవం – మా అనుభవాలు (CLAUDE, 12 Dec 2026). Database: 20261212233000_temple_knowledge
 // (+ seed 20261212233100, built by scripts/temple-kb-build.ts). Visitors read only rows a central editor checked against a
 // source and published (temple_kb_read); editors read drafts too (temple_kb_edit, device key). Devotee experiences go
-// through temple_exp_do (device key) and are read with temple_exp_feed. Maps, routes and photo searches are links that
-// open Google Maps or Wikimedia Commons by place NAME: we never claim a distance, time or photo we have not checked.
+// through temple_exp_do (device key) and are read with temple_exp_feed. Maps and routes are links that open
+// Google Maps by place NAME: we never claim a distance or time we have not checked. Photos: lib/temple-bank.ts.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -121,7 +121,7 @@ export function kbErr(e: unknown): string {
   return "ఇప్పుడు కుదరలేదు — మళ్ళీ ప్రయత్నించండి";
 }
 
-// ---------- maps, routes, photos (links only) ----------
+// ---------- maps, routes (links only) ----------
 const enc = encodeURIComponent;
 export const placeQuery = (p: Pick<KbPlace, "name_en" | "place_en" | "district_en" | "state_en">) =>
   [p.name_en, p.place_en, p.district_en, p.state_en].filter(Boolean).join(", ");
@@ -131,11 +131,6 @@ export function mapUrl(p: KbPlace): string {
     return `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
   return `https://www.google.com/maps/search/?api=1&query=${enc(placeQuery(p))}`;
 }
-/** Wikimedia Commons photo search: freely licensed photos with their authors. We show none ourselves until a photo,
- *  its licence and its author are checked, so a wrong temple never appears as "the" photo. */
-export const photoSearchUrl = (p: KbPlace) =>
-  `https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=${enc(`${p.name_en} ${p.state_en ?? ""}`.trim())}`;
-
 /** Google Maps URLs take at most 3 stops in between on phones, so a long list becomes legs of up to 4 places: the first leg
  *  starts where the phone is, each next leg starts at the last place of the one before. Order = list order, not optimised;
  *  Google Maps shows the road distance and time itself. Places that are not on a road map (other worlds, rivers) are left out. */
