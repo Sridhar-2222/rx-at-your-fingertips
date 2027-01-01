@@ -1,5 +1,5 @@
 // క్షేత్ర సముదాయాలు · మార్గాలు (Temple Knowledge DB, CLAUDE 12 Dec 2026). Lists (Jyotirlingas, Shakti Peethas, district
-// circuits …) → one list → one place, with Google Maps, a road route in legs and a Wikimedia Commons photo search. Visitors see
+// circuits …) → one list → one place, with Google Maps, a road route in legs and, since 1 Jan 2027, one checked photo and our facts (space-bank.tsx). Visitors see
 // only what a central editor checked against a source and published; editors (temple_space_editors) can switch to "all
 // drafts", check a place against a source and publish it, or hide it again. Rules: lib/temple-kb.ts; the database checks again.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,7 +11,6 @@ import {
   kbErr,
   kbRead,
   mapUrl,
-  photoSearchUrl,
   loadAbout,
   mapSearchUrl,
   placeFromUrl,
@@ -30,6 +29,7 @@ import type { View } from "@/lib/sanatana";
 import { VoiceBar } from "./space-app-tools";
 import { TempleFind } from "./space-find";
 import { GroupPackView, PlacePackView } from "./space-pack";
+import { SiteBank } from "./space-bank";
 import { Card, Empty, FIELD, GO, Row, SOFT } from "./space-ui";
 import { BigButton, ListenButton, SearchBox, ShareButton, useBigText } from "./space-tools";
 
@@ -316,6 +316,7 @@ function PlacePage({
       <button type="button" className={SOFT} onClick={onBack}>
         ‹ వెనక్కి
       </button>
+      {x.entity_type !== "other" && <SiteBank siteId={x.id} part="photo" />}
       <Card>
         <h2 className="text-xl font-bold">{x.name_te}</h2>
         <p className="text-sm opacity-80">{x.name_en}</p>
@@ -355,19 +356,13 @@ function PlacePage({
       </div>
       <PlacePackView id={x.id} />
       {x.entity_type !== "other" && x.state_en && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid gap-2">
           <a className={GO} href={mapUrl(x)} target="_blank" rel="noreferrer">
             🗺 మ్యాప్ / దారి
           </a>
-          <a className={SOFT} href={photoSearchUrl(x)} target="_blank" rel="noreferrer">
-            📷 ఫొటోలు (Commons)
-          </a>
         </div>
       )}
-      <p className="text-xs opacity-75">
-        ఫొటోలు Wikimedia Commons లో ఉచిత లైసెన్స్‌తో, రచయిత పేరుతో ఉంటాయి; సరిచూసిన ఫొటో ఇంకా ఇక్కడ
-        పెట్టలేదు.
-      </p>
+      <SiteBank siteId={x.id} part="facts" />
       {x.groups.length > 0 && (
         <Card>
           <h3 className="font-bold">ఈ క్షేత్రం ఉన్న సముదాయాలు</h3>

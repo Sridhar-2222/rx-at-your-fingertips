@@ -6,6 +6,8 @@ export type HomeStatus = "live" | "planned";
 export type HomeTile = { id: string; te: string; en: string; href: string; status: HomeStatus; sub?: string };
 
 export const CHEMIST_TILES: HomeTile[] = [
+  // 31 Dec 2026 (owner): Tech Book, the companion and exception layer beside eVitalRx billing.
+  { id: "techbook", te: "టెక్ బుక్", en: "Tech Book", href: "/tech-book", status: "live", sub: "Papers · Shortage · Expiry" },
   // 21 Dec 2026 (owner "Join them"): the Fingertip AI Store Pharmacy Pack chemist home.
   { id: "pack", te: "ఫార్మసీ ప్యాక్", en: "Pharmacy Pack", href: "/pharmacy-pack", status: "live", sub: "Stock · Expiry · Shortage · Bills" },
   { id: "customers", te: "కస్టమర్లు", en: "Customers", href: "/rx-desk/patients", status: "live" },

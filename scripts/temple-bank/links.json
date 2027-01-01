@@ -1,0 +1,569 @@
+{
+"TMP0001": {
+"row": "AP-TPT-TIU-008",
+"site": [
+"divya-2"
+]
+},
+"TMP0002": {
+"row": "AP-NDL-SRI-001",
+"site": [
+"jl-mallikarjuna",
+"shakti18-6"
+]
+},
+"TMP0003": {
+"row": "TS-BKG-BHA-001",
+"site": [
+"tk-bhadrachalam"
+]
+},
+"TMP0004": {
+"row": "TS-YDB-YAD-014",
+"site": [
+"tk-yadagirigutta"
+]
+},
+"TMP0005": {
+"row": "TS-RJS-VEM-002",
+"site": [
+"tk-vemulawada"
+]
+},
+"TMP0006": {
+"row": "TS-NRM-BAS-001",
+"site": [
+"tk-basara"
+]
+},
+"TMP0007": {
+"row": "AP-VSP-CHI-004",
+"site": [
+"tk-simhachalam"
+]
+},
+"TMP0008": {
+"row": "AP-NTR-VIA-015",
+"site": [
+"tk-kanaka-durga"
+]
+},
+"TMP0009": {
+"row": "AP-TPT-SRI-012",
+"site": [
+"panchabhuta-4"
+]
+},
+"TMP0010": {
+"row": "TS-JGL-MAI-001",
+"site": [
+"tk-kondagattu"
+]
+},
+"TMP0011": {
+"site": [
+"jl-somnath"
+]
+},
+"TMP0012": {
+"site": [
+"jl-mahakaleshwar"
+]
+},
+"TMP0013": {
+"site": [
+"jl-omkareshwar"
+]
+},
+"TMP0014": {
+"site": [
+"jl-kedarnath"
+]
+},
+"TMP0015": {
+"row": "MH-PUN-KHE-012",
+"site": [
+"jl-bhimashankar"
+]
+},
+"TMP0016": {
+"site": [
+"jl-kashi"
+]
+},
+"TMP0017": {
+"row": "MH-NSK-TRI-005",
+"site": [
+"jl-trimbakeshwar"
+]
+},
+"TMP0018": {
+"site": [
+"jl-vaidyanath"
+]
+},
+"TMP0019": {
+"site": [
+"jl-nageshwar"
+]
+},
+"TMP0020": {
+"row": "TN-RAM-RAM-032",
+"site": [
+"jl-rameshwaram"
+]
+},
+"TMP0021": {
+"row": "MH-CSN-KHU-004",
+"site": [
+"jl-grishneshwar"
+]
+},
+"TMP0022": {
+"site": [
+"chardham-1"
+]
+},
+"TMP0023": {
+"site": [
+"chardham-2"
+]
+},
+"TMP0024": {
+"site": [
+"temple-puri-jagannatha"
+]
+},
+"TMP0025": {
+"row": "TN-KAC-KAN-019",
+"site": [
+"shakti18-2"
+]
+},
+"TMP0026": {
+"row": "KA-MYS-MYS-078",
+"site": [
+"shakti18-4"
+]
+},
+"TMP0027": {
+"row": "TS-JGD-ALA-004",
+"site": [
+"shakti18-5"
+]
+},
+"TMP0028": {
+"row": "MH-KOL-KAR-003",
+"site": [
+"shakti18-7"
+]
+},
+"TMP0029": {
+"site": [
+"shakti18-13"
+]
+},
+"TMP0030": {
+"site": [
+"shakti18-17"
+]
+},
+"TMP0031": {
+"row": "AP-KNS-RAM-002",
+"site": [
+"pancharama-2",
+"shakti18-12"
+]
+},
+"TMP0032": {
+"row": "AP-KKD-PIT-004",
+"site": [
+"shakti18-10"
+]
+},
+"TMP0033": {
+"site": [
+"shakti18-15"
+]
+},
+"TMP0034": {
+"site": [
+"shakti18-11",
+"shakti51-48"
+]
+},
+"TMP0035": {
+"row": "TN-KAC-KAN-015",
+"site": [
+"panchabhuta-1"
+]
+},
+"TMP0036": {
+"row": "TN-TAN-THI-035",
+"site": [
+"panchabhuta-3"
+]
+},
+"TMP0037": {
+"row": "TN-TIC-UNK-186",
+"site": [
+"panchabhuta-2"
+]
+},
+"TMP0038": {
+"row": "TN-CUD-CHI-011",
+"site": [
+"panchabhuta-5"
+]
+},
+"TMP0039": {
+"row": "MH-PUN-BAR-001",
+"site": [
+"ashtavinayak-1"
+]
+},
+"TMP0040": {
+"row": "MH-AHN-KAR-006",
+"site": [
+"ashtavinayak-2"
+]
+},
+"TMP0041": {
+"row": "MH-RGD-SUD-003",
+"site": [
+"ashtavinayak-3"
+]
+},
+"TMP0042": {
+"row": "MH-RGD-KHA-002",
+"site": [
+"ashtavinayak-4"
+]
+},
+"TMP0043": {
+"row": "MH-PUN-HAV-022",
+"site": [
+"ashtavinayak-5"
+]
+},
+"TMP0044": {
+"row": "MH-PUN-JUN-007",
+"site": [
+"ashtavinayak-6"
+]
+},
+"TMP0045": {
+"row": "MH-PUN-JUN-010",
+"site": [
+"ashtavinayak-7"
+]
+},
+"TMP0046": {
+"row": "MH-PUN-SHI-004",
+"site": [
+"ashtavinayak-8"
+]
+},
+"TMP0047": {
+"row": "TS-JGL-DHA-002",
+"site": [
+"tk-dharmapuri"
+]
+},
+"TMP0048": {
+"row": "TS-MLG-VEN-001",
+"site": [
+"tk-ramappa"
+]
+},
+"TMP0049": {
+"row": "AP-KNL-MAN-014",
+"site": [
+"seed-mantralayam"
+]
+},
+"TMP0050": {
+"row": "AP-NDL-ALL-001",
+"site": [
+"divya-6"
+]
+},
+"TMP0051": {
+"row": "AP-SSS-LEP-015",
+"site": [
+"tk-lepakshi"
+]
+},
+"TMP0052": {
+"site": [
+"tk-mahanandi"
+]
+},
+"TMP0053": {
+"row": "TN-TIC-UNK-123",
+"site": [
+"divya-1"
+]
+},
+"TMP0054": {
+"row": "TN-KAC-UNK-025",
+"site": [
+"divya-4"
+]
+},
+"TMP0055": {
+"row": "KL-TVM-01",
+"site": [
+"divya-7"
+]
+},
+"TMP0056": {
+"row": "TN-VIR-UNK-045",
+"site": [
+"divya-9"
+]
+},
+"TMP0057": {
+"site": [
+"saptapuri-1"
+]
+},
+"TMP0058": {
+"site": [
+"saptapuri-2"
+]
+},
+"TMP0059": {
+"site": [
+"seed-har-ki-pauri"
+]
+},
+"TMP0060": {
+"site": [
+"seed-prayagraj"
+]
+},
+"TMP0061": {
+"row": "KL-PTA-RAN-023",
+"site": [
+"seed-sabarimala"
+]
+},
+"TMP0062": {
+"row": "KL-TSR-01"
+},
+"TMP0063": {
+"row": "KL-TVM-02"
+},
+"TMP0064": {
+"row": "KL-EKM-01"
+},
+"TMP0065": {
+"row": "KA-UDP-UDU-122"
+},
+"TMP0066": {
+"row": "KA-DKA-KAD-003"
+},
+"TMP0067": {
+"row": "KA-DKA-BEL-009"
+},
+"TMP0068": {
+"row": "KA-UDP-BYN-004"
+},
+"TMP0069": {
+"row": "TN-CHN-UNK-458",
+"site": [
+"divya-5"
+]
+},
+"TMP0070": {
+"row": "KL-PTA-02",
+"site": [
+"divya-32"
+]
+},
+"TMP0071": {
+"row": "TN-MAD-MAD-021",
+"site": [
+"tk-madurai-meenakshi",
+"shakti51-20"
+]
+},
+"TMP0073": {
+"site": [
+"shakti51-26"
+]
+},
+"TMP0077": {
+"site": [
+"seed-pushkar"
+]
+},
+"TMP0081": {
+"site": [
+"seed-dakshineswar"
+]
+},
+"TMP0082": {
+"site": [
+"shakti51-6"
+]
+},
+"TMP0089": {
+"site": [
+"shakti51-39"
+]
+},
+"TMP0090": {
+"site": [
+"seed-vaishno-devi--katra"
+]
+},
+"TMP0091": {
+"site": [
+"shakti51-41"
+]
+},
+"TMP0094": {
+"site": [
+"shakti18-16",
+"seed-mangla-gauri"
+]
+},
+"TMP0095": {
+"row": "MH-NND-MAH-002",
+"site": [
+"shakti18-8",
+"shakti51-22"
+]
+},
+"TMP0096": {
+"site": [
+"shakti51-13"
+]
+},
+"TMP0105": {
+"row": "MH-SLP-PAN-004"
+},
+"TMP0106": {
+"row": "MH-DHR-TUL-002"
+},
+"TMP0111": {
+"site": [
+"seed-chitrakoot"
+]
+},
+"TMP0112": {
+"row": "TN-THA-THA-044"
+},
+"TMP0113": {
+"row": "TN-THA-KUM-016"
+},
+"TMP0114": {
+"row": "TN-KAY-UNK-146",
+"site": [
+"shakti51-19"
+]
+},
+"TMP0115": {
+"row": "AP-KKD-SAN-001",
+"site": [
+"tk-annavaram"
+]
+},
+"TMP0116": {
+"row": "AP-CTR-IRA-002",
+"site": [
+"tk-kanipakam"
+]
+},
+"TMP0117": {
+"row": "TN-TAL-UNK-342",
+"site": [
+"tk-tiruttani"
+]
+},
+"TMP0118": {
+"row": "TN-MAD-UNK-173",
+"site": [
+"tk-thiruparankundram"
+]
+},
+"TMP0119": {
+"row": "TN-DIN-PAL-034",
+"site": [
+"tk-palani"
+]
+},
+"TMP0120": {
+"row": "TN-THO-UNK-258",
+"site": [
+"tk-tiruchendur"
+]
+},
+"TMP0121": {
+"row": "TN-THA-KUM-203",
+"site": [
+"tk-swamimalai"
+]
+},
+"TMP0122": {
+"row": "TN-MAD-UNK-008",
+"site": [
+"tk-pazhamudircholai"
+]
+},
+"TMP0123": {
+"site": [
+"seed-alopi-devi",
+"shakti18-14"
+]
+},
+"TMP0124": {
+"site": [
+"shakti18-18"
+]
+},
+"TMP0125": {
+"site": [
+"shakti18-1"
+]
+},
+"TMP0126": {
+"row": "AP-SKL-SRI-001",
+"site": [
+"tk-arasavalli"
+]
+},
+"TMP0133": {
+"site": [
+"shakti18-3",
+"shakti51-50"
+]
+},
+"TMP0143": {
+"site": [
+"shakti51-5"
+]
+},
+"TMP0147": {
+"site": [
+"chotachar-2"
+]
+},
+"TMP0148": {
+"site": [
+"chotachar-1"
+]
+},
+"TMP0150": {
+"site": [
+"divya-23"
+]
+},
+"TMP0155": {
+"site": [
+"shakti51-38"
+]
+}
+}
