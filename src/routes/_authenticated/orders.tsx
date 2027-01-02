@@ -8,9 +8,11 @@ import { tradeExportUi } from "@/lib/trade-export-content";
 import { SiteShell } from "@/components/site-shell";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { BackHome, NotMember } from "@/components/task-nav";
+import { OrderAlertButton } from "@/components/order-alert-button";
 import { SayList } from "@/components/say-list";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
+import { tellTrade } from "@/lib/tell-trade";
 import { BillInfo, LedgerSection } from "@/components/bills-ledger";
 import { PriceAndBill, ReceiveOrder, ReceivedInfo, type FulfilItem } from "@/components/order-fulfilment";
 import { AcceptInvite, InvitePanel, ReturnsSection } from "@/components/returns-invites";
@@ -83,14 +85,6 @@ function errMsg(t: (x: { en: string; te: string }) => string, e: unknown, fallba
   const m = (e as { message?: string })?.message ?? "";
   const k = Object.keys(rpcErrText).find((key) => m.includes(key));
   return t((k && rpcErrText[k]) || fallback);
-}
-
-/** The other side gets our own phone alert (no medicines); a failed alert never blocks the order. */
-async function tellOther(body: Record<string, string>) {
-  try {
-    const { data } = await supabase.auth.getSession();
-    await fetch("/api/push-trade-order", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token ?? ""}` }, body: JSON.stringify(body) });
-  } catch { /* they still see it in the app */ }
 }
 
 function OrdersPage() {
@@ -252,6 +246,7 @@ function ChemistView({ shop, task }: { shop: Shop; task: OrderTask }) {
     <div className="space-y-5">
       {links.isLoading && <Loading />}
       {links.error && <LoadFailed onRetry={() => links.refetch()} />}
+      {(task === "new" || task === "orders") && <OrderAlertButton />}
       {task === "new" && !links.isLoading && !links.error && <>
         <NewOrder biz={biz} active={active} />
         {active.length === 0 && <Link to="/orders" search={{ task: "partners" }} className={btn + " flex items-center justify-center"}>{t(ORDER_TASKS.partners)}</Link>}
@@ -348,7 +343,7 @@ function NewOrder({ biz, active }: { biz: string; active: LinkRow[] }) {
       setMsg({ ok: true, text: t(orUi.sent) });
       setLines([{ product_name: "", qty: "" }]); setActiveLine(null); setNote(""); setReqId(crypto.randomUUID());
       qc.invalidateQueries({ queryKey: ["orders", biz] });
-      void tellOther({ chemist: biz, distributor: distId });
+      void tellTrade({ chemist: biz, distributor: distId });
     },
     onError: (e) => setMsg({ ok: false, text: errMsg(t, e, orUi.sendFailed) }),
   });
@@ -669,7 +664,7 @@ function IncomingOrder({ o, from, biz }: { o: Order; from: string; biz: string }
       const { error } = await supabase.rpc("respond_order", { p_order: o.id, p_reject: reject, p_items: parsed.map((p) => ({ id: p.id, confirmed_qty: p.confirmed })) });
       if (error) throw error;
     },
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ["orders", biz] }); void tellOther({ order: o.id }); },
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ["orders", biz] }); void tellTrade({ order: o.id }); },
     onError: (e) => setErr(errMsg(t, e, orUi.sendFailed)),
   });
   return (

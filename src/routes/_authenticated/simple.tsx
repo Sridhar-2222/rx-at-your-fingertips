@@ -7,12 +7,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, ClipboardList, Loader2 } from "lucide-react";
 import { LoadFailed } from "@/components/net-status";
 import { BackHome, NotMember } from "@/components/task-nav";
+import { OrderAlertButton } from "@/components/order-alert-button";
 import { SiteShell } from "@/components/site-shell";
 import { HandoverCheck, HandoverShow, useHandoverDone } from "@/components/handover-code";
 import { useMyShops } from "@/hooks/use-my-shops";
 import { useSession } from "@/hooks/use-session";
 import { useLang } from "@/lib/i18n";
 import { shareText } from "@/lib/share-text";
+import { tellTrade } from "@/lib/tell-trade";
 import { supabase } from "@/integrations/supabase/client";
 import { compressImage, PHOTO } from "@/lib/image-compress";
 import { clearPending, keepPending, loadPending, type PendingShortage } from "@/lib/simple-store";
@@ -249,6 +251,7 @@ function Simple({ shop, user }: { shop: string; user: string }) {
       )}
 
       {links.data && <LinkDistributor shop={shop} first={!links.data.length} onLinked={() => void links.refetch()} />}
+      <OrderAlertButton />
       <MyOrders shop={shop} />
       <Link to="/pharmacy" className="block py-4 text-center text-base text-muted-foreground underline">{t(u.more)}</Link>
     </>
@@ -395,7 +398,7 @@ function IncomingOrder({ order, shop, onDone }: {
       const { error } = await supabase.rpc("respond_order", { p_order: order.id, p_reject: false, p_items: answerItems(order.items, off, qty) });
       if (error) throw error;
     },
-    onSuccess: () => { onDone({ tone: "ok", text: t(u.orderConfirmed) }); void qc.invalidateQueries({ queryKey: ["simple-dist-orders", shop] }); },
+    onSuccess: () => { onDone({ tone: "ok", text: t(u.orderConfirmed) }); void qc.invalidateQueries({ queryKey: ["simple-dist-orders", shop] }); void tellTrade({ order: order.id }); },
     onError: () => onDone({ tone: "bad", text: t(u.confirmFailed) }),
   });
   const toggle = (id: string, unavailable: boolean) => setOff((s) => { const n = new Set(s); if (unavailable) n.add(id); else n.delete(id); return n; });
