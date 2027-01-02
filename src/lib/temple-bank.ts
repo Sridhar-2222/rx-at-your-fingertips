@@ -30,10 +30,13 @@ export type BankFest = { n: string; te: string; d: string; w: string[]; q?: "che
 export type BankLife = Omit<BankFact, "b">;
 export type BankDistrict = { sl: string; en: string; te: string; n: number };
 export type BankState = { sl: string; en: string; te: string; n: number; d: BankDistrict[] };
-/** [Telugu name, English name, town, mandal or taluk, god in Telugu, check, main temple id when it has its own page, reach, types]
+/** [Telugu name, English name, town, mandal or taluk, god in Telugu, check, main temple id when it has its own page, reach, types, place]
  *  check 1 verified, 2 cross-checked, 0 pending, 3 doubtful · reach: known across 1 the nation, 2 state, 3 district, 4 city,
- *  5 village; none: not marked. A place known across India is also known in its own district, city and village. */
-export type BankRow = [string, string, string, string, string, 0 | 1 | 2 | 3, string?, (0 | 1 | 2 | 3 | 4 | 5)?, number?];
+ *  5 village; none: not marked. A place known across India is also known in its own district, city and village.
+ *  place "City;other spelling", when the town alone does not say it: Rekurthi is in Karimnagar. */
+export type BankRow = [string, string, string, string, string, 0 | 1 | 2 | 3, string?, (0 | 1 | 2 | 3 | 4 | 5)?, number?, string?];
+/** A city or town over two or more districts: its name, how many temples, its districts. By state. */
+export type Cities = Record<string, [string, number, string[]][]>;
 /** Popular in the whole district, not only in its own city or village. */
 export const inDistrict = (r: BankRow) => !!r[7] && r[7] <= 3;
 /** A popular place with its state and district. */
@@ -78,6 +81,7 @@ export const loadDharma = () => get<{ fest: BankFest[]; life: BankLife[] }>("dha
 export const loadStates = () => get<BankState[]>("states/index");
 export const loadPopular = () => get<Popular[]>("find/popular");
 export const loadOld = () => get<OldDistricts>("states/old");
+export const loadCities = () => get<Cities>("states/cities");
 export const loadDistrict = (state: string, district: string) =>
   get<BankRow[]>(`states/${state}/${district}`);
 

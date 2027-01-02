@@ -26,7 +26,7 @@ for (const s of read<BankState[]>("states/index"))
       ...rows.filter((r) => r[7] === 1 || r[7] === 2).map((r) => ({ st: s.sl, d: x.sl, r })),
     );
     for (const r of rows) {
-      for (const w of nameWords(`${r[0]} ${r[1]} ${r[2]} ${r[3]}`)) {
+      for (const w of nameWords(`${r[0]} ${r[1]} ${r[2]} ${r[3]} ${r[9] ?? ""}`)) {
         const key = w.slice(0, 2);
         const f = files.get(key) ?? files.set(key, Object.create(null) as FindFile).get(key)!;
         (f[w] ??= []).push(id - (last.get(w) ?? 0));

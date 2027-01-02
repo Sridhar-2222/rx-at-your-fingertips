@@ -15,6 +15,7 @@ import {
 } from "@/lib/temple-find";
 import {
   inDistrict,
+  loadCities,
   loadDistrict,
   loadOld,
   loadPopular,
@@ -36,7 +37,7 @@ import {
   type Place,
   type Scope,
 } from "@/lib/temple-search";
-import { townKey } from "@/lib/temple-town";
+import { townKey, wideCity } from "@/lib/temple-town";
 import type { View } from "@/lib/sanatana";
 import {
   BankLine,
@@ -82,10 +83,10 @@ const useOld = () => useQuery({ queryKey: ["bank-old"], queryFn: loadOld, staleT
 const oldOf = (old: OldDistricts | undefined, scope: Scope) =>
   old?.[scope.st ?? ""]?.find((o) => o.sl === scope.old);
 
-/** Every line of my district, today's or old. */
-function useMine(scope: Scope, old: OldDistricts | undefined) {
+/** Every line of my district, today's or old; for a city that runs over more districts, of all of them. */
+function useMine(scope: Scope, old: OldDistricts | undefined, wide: string[] = []) {
   const o = oldOf(old, scope);
-  const from = scope.d ? [scope.d] : o ? Object.keys(o.d) : [];
+  const from = scope.d ? [...new Set([scope.d, ...wide])] : o ? Object.keys(o.d) : [];
   const lists = useQueries({
     queries: from.map((d) => ({
       queryKey: ["bank-district", scope.st, d],
@@ -160,7 +161,14 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
   const words = useDeferredValue(q.trim());
   const scope: Scope = where === "i" || !place ? {} : where === "s" ? { st: place.st } : mine;
   // My town needs one of today's districts: its name is looked up in that district's list.
-  const near = useMine(where === "v" && mine.d ? mine : {}, old.data);
+  const cities = useQuery({
+    queryKey: ["bank-cities"],
+    queryFn: loadCities,
+    staleTime: Infinity,
+    enabled: where === "v",
+  });
+  const wide = wideCity(cities.data, mine.st, place?.v);
+  const near = useMine(where === "v" && mine.d ? mine : {}, old.data, edit ? [] : wide?.d);
   const city = cityOf(mine, states.data ?? []);
   const toDistrict = () => choose("d");
 
@@ -206,6 +214,8 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
             key={`${mine.st}/${mine.d}`}
             mine={near}
             city={city}
+            cities={cities.data}
+            st={mine.st}
             onPick={(t) => {
               save({ st: mine.st!, d: mine.d!, v: t.k, vn: t.name });
               setEdit(false);
@@ -226,7 +236,7 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
               place={place}
               scope={mine}
               states={states.data ?? []}
-              mine={near}
+              mine={{ ...near, wait: near.wait ?? (cities.isPending ? cities : undefined) }}
               city={city && townKey(city)}
               q={words.length >= 2 ? words : ""}
               go={go}

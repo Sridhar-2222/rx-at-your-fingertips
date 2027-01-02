@@ -11,13 +11,16 @@ photos.json  one free-licence Wikimedia Commons photo per temple, each looked at
 links.json   site = the same temple in temple_kb_places (matched by hand), row = its line in a state's big list,
              so one temple opens one page and is never listed twice.
 
-One line in a state's list: [Telugu name, English name, town, block, deity in Telugu, check, main temple id, reach, types].
+One line in a state's list: [Telugu name, English name, town, block, deity in Telugu, check, main temple id, reach, types, place].
 Empty ones at the end are left out.
   check  1 verified, 2 cross-checked (two sources that do not copy each other), 0 pending, 3 doubtful    column Check_Status
   reach  1 people come from across India, 2 from the state, 3 from the district,
          4 the city, 5 the village; none: not marked     column Widest_Reach
   types  sum of the TYPES below                          columns Worship_Category, Second_Category, Kind_of_Place, Local_Shrine
+  place  "City or village;other spelling;other spelling", only when the town alone does not say it: Rekurthi is in Karimnagar
+         columns Place_Name, Other_Names_or_Spellings
 Lines run: main temples, then by reach, then verified, cross-checked, pending, doubtful; the search files count on it.
+A city or town that runs over two or more districts (Hyderabad) goes to states/cities.json: [name, temples, districts].
 Old district of Telangana and Andhra (column Old_District) goes to states/old.json, as line numbers of each district list.
 """
 import json, re, sys
@@ -137,7 +140,7 @@ def state(src, name):
     for r in rows:
         if r["Main_Deity"] and r["Main_Deity_Telugu"]:
             said[r["Main_Deity"]][r["Main_Deity_Telugu"]] += 1
-    by = {}
+    by, cities, towns = {}, defaultdict(Counter), defaultdict(set)
     for x in rows:
         te, en, town, blk, dist = x["Temple_Name_Telugu"], x["Temple_Name"], x["Village_Town"], x[block], x["District"]
         if not (te or en):
@@ -147,6 +150,12 @@ def state(src, name):
         kinds = {x.get("Worship_Category"), x.get("Second_Category"), x.get("Kind_of_Place"), "jatara" if x.get("Local_Shrine") else ""}
         r = [te, en, town, blk if blk != town else "", deity, CHECK.get(x.get("Check_Status") or x["Verification_Status"], 0)]
         r += [MAIN_BY_ROW.get(x["Temple_ID"], ""), REACH.get(x.get("Widest_Reach"), 0), sum(1 << i for i, t in enumerate(TYPES) if kinds & set(t))]
+        names = [n for n in [x.get("Place_Name", ""), *re.split(r"\s*;\s*", x.get("Other_Names_or_Spellings", ""))] if n]
+        r += ["" if names in ([], [town]) else ";".join(names)]
+        if x.get("Place_Name"):
+            cities[x["Place_Name"]][slug(dist)] += 1
+            if x["City_or_Town"]:
+                towns[x["City_or_Town"]].add(slug(dist))
         by.setdefault(dist, []).append((r, x.get("Old_District", "")))
     sl = slug(name)
     districts, old = [], {}
@@ -168,6 +177,10 @@ def state(src, name):
     index.append({"sl": sl, "en": name, "te": NAMES["states"].get(name, ""), "n": sum(d["n"] for d in districts), "d": districts})
     index.sort(key=lambda s: (s["en"] != "Telangana", s["en"] != "Andhra Pradesh", s["en"]))
     dump(ixf, index)
+    wide = [[c, sum(cities[c][d] for d in ds), sorted(ds)] for c, ds in sorted(towns.items()) if len(ds) > 1]
+    if wide:
+        f = OUT / "states" / "cities.json"
+        dump(f, {**(json.loads(f.read_text("utf8")) if f.exists() else {}), sl: wide})
     if old:  # 0 = every line of that district
         full = {slug(d): d for d in by}
         f = OUT / "states" / "old.json"

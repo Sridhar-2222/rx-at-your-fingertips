@@ -1,17 +1,17 @@
 // నా ఊరు (owner, 2 Jan 2027: popularity "city wise, village wise, district wise, not alone nation wise or state wise").
 // One place inside a district: a town, a village, or the town that a mandal or taluk is named after. Names come from the town and
-// mandal of each line and meet in one plain spelling, so Choppadandi, చొప్పదండి and Chopadandi are one place. No extra files: the
-// district's own list has everything.
-import type { BankRow } from "./temple-bank";
+// mandal of each line, and from its checked city or village when the sheet has one (Rekurthi is in Karimnagar). They meet in one
+// plain spelling, so Choppadandi, చొప్పదండి and Chopadandi are one place.
+import type { BankRow, Cities } from "./temple-bank";
 import { nameWords, plain } from "./temple-search";
 
-/** n = places of worship there, rest = the others in the mandal or taluk of the same name. */
-export type Town = { k: string; name: string; n: number; rest: number };
+/** n = places of worship there, rest = the others in the mandal or taluk of the same name, also = other spellings. */
+export type Town = { k: string; name: string; n: number; rest: number; also?: string[] };
 
 /** One spelling for the whole name: Jubli Nagar = Jublinagar, Kothapally = Kothapalle. */
 export const townKey = (s: string) => plain(s).join("").replace(/e$/, "i");
 const ROAD =
-  /\d|\b(road|rd|marg|street|lane|opp|near|behind|beside|highway|ward|station|unnamed|line)\b/i;
+  /\d|\b(road|rd|marg|street|lane|opp|near|behind|beside|highway|ward|railway|unnamed|line)\b/i;
 /** "Krishna Colony, Harihar Ganj, Fatehpur" is in all three. House numbers and roads are not places. */
 export const townNames = (s: string) =>
   s
@@ -22,16 +22,28 @@ export const townNames = (s: string) =>
 
 /** Districts that are one city: the city's name means all of it. */
 export const ONE_CITY = new Set([
-  "telangana/hyderabad",
   "tamil-nadu/chennai",
   "west-bengal/kolkata",
   "maharashtra/mumbai-city",
   "maharashtra/mumbai-suburban",
 ]);
 
+/** The checked city or village of a line, its other spellings, and every name that the line is in. */
+function placesOf(r: BankRow) {
+  const [own = "", ...also] = (r[9] ?? "").split(";").map((x) => x.trim());
+  const skip = new Set(also.map(townKey));
+  const names = new Map(
+    townNames(r[2])
+      .map((x) => [townKey(x), x] as const)
+      .filter(([k]) => !skip.has(k)),
+  );
+  if (own) names.set(townKey(own), own);
+  return { own, also: [...skip], names };
+}
+
 /** 1 in this town or village, 2 elsewhere in its mandal or taluk, 0 not here. */
 export function inTown(r: BankRow, k: string, city = ""): 0 | 1 | 2 {
-  if (k === city || townNames(r[2]).some((x) => townKey(x) === k)) return 1;
+  if (k === city || placesOf(r).names.has(k)) return 1;
   return r[3] && townKey(r[3]) === k ? 2 : 0;
 }
 
@@ -47,8 +59,13 @@ export function townsOf(rows: BankRow[], city = ""): Town[] {
     x.say.set(name, (x.say.get(name) ?? 0) + 1);
   };
   for (const r of rows) {
-    const names = new Map(townNames(r[2]).map((x) => [townKey(x), x]));
+    const { own, also, names } = placesOf(r);
     for (const x of names.values()) add(x, "n");
+    const t = own && at.get(townKey(own));
+    if (t) {
+      t.say.set(own, 1e6); // the checked spelling is the one to show
+      if (also.length) t.t.also = [...new Set([...(t.t.also ?? []), ...also])];
+    }
     if (r[3] && !names.has(townKey(r[3]))) add(r[3], "rest");
   }
   const list = [...at.values()].map(({ t, say }) => ({
@@ -70,12 +87,15 @@ const bones = (k: string) => k.replace(/[aeiouy]/g, "").replace(/(.)\1+/g, "$1")
 /** What the person may mean: the name itself, then names that start with it, then names that hold it. When there is none, names
  *  with the same consonants: Vemulwada finds Vemulawada, హైదరాబాద్ finds Hyderabad. */
 export function findTowns(list: Town[], q: string): Town[] {
-  const k = townKey(q);
-  if (k.length < 2) return list;
-  const rank = (t: Town) => (t.k === k ? 0 : t.k.startsWith(k) ? 1 : t.k.includes(k) ? 2 : 3);
+  // కరీంనగర్ is Karimnagar: the ం can be m or n in English
+  const ks = [...new Set([q, q.replace(/ం/g, "మ్")].map(townKey))];
+  if (ks[0]!.length < 2) return list;
+  const one = (x: string, k: string) => (x === k ? 0 : x.startsWith(k) ? 1 : x.includes(k) ? 2 : 3);
+  const rank = (t: Town) =>
+    Math.min(...[t.k, ...(t.also ?? [])].flatMap((x) => ks.map((k) => one(x, k))));
   const found = list.filter((t) => rank(t) < 3).sort((a, b) => rank(a) - rank(b));
-  const b = bones(k);
-  return found.length || b.length < 3 ? found : list.filter((t) => bones(t.k).startsWith(b));
+  const bs = ks.map(bones).filter((b) => b.length > 2);
+  return found.length ? found : list.filter((t) => bs.some((b) => bones(t.k).startsWith(b)));
 }
 
 /** Known across India, the state, the district, then marked for the city or village; then checked, the rest, doubtful last. */
@@ -87,10 +107,20 @@ export const townOrder = (a: BankRow, b: BankRow) =>
 export function withWords(rows: BankRow[], q: string): BankRow[] {
   const words = nameWords(q);
   return rows.filter((r) => {
-    const hay = plain(r.slice(0, 5).join(" "));
+    const hay = plain([...r.slice(0, 5), r[9]].join(" "));
     const one = hay.join(""); // రాజ రాజేశ్వర = రాజరాజేశ్వర
     return words.every(
       (w) => hay.some((x) => x.startsWith(w)) || (w.length > 5 && one.includes(w)),
     );
   });
 }
+
+/** A city over two or more districts: all its districts, and how many temples it has in them. */
+export const wideCity = (
+  cities: Cities | undefined,
+  st: string | undefined,
+  k: string | undefined,
+) => {
+  const c = cities?.[st ?? ""]?.find((x) => townKey(x[0]) === k);
+  return c && { n: c[1], d: c[2] };
+};

@@ -6,10 +6,11 @@ import {
   inTown,
   townOrder,
   townsOf,
+  wideCity,
   withWords,
   type Town,
 } from "@/lib/temple-town";
-import type { BankRow, BankState, Popular } from "@/lib/temple-bank";
+import type { BankRow, BankState, Cities, Popular } from "@/lib/temple-bank";
 import type { Place, Scope } from "@/lib/temple-search";
 import type { View } from "@/lib/sanatana";
 import { BankLine, TypedList, Wait, num, openBank } from "./space-bank";
@@ -31,11 +32,15 @@ export const cityOf = (scope: Scope, states: BankState[]) =>
 export function TownPick({
   mine,
   city,
+  cities,
+  st,
   onPick,
   toDistrict,
 }: {
   mine: Mine;
   city: string;
+  cities: Cities | undefined;
+  st: string | undefined;
   onPick: (t: Town) => void;
   toDistrict: () => void;
 }) {
@@ -61,7 +66,7 @@ export function TownPick({
       <div className="flex flex-wrap gap-2">
         {list.slice(0, FEW).map((t) => (
           <button key={t.k} type="button" className={`${SOFT} !py-2`} onClick={() => onPick(t)}>
-            {t.name} ({num(t.n + t.rest)})
+            {t.name} ({num((wideCity(cities, st, t.k)?.n ?? t.n) + t.rest)})
           </button>
         ))}
       </div>
@@ -102,7 +107,7 @@ export function MyTown({
   if (mine.wait) return <Wait q={mine.wait} />;
   const k = place.v!;
   const s = states.find((x) => x.sl === scope.st);
-  const d = s?.d.find((x) => x.sl === scope.d);
+  const from = new Map(mine.lines.map((x) => [x.r, x.d]));
   const part = (n: 1 | 2) =>
     withWords(
       mine.lines.map((x) => x.r).filter((r) => inTown(r, k, city) === n),
@@ -111,9 +116,16 @@ export function MyTown({
   const here = part(1);
   const rows = [...here, ...part(2)];
   const own = new Set(here);
+  const known = here.some((r) => r[7] || r[6]);
   const area = scope.st === "telangana" || scope.st === "andhra-pradesh" ? "మండలంలో" : "తాలూకాలో";
   const group = (r: BankRow) =>
-    !own.has(r) ? `${place.vn} ${area} మిగతావి` : r[7] || r[6] ? "ప్రసిద్ధ ఆలయాలు" : "మిగతా ఆలయాలు";
+    !own.has(r)
+      ? `${place.vn} ${area} మిగతావి`
+      : r[7] || r[6]
+        ? "ప్రసిద్ధ ఆలయాలు"
+        : known
+          ? "మిగతా ఆలయాలు"
+          : "అన్ని ఆలయాలు";
   if (!rows.length)
     return (
       <NotHere
@@ -131,7 +143,7 @@ export function MyTown({
       line={(r) => (
         <BankLine
           r={r}
-          district={d?.en ?? ""}
+          district={s?.d.find((x) => x.sl === from.get(r))?.en ?? ""}
           state={s?.en ?? ""}
           onOpen={(tb) => openBank(go, { tb })}
         />

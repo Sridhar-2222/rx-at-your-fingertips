@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
   TYPES_TE,
+  inDistrict,
   isType,
   typesOf,
   type BankRow,
@@ -70,7 +71,7 @@ describe("search files", () => {
         [5, 2],
         [6, 0],
       ] as const)
-        expect(rows.filter((r) => !r[6] && !r[7] && r[5] === check).length).toBe(count[i]!);
+        expect(rows.filter((r) => !r[6] && !inDistrict(r) && r[5] === check).length).toBe(count[i]!);
     }
   });
   it("has every file it names and none over 300 KB", () => {
@@ -91,7 +92,7 @@ describe("search files", () => {
                 .filter((o) => inOld(o, d.sl, i))
                 .flatMap((o) => plain(`${o.en} ${o.te}`));
               const place = [...now, ...was];
-              const own = nameWords(`${r[0]} ${r[1]} ${r[2]} ${r[3]}`);
+              const own = nameWords(`${r[0]} ${r[1]} ${r[2]} ${r[3]} ${r[9] ?? ""}`);
               if (
                 words.every(
                   (w) =>
