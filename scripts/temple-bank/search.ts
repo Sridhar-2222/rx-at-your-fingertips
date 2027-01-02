@@ -2,7 +2,7 @@
 //   bun scripts/temple-bank/search.ts
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { BankRow, BankState, Popular } from "../../src/lib/temple-bank";
+import { inDistrict, type BankRow, type BankState, type Popular } from "../../src/lib/temple-bank";
 import { nameWords, type FindFile, type FindMeta } from "../../src/lib/temple-search";
 
 const bank = join(import.meta.dir, "..", "..", "public", "temple-bank");
@@ -16,7 +16,7 @@ let id = 0;
 for (const s of read<BankState[]>("states/index"))
   for (const x of s.d) {
     const rows = read<BankRow[]>(`states/${s.sl}/${x.sl}`);
-    const group = (r: BankRow) => (r[6] ? 0 : r[7] ? r[7] : [6, 4, 5, 7][r[5]]!);
+    const group = (r: BankRow) => (r[6] ? 0 : inDistrict(r) ? r[7]! : [6, 4, 5, 7][r[5]]!);
     const count = [0, 1, 2, 3, 4, 5, 6].map((g) => rows.filter((r) => group(r) === g).length);
     if (rows.some((r, i) => i > 0 && group(r) < group(rows[i - 1]!)))
       throw new Error(`order of ${s.sl}/${x.sl}`);

@@ -13,6 +13,7 @@ import {
   bankOfSite,
   bankSearch,
   findRows,
+  inDistrict,
   isType,
   loadDharma,
   loadDistrict,
@@ -175,7 +176,7 @@ function DistrictPage({ state, district, open }: { state: string; district: stri
   const s = states.data.find((x) => x.sl === state);
   const d = s?.d.find((x) => x.sl === district);
   const line = (r: BankRow) => <BankLine r={r} district={d?.en ?? ""} state={s?.en ?? ""} onOpen={(tb) => open({ tb })} />;
-  const known = rows.data.filter((r) => r[7]);
+  const known = rows.data.filter(inDistrict);
   const list = findRows(rows.data, q);
   const popular = !q.trim() && !every && known.length > 0;
   return (
@@ -211,15 +212,16 @@ function DistrictPage({ state, district, open }: { state: string; district: stri
   );
 }
 
-/** Popular places with one picker for the type (gods, saints, rivers, ashrams …). A type with nothing in the list is not there. */
-export function TypedList({ rows, line, first }: { rows: BankRow[]; line: (r: BankRow) => ReactNode; first: number }) {
+/** Popular places with one picker for the type (gods, saints, rivers, ashrams …). A type with nothing in the list is not there.
+ *  With a title and groups it is the list of one town or village. */
+export function TypedList({ rows, line, first, title, group }: { rows: BankRow[]; line: (r: BankRow) => ReactNode; first: number; title?: string; group?: (r: BankRow) => string }) {
   const [type, setType] = useState(-1);
   const [max, setMax] = useState(first);
   const list = rows.filter((r) => isType(r, type));
   return (
     <div className="space-y-2" data-testid="typed-list">
       <div className="flex items-center gap-2">
-        <h3 className="flex-1 font-bold">ప్రసిద్ధ ఆలయాలు · {num(list.length)}</h3>
+        <h3 className="flex-1 font-bold">{title ?? `ప్రసిద్ధ ఆలయాలు · ${num(list.length)}`}</h3>
         <select
           className={`${FIELD} !w-auto max-w-[55%] !py-2`}
           aria-label="రకం"
@@ -239,7 +241,14 @@ export function TypedList({ rows, line, first }: { rows: BankRow[]; line: (r: Ba
       </div>
       <p className="text-xs opacity-80">{CHECK_NOTE}</p>
       {list.slice(0, max).map((r, i) => (
-        <div key={`${type}-${i}`}>{line(r)}</div>
+        <div key={`${type}-${i}`} className="space-y-2">
+          {group && (i === 0 || group(r) !== group(list[i - 1]!)) && (
+            <h4 className="pt-1 font-semibold">
+              {group(r)} · {num(list.filter((x) => group(x) === group(r)).length)}
+            </h4>
+          )}
+          {line(r)}
+        </div>
       ))}
       {list.length > max && (
         <button type="button" className={`${SOFT} w-full`} onClick={() => setMax(max + STEP)}>

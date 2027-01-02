@@ -31,8 +31,11 @@ export type BankLife = Omit<BankFact, "b">;
 export type BankDistrict = { sl: string; en: string; te: string; n: number };
 export type BankState = { sl: string; en: string; te: string; n: number; d: BankDistrict[] };
 /** [Telugu name, English name, town, mandal or taluk, god in Telugu, check, main temple id when it has its own page, reach, types]
- *  check 1 verified, 2 cross-checked, 0 pending, 3 doubtful · reach 1 nation, 2 state, 3 district, none a small place */
-export type BankRow = [string, string, string, string, string, 0 | 1 | 2 | 3, string?, (0 | 1 | 2 | 3)?, number?];
+ *  check 1 verified, 2 cross-checked, 0 pending, 3 doubtful · reach: known across 1 the nation, 2 state, 3 district, 4 city,
+ *  5 village; none: not marked. A place known across India is also known in its own district, city and village. */
+export type BankRow = [string, string, string, string, string, 0 | 1 | 2 | 3, string?, (0 | 1 | 2 | 3 | 4 | 5)?, number?];
+/** Popular in the whole district, not only in its own city or village. */
+export const inDistrict = (r: BankRow) => !!r[7] && r[7] <= 3;
 /** A popular place with its state and district. */
 export type Popular = { st: string; d: string; r: BankRow };
 /** Old districts of Telangana and Andhra: d = today's districts, 0 when all of it, else its lines. */

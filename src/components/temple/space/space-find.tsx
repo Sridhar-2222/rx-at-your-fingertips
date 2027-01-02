@@ -1,5 +1,5 @@
 // పుణ్యక్షేత్రాలు search (owner, 2 Jan 2027, over the 16 Dec and 1 Jan screens): the plain search comes first, with its own button
-// and the choice where to look (my district, my state, all India); 🔊 and the AI are small and come after it. The search looks
+// and the choice where to look (my town or village, my district, my state, all India); 🔊 and the AI are small and come after it. The search looks
 // in every temple of our lists (lib/temple-search.ts). The AI answer is unchanged: 5 parts with 🔊, sources, Google Maps route,
 // a second AI as the alternative.
 import { useDeferredValue, useEffect, useRef, useState } from "react";
@@ -14,6 +14,7 @@ import {
   type FindAnswer,
 } from "@/lib/temple-find";
 import {
+  inDistrict,
   loadDistrict,
   loadOld,
   loadPopular,
@@ -35,6 +36,7 @@ import {
   type Place,
   type Scope,
 } from "@/lib/temple-search";
+import { townKey } from "@/lib/temple-town";
 import type { View } from "@/lib/sanatana";
 import {
   BankLine,
@@ -47,6 +49,7 @@ import {
   useTemples,
 } from "./space-bank";
 import { ListenButton, SearchBox } from "./space-tools";
+import { MyTown, TownPick, cityOf } from "./space-town";
 import { Empty, FIELD, GO, Row, SOFT } from "./space-ui";
 
 type State = { busy: boolean; error: string | null; answer: FindAnswer | null };
@@ -66,8 +69,9 @@ async function find(q: string, alt: boolean): Promise<FindAnswer> {
   return j.answer;
 }
 
-type Where = "d" | "s" | "i";
+type Where = "v" | "d" | "s" | "i";
 const WHERE: { id: Where; te: string }[] = [
+  { id: "v", te: "నా ఊరు" },
   { id: "d", te: "నా జిల్లా" },
   { id: "s", te: "నా రాష్ట్రం" },
   { id: "i", te: "భారతదేశం" },
@@ -115,7 +119,7 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
     const p = readPlace();
     setPlace(p);
     const w = u.get("in");
-    if (p && (w === "d" || w === "s")) setWhere(w);
+    if (p && (w === "d" || w === "s" || (w === "v" && p.v))) setWhere(w);
   }, []);
   const keep = (words: string, w: Where) => {
     const u = new URLSearchParams(window.location.search);
@@ -132,7 +136,11 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
   const choose = (w: Where) => {
     setWhere(w);
     keep(q, w);
-    setEdit(w !== "i" && !place);
+    setEdit(w !== "i" && (w === "v" ? !place?.v : !place));
+  };
+  const save = (p: Place) => {
+    setPlace(p);
+    keepPlace(p);
   };
   const search = () => {
     (document.activeElement as HTMLElement | null)?.blur(); // closes the phone's keyboard
@@ -143,9 +151,18 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
   const mine: Scope = place ? scopeOf(place) : {};
   const was = oldOf(old.data, mine);
   const d = s?.d.find((x) => x.sl === place?.d) ?? (was && { te: `పాత ${was.te}`, en: was.en });
-  const sub = { d: teOf(d), s: teOf(s), i: states.data ? `${states.data.length} రాష్ట్రాలు` : "" };
+  const sub = {
+    v: place?.v ? place.vn : "",
+    d: teOf(d),
+    s: teOf(s),
+    i: states.data ? `${states.data.length} రాష్ట్రాలు` : "",
+  };
   const words = useDeferredValue(q.trim());
   const scope: Scope = where === "i" || !place ? {} : where === "s" ? { st: place.st } : mine;
+  // My town needs one of today's districts: its name is looked up in that district's list.
+  const near = useMine(where === "v" && mine.d ? mine : {}, old.data);
+  const city = cityOf(mine, states.data ?? []);
+  const toDistrict = () => choose("d");
 
   return (
     <div className="space-y-3" data-testid="temple-find">
@@ -153,7 +170,7 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
         <SearchBox value={q} onChange={type} onEnter={search} placeholder="గుడి పేరు లేదా ఊరు" />
         <div>
           <p className="mb-1 text-sm font-semibold">ఎక్కడ వెతకాలి?</p>
-          <div className="grid grid-cols-3 gap-2" role="group" aria-label="ఎక్కడ వెతకాలి?">
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="ఎక్కడ వెతకాలి?">
             {WHERE.map((w) => (
               <button
                 key={w.id}
@@ -170,19 +187,30 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
         </div>
         {place && where !== "i" && !edit && (
           <button type="button" className="min-h-9 text-sm underline" onClick={() => setEdit(true)}>
-            జిల్లా మార్చండి
+            {where === "v" ? "ఊరు మార్చండి" : "జిల్లా మార్చండి"}
           </button>
         )}
         {edit && where !== "i" && states.data && (
           <PlacePick
             states={states.data}
-            old={old.data ?? {}}
+            old={where === "v" ? {} : (old.data ?? {})}
             place={place}
             onPick={(p) => {
-              setPlace(p);
-              keepPlace(p);
+              save(p);
+              setEdit(where === "v"); // then the town itself
+            }}
+          />
+        )}
+        {edit && where === "v" && mine.d && (
+          <TownPick
+            key={`${mine.st}/${mine.d}`}
+            mine={near}
+            city={city}
+            onPick={(t) => {
+              save({ st: mine.st!, d: mine.d!, v: t.k, vn: t.name });
               setEdit(false);
             }}
+            toDistrict={toDistrict}
           />
         )}
         <button type="button" className={`${GO} w-full text-lg`} onClick={search}>
@@ -190,7 +218,22 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
         </button>
       </div>
       <div ref={results} className="scroll-mt-20 space-y-2">
-        {words.length >= 2 ? (
+        {where === "v" ? (
+          place?.v &&
+          !edit && (
+            <MyTown
+              key={`${place.st}|${place.d}|${place.v}`}
+              place={place}
+              scope={mine}
+              states={states.data ?? []}
+              mine={near}
+              city={city && townKey(city)}
+              q={words.length >= 2 ? words : ""}
+              go={go}
+              toDistrict={toDistrict}
+            />
+          )
+        ) : words.length >= 2 ? (
           <Results
             key={`${words}|${scope.st}|${scope.d}|${scope.old}`}
             q={words}
@@ -280,7 +323,7 @@ function Known({ scope, go }: { scope: Scope; go: (v: View) => void }) {
     [states, old].find((x) => !x.data) ?? (near ? mine.wait : top.data ? undefined : top);
   if (wait) return <Wait q={wait} />;
   const list = near
-    ? mine.lines.filter((x) => x.r[7]).sort((a, b) => a.r[7]! - b.r[7]!)
+    ? mine.lines.filter((x) => inDistrict(x.r)).sort((a, b) => a.r[7]! - b.r[7]!)
     : top
         .data!.filter((x) => (scope.st ? x.st === scope.st : x.r[7] === 1))
         .sort((a, b) => (scope.st ? a.r[7]! - b.r[7]! : 0));

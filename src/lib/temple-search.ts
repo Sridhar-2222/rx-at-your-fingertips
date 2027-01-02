@@ -293,7 +293,7 @@ export const loadFindFile = (key: string) => get<FindFile>(key);
 
 /** The person's own district, kept only on this phone. An old district is kept as "old:karimnagar". */
 const KEY = "rxf-temple-place";
-export type Place = { st: string; d: string };
+export type Place = { st: string; d: string; v?: string; vn?: string }; // v, vn = my town or village: its key and name
 export const scopeOf = (p: Place): Scope =>
   p.d.startsWith("old:") ? { st: p.st, old: p.d.slice(4) } : { st: p.st, d: p.d };
 export function readPlace(): Place | null {

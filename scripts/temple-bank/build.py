@@ -14,7 +14,8 @@ links.json   site = the same temple in temple_kb_places (matched by hand), row =
 One line in a state's list: [Telugu name, English name, town, block, deity in Telugu, check, main temple id, reach, types].
 Empty ones at the end are left out.
   check  1 verified, 2 cross-checked (two sources that do not copy each other), 0 pending, 3 doubtful    column Check_Status
-  reach  1 people come from across India, 2 from the state, 3 from the district; none: a small place     column Widest_Reach
+  reach  1 people come from across India, 2 from the state, 3 from the district,
+         4 the city, 5 the village; none: not marked     column Widest_Reach
   types  sum of the TYPES below                          columns Worship_Category, Second_Category, Kind_of_Place, Local_Shrine
 Lines run: main temples, then by reach, then verified, cross-checked, pending, doubtful; the search files count on it.
 Old district of Telangana and Andhra (column Old_District) goes to states/old.json, as line numbers of each district list.
@@ -113,7 +114,7 @@ def bank(src):
 
 
 CHECK = {"Verified": 1, "Cross-checked": 2, "Doubtful": 3}
-REACH = {"Nation": 1, "State": 2, "District": 3}
+REACH = {"Nation": 1, "State": 2, "District": 3, "City": 4, "Village": 5}
 TYPES = [  # the bit of a type is its place here; the same order is in src/lib/temple-bank.ts
     ("God",), ("Maharshi",), ("Saint or guru",), ("Epic or Purana figure",), ("Village or folk god",), ("Serpent",),
     ("River or holy water", "River ghat or holy water"), ("Tree", "Tree or grove"), ("Sacred animal",), ("Ashram or matha",),
@@ -150,7 +151,7 @@ def state(src, name):
     sl = slug(name)
     districts, old = [], {}
     for dist in sorted(by):
-        by[dist].sort(key=lambda p: (not p[0][6], p[0][7] or 9, ORDER[p[0][5]]))  # then source order
+        by[dist].sort(key=lambda p: (not p[0][6], p[0][7] if 0 < p[0][7] < 4 else 9, ORDER[p[0][5]]))  # then source order
         for i, (_, o) in enumerate(by[dist]):
             if o and "mandal not known" not in o:
                 old.setdefault(o, {}).setdefault(slug(dist), []).append(i)
