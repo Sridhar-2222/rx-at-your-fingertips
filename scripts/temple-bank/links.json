@@ -79,6 +79,7 @@
 ]
 },
 "TMP0014": {
+"row": "UK-RPG-UKH-005",
 "site": [
 "jl-kedarnath"
 ]
@@ -125,6 +126,7 @@
 ]
 },
 "TMP0022": {
+"row": "UK-CHM-JOS-003",
 "site": [
 "chardham-1"
 ]
@@ -345,6 +347,7 @@
 ]
 },
 "TMP0059": {
+"row": "UK-HRD-HAR-083",
 "site": [
 "seed-har-ki-pauri"
 ]
@@ -618,11 +621,13 @@
 ]
 },
 "TMP0147": {
+"row": "UK-UKS-BHA-008",
 "site": [
 "chotachar-2"
 ]
 },
 "TMP0148": {
+"row": "UK-UKS-BAR-010",
 "site": [
 "chotachar-1"
 ]

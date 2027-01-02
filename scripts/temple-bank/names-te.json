@@ -507,7 +507,20 @@
   "Purba Medinipur": "పూర్బ మేదినీపూర్",
   "Purulia": "పురూలియా",
   "South 24 Parganas": "దక్షిణ 24 పరగణాలు",
-  "Uttar Dinajpur": "ఉత్తర దినాజ్‌పూర్"
+  "Uttar Dinajpur": "ఉత్తర దినాజ్‌పూర్",
+  "Almora": "అల్మోరా",
+  "Bageshwar": "బాగేశ్వర్",
+  "Chamoli": "చమోలీ",
+  "Champawat": "చంపావత్",
+  "Dehradun": "డెహ్రాడూన్",
+  "Haridwar": "హరిద్వార్",
+  "Nainital": "నైనీతాల్",
+  "Pauri Garhwal": "పౌరీ గఢ్వాల్",
+  "Pithoragarh": "పిథోరాగఢ్",
+  "Rudraprayag": "రుద్రప్రయాగ",
+  "Tehri Garhwal": "టెహ్రీ గఢ్వాల్",
+  "Udham Singh Nagar": "ఉధమ్ సింగ్ నగర్",
+  "Uttarkashi": "ఉత్తరకాశీ"
  },
  "festivals": {
   "Makar Sankranti / Magha Bihu": "మకర సంక్రాంతి",
@@ -562,5 +575,10 @@
   "Visakhapatnam": "విశాఖపట్నం",
   "Vizianagaram": "విజయనగరం",
   "West Godavari": "పశ్చిమ గోదావరి"
+ },
+ "rows": {
+  "UK-HRD-HAR-089": "శాంతికుంజ్ (గాయత్రీ పరివార్)",
+  "UK-TGR-DEV-009": "దేవప్రయాగ (అలకనంద, భాగీరథి సంగమం)",
+  "UK-PGR-YAM-003": "పరమార్థ్ నికేతన్ ఆశ్రమం"
  }
 }

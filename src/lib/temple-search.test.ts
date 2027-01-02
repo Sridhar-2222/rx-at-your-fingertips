@@ -174,8 +174,8 @@ describe("search", () => {
 
 describe("popular places", () => {
   it("nation inside state, and each in its own list", () => {
-    expect(popular.filter((p) => p.r[7] === 1)).toHaveLength(108);
-    expect(popular).toHaveLength(276);
+    expect(popular.filter((p) => p.r[7] === 1)).toHaveLength(142);
+    expect(popular).toHaveLength(373);
     for (const p of popular) expect(read<BankRow[]>(`states/${p.st}/${p.d}`)).toContainEqual(p.r);
   });
   it("offers only the types that the list has", () => {
