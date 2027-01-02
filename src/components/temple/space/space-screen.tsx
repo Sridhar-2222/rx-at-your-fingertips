@@ -56,6 +56,7 @@ import {
   TemplesView,
 } from "./space-views";
 import { PujariView } from "./space-pujari";
+import { PanchangamAstronomyView } from "./panchangam-astronomy-view";
 import { CentralHelpPanel, LibrarySearch, LocationShare, RolesPanel, SignInBox, VoiceBar } from "./space-app-tools";
 import { CircleCard } from "./space-circle";
 import { AskTemple } from "./space-ask";
@@ -410,6 +411,7 @@ export function SpaceScreen() {
               {view === "daily" && <DailyView pub={pub} />}
               {view === "special" && <SpecialView pub={pub} me={me.data} act={act} go={go} />}
               {view === "pilgrimage" && <PilgrimageView act={act} temples={temples.data?.temples ?? []} />}
+              {(view === "panchangam" || view === "astronomy") && <PanchangamAstronomyView moduleId={view} />}
               {view === "devotees" && (
                 <DevoteesView pub={pub} me={me.data} signedIn={!!key} act={act} />
               )}
