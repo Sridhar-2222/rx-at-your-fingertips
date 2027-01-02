@@ -26,7 +26,7 @@ Plain list of what blocked or slowed the work and what is still unproven. Update
 
 ## Not done yet (planned)
 - Remove instruction text from pages under "More" (owner rule: buttons only, flash messages).
-- Order-confirmed notification to the chemist.
+- Order-confirmed notification to the chemist (built 2 Jan 2027, waiting for merge, publish and a phone test).
 - Play Store release build (needs item 2).
 - Own domain for the app.
 

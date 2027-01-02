@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { due, istNow, message, type Occurrence, type PlanDose, type PlanMed, type Profile, type Sent } from "./push-plan";
 import { b64u, sendPush, unb64u, type Sub } from "./web-push";
+import { tradeAlertPlan, tradeAlertText, type TradeMember } from "./trade-alert";
 import { newRequestAlertBlock, newRequestAlertText } from "./patient-shops";
 // Medicine reminders sender (owner, 19 Nov 2026, step 7c; one reminder per medicine since 21 Nov 2026). Called every
 // 15 minutes by the scheduler with Authorization: Bearer PUSH_CRON_SECRET. Credentials are deployment secrets only
@@ -272,7 +273,8 @@ export async function notifyBizOrder(callerId: string, orderId: string): Promise
 
 /**
  * Chemist ⇄ distributor orders: a new order alerts the distributor's staff; an answer alerts the chemist's staff.
- * Own phone alert only (Rule 00), naming the other business but no medicines. Caller must belong to one side.
+ * Own phone alert only (Rule 00), naming the other business but no medicines. Caller must be on the sending side
+ * (trade-alert.ts); the answer says confirmed, part confirmed or not available.
  * A new order is found as the caller's latest submitted order to that distributor in the last 10 minutes.
  */
 export async function notifyTradeOrder(callerId: string, input: { order?: string | undefined; chemist?: string | undefined; distributor?: string | undefined }): Promise<Response> {
@@ -291,23 +293,18 @@ export async function notifyTradeOrder(callerId: string, input: { order?: string
   if (!o.data) return no(404, "gone");
   const mem = await db.from("business_members").select("user_id, business_id").in("business_id", [o.data.chemist_id, o.data.distributor_id]).limit(40);
   if (mem.error) return no(503, "load_failed");
-  const mine = (mem.data ?? []).find((m) => m.user_id === callerId);
-  if (!mine) return no(403, "not_allowed");
-  const fromChemist = mine.business_id === o.data.chemist_id;
-  const toBiz = fromChemist ? o.data.distributor_id : o.data.chemist_id;
-  const to = (mem.data ?? []).filter((m) => m.business_id === toBiz).map((m) => m.user_id as string);
+  const plan = tradeAlertPlan(o.data, (mem.data ?? []) as TradeMember[], callerId);
+  if (!plan) return no(403, "not_allowed");
+  const { from, to } = plan;
   const [name, subs] = await Promise.all([
-    db.from("businesses").select("legal_name").eq("id", fromChemist ? o.data.chemist_id : o.data.distributor_id).maybeSingle(),
+    db.from("businesses").select("legal_name").eq("id", from).maybeSingle(),
     to.length ? db.from("push_subscriptions").select("id, endpoint, p256dh, auth, lang").in("user_id", to).limit(20) : Promise.resolve({ data: [], error: null }),
   ]);
   if (subs.error) return no(503, "load_failed");
   const who = String(name.data?.legal_name ?? "").slice(0, 60);
   let ok = 0;
   for (const s of subs.data ?? []) {
-    const te = s.lang !== "en";
-    const msg = fromChemist
-      ? { title: `📦 ${te ? "కొత్త ఆర్డర్" : "New order"}${who ? ` · ${who}` : ""}`, body: te ? "ఆర్డర్ వచ్చింది. జవాబు ఇవ్వడానికి నొక్కండి." : "A chemist sent an order. Tap to answer.", url: "/orders" }
-      : { title: `🚚 ${who || (te ? "డిస్ట్రిబ్యూటర్" : "Distributor")}`, body: te ? "మీ ఆర్డర్‌కు జవాబు వచ్చింది. చూడడానికి నొక్కండి." : "Your order was answered. Tap to see it.", url: "/orders" };
+    const msg = tradeAlertText(o.data.status, who, s.lang === "en" ? "en" : "te");
     if ((await deliver(db, c, s as Sub & { id: string }, { ...msg, tag: `rxf-trade-${o.data.id}` })) === "ok") ok++;
   }
   return Response.json({ ok: true, sent: ok }, { headers: { "cache-control": "no-store" } });
