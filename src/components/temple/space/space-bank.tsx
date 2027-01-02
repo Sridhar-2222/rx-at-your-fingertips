@@ -11,7 +11,6 @@ import {
   bankOfSite,
   bankSearch,
   findRows,
-  findTemples,
   loadDharma,
   loadDistrict,
   loadFacts,
@@ -25,6 +24,7 @@ import {
   topicTe,
   type BankAt,
   type BankFact,
+  type BankRow,
   type BankTab,
   type BankTemple,
 } from "@/lib/temple-bank";
@@ -33,10 +33,10 @@ import { SearchBox } from "./space-tools";
 import { Card, Empty, GO, Row, SOFT } from "./space-ui";
 
 const STEP = 60;
-const num = (n: number) => n.toLocaleString("en-IN");
-const useTemples = () => useQuery({ queryKey: ["bank-temples"], queryFn: loadTemples, staleTime: Infinity });
+export const num = (n: number) => n.toLocaleString("en-IN");
+export const useTemples = () => useQuery({ queryKey: ["bank-temples"], queryFn: loadTemples, staleTime: Infinity });
 const useFacts = () => useQuery({ queryKey: ["bank-facts"], queryFn: loadFacts, staleTime: Infinity });
-const useStates = () => useQuery({ queryKey: ["bank-states"], queryFn: loadStates, staleTime: Infinity });
+export const useStates = () => useQuery({ queryKey: ["bank-states"], queryFn: loadStates, staleTime: Infinity });
 
 /** Loading line, or a try-again button when the phone had no signal. */
 export function Wait({ q }: { q: { isError: boolean; refetch: () => unknown } }) {
@@ -57,39 +57,16 @@ export function openBank(go: (v: View) => void, to: Partial<BankAt>) {
   window.history.replaceState(null, "", window.location.pathname + bankSearch(window.location.search, to));
 }
 
-const TempleRow = ({ t, onClick }: { t: BankTemple; onClick: () => void }) => (
+export const TempleRow = ({ t, onClick }: { t: BankTemple; onClick: () => void }) => (
   <Row icon="🛕" label={t.te ?? t.n} sub={[t.p, t.st].filter(Boolean).join(" · ")} onClick={onClick} />
 );
 
-const HITS = 6;
-/** Our own temples for the words in the one search box of పుణ్యక్షేత్రాలు (space-find.tsx): a tap opens the temple page. */
-export function BankHits({ q, go }: { q: string; go: (v: View) => void }) {
-  const [all, setAll] = useState(false);
-  useEffect(() => setAll(false), [q]);
-  const on = q.trim().length >= 2;
-  const temples = useQuery({ queryKey: ["bank-temples"], queryFn: loadTemples, staleTime: Infinity, enabled: on });
-  if (!on) return null;
-  if (!temples.data) return <Wait q={temples} />;
-  const hits = findTemples(temples.data, q);
-  if (!hits.length) return <Empty t="ఈ పేరు ముఖ్య క్షేత్రాల్లో లేదు. రాష్ట్రం, జిల్లా ద్వారా చూడండి, లేదా AI తో వెతకండి" />;
-  return (
-    <div className="space-y-2" data-testid="bank-hits">
-      {hits.slice(0, all ? hits.length : HITS).map((t) => (
-        <TempleRow key={t.id} t={t} onClick={() => openBank(go, { tb: t.id })} />
-      ))}
-      {!all && hits.length > HITS && (
-        <button type="button" className={`${SOFT} w-full`} onClick={() => setAll(true)}>
-          మరిన్ని ({num(hits.length - HITS)})
-        </button>
-      )}
-    </div>
-  );
-}
-
 /** First row of పుణ్యక్షేత్రాలు: the states. Everything already on that page stays below. */
-export const BankDoor = ({ go }: { go: (v: View) => void }) => (
-  <Row icon="🗺" label="రాష్ట్రాల వారీగా ఆలయాలు" sub="రాష్ట్రం › జిల్లా › గుడి" onClick={() => go("tbank")} />
-);
+export function BankDoor({ go }: { go: (v: View) => void }) {
+  const states = useStates();
+  const sub = states.data ? `${states.data.length} రాష్ట్రాలు · ${num(states.data.reduce((n, s) => n + s.n, 0))} ఆలయాలు` : "రాష్ట్రం › జిల్లా › గుడి";
+  return <Row icon="🗺" label="రాష్ట్రాల వారీగా ఆలయాలు" sub={sub} onClick={() => go("tbank")} />;
+}
 
 /** Rows under సనాతన ధర్మం, beside the nine subjects. */
 export const DharmaRows = ({ go }: { go: (v: View) => void }) => (
@@ -161,6 +138,25 @@ function StatePage({ state, open }: { state: string; open: Open }) {
   );
 }
 
+/** One line of a state list: a main temple opens its page, any other has its map button. */
+export function BankLine({ r, district, state, place, onOpen }: { r: BankRow; district: string; state: string; place?: string; onOpen: (id: string) => void }) {
+  const label = `${r[0] || r[1]}${r[5] ? " ✓" : ""}`;
+  const sub = [r[2], r[3], place ?? r[4]].filter(Boolean).join(" · ");
+  if (r[6]) return <Row icon="🛕" label={label} sub={sub} onClick={() => onOpen(r[6]!)} />;
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] px-3 py-3">
+      <span className="min-w-0 flex-1">
+        <span className="block text-lg font-semibold leading-snug">{label}</span>
+        {r[0] && r[1] && <span className="block text-sm opacity-75">{r[1]}</span>}
+        <span className="block text-sm opacity-75">{sub}</span>
+      </span>
+      <a className={SOFT} href={rowMapUrl(r, district, state)} target="_blank" rel="noreferrer" aria-label={`మ్యాప్: ${r[0] || r[1]}`}>
+        🗺
+      </a>
+    </div>
+  );
+}
+
 function DistrictPage({ state, district, open }: { state: string; district: string; open: Open }) {
   const states = useStates();
   const rows = useQuery({
@@ -182,24 +178,9 @@ function DistrictPage({ state, district, open }: { state: string; district: stri
       <SearchBox value={q} onChange={(v) => { setQ(v); setMax(STEP); }} placeholder="ఈ జిల్లాలో గుడి లేదా ఊరు" />
       <p className="text-sm opacity-80">✓ = సరిచూసింది. మిగతా పేర్లు ఇంకా సరిచూడాలి.</p>
       {list.length === 0 && <Empty t="ఈ పేరుతో గుడి దొరకలేదు" />}
-      {list.slice(0, max).map((r, i) => {
-        const label = `${r[0] || r[1]}${r[5] ? " ✓" : ""}`;
-        const sub = [r[2], r[3], r[4]].filter(Boolean).join(" · ");
-        return r[6] ? (
-          <Row key={i} icon="🛕" label={label} sub={sub} onClick={() => open({ tb: r[6]! })} />
-        ) : (
-          <div key={i} className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] px-3 py-3">
-            <span className="min-w-0 flex-1">
-              <span className="block text-lg font-semibold leading-snug">{label}</span>
-              {r[0] && r[1] && <span className="block text-sm opacity-75">{r[1]}</span>}
-              <span className="block text-sm opacity-75">{sub}</span>
-            </span>
-            <a className={SOFT} href={rowMapUrl(r, d?.en ?? "", s?.en ?? "")} target="_blank" rel="noreferrer" aria-label={`మ్యాప్: ${r[0] || r[1]}`}>
-              🗺
-            </a>
-          </div>
-        );
-      })}
+      {list.slice(0, max).map((r, i) => (
+        <BankLine key={i} r={r} district={d?.en ?? ""} state={s?.en ?? ""} onOpen={(tb) => open({ tb })} />
+      ))}
       {list.length > max && (
         <button type="button" className={`${SOFT} w-full`} onClick={() => setMax(max + STEP)}>
           మరిన్ని ({num(list.length - max)})

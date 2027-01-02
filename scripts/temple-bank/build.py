@@ -5,6 +5,7 @@
   python3 scripts/temple-bank/build.py state <list.xlsx> "<State name in English>"
       add or refresh ONE state's big list (sheet "All temples"). No code change is needed: the screens read
       public/temple-bank/states/index.json. New state or district names get Telugu from names-te.json.
+      Then run: bun scripts/temple-bank/search.ts   (writes the search files again)
 
 photos.json  one free-licence Wikimedia Commons photo per temple, each looked at by hand, with author and licence.
 links.json   site = the same temple in temple_kb_places (matched by hand), row = its line in a state's big list,

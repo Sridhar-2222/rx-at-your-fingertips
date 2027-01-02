@@ -370,3 +370,8 @@ export function draftFromSpeech(heard: string): { title: string; body: string } 
   if (title.length > 80) { rest = `${title.slice(80)} ${rest}`; title = title.slice(0, 80); }
   return { title: title.trim(), body: rest.trim() };
 }
+
+/** Reading screens (owner, 2 Jan 2027: what comes between and blocks the reading must go): the list starts at once, the header
+ *  is one line, and the voice bar and location button come after the list. */
+const READING: View[] = ["yatra", "sanatani", "tbank", "bgods", "bpooja", "bfest", "bhist", "bkids", "blife"];
+export const isReading = (v: View) => READING.includes(v);

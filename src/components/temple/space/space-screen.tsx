@@ -31,6 +31,7 @@ import {
   TITLES,
   doorOf,
   errorNote,
+  isReading,
   paletteOf,
   viewFrom,
   type Block,
@@ -250,28 +251,28 @@ export function SpaceScreen() {
     setKey(null);
   };
 
-  // AI for Sanatani (#593): voice bar, in-app sign-in and location sharing, shown on every screen.
+  // AI for Sanatani (#593): voice bar, in-app sign-in and location sharing; above the screen, or after it on a reading screen.
   const [showLocation, setShowLocation] = useState(false);
-  const tools = (
+  const reading = isReading(view);
+  const signIn = !key && showSignIn && (
+    <SignInBox
+      onBeforeWhatsApp={() => saveNext(window.localStorage, { v: view, t: temple })}
+      onKey={(k) => { setKey(k); setShowSignIn(false); }}
+    />
+  );
+  const location = showLocation ? (
+    <LocationShare onClose={() => setShowLocation(false)} />
+  ) : (
+    <button type="button" className="min-h-11 w-full rounded-xl border-2 border-current/30 px-4 text-sm font-semibold" onClick={() => setShowLocation(true)}>
+      📍 నా స్థానం పంపండి (మీ అనుమతితో)
+    </button>
+  );
+  const voice = <VoiceBar go={go} onSignIn={() => setShowSignIn(true)} onLocation={() => setShowLocation(true)} />;
+  const tools = reading ? signIn : (
     <div className="space-y-3">
-      {view === "yatra" ? (
-        <YatraTalk go={go} onSignIn={() => setShowSignIn(true)} onLocation={() => setShowLocation(true)} />
-      ) : (
-        <VoiceBar go={go} onSignIn={() => setShowSignIn(true)} onLocation={() => setShowLocation(true)} />
-      )}
-      {!key && showSignIn && (
-        <SignInBox
-          onBeforeWhatsApp={() => saveNext(window.localStorage, { v: view, t: temple })}
-          onKey={(k) => { setKey(k); setShowSignIn(false); }}
-        />
-      )}
-      {showLocation ? (
-        <LocationShare onClose={() => setShowLocation(false)} />
-      ) : (
-        <button type="button" className="min-h-11 w-full rounded-xl border-2 border-current/30 px-4 text-sm font-semibold" onClick={() => setShowLocation(true)}>
-          📍 నా స్థానం పంపండి (మీ అనుమతితో)
-        </button>
-      )}
+      {voice}
+      {signIn}
+      {location}
     </div>
   );
 
@@ -330,6 +331,14 @@ export function SpaceScreen() {
         />
       ) : (
         <div className="mx-auto max-w-xl">
+          {reading ? (
+            <header className="sticky top-0 z-20 flex items-center gap-2 bg-[var(--band)] px-3 py-2 text-[var(--band-text)] shadow">
+              <button type="button" aria-label="వెనుకకు" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-current/30 text-xl" onClick={() => window.history.back()}>←</button>
+              <h1 className="min-w-0 flex-1 font-display text-xl font-bold leading-snug">{TITLES[view]}</h1>
+              <button type="button" aria-label="హోమ్" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-current/30 text-xl" onClick={() => go("home")}>🏠</button>
+              <button type="button" aria-label="సహాయం" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-current/30 text-xl" onClick={() => go("support")}>🛟</button>
+            </header>
+          ) : (
           <header className="sticky top-0 z-20 bg-[var(--band)] px-4 pb-4 pt-3 text-[var(--band-text)] shadow">
             <div className="flex gap-2">
               <button
@@ -355,6 +364,7 @@ export function SpaceScreen() {
             </div>
             <h1 className="mt-3 font-display text-3xl font-bold">{TITLES[view]}</h1>
           </header>
+          )}
           <main className="space-y-4 px-4 py-4">
             {TEMPLE_VIEWS.includes(view) && (temples.data?.temples.length ?? 0) > 1 && (
               <select
@@ -383,6 +393,7 @@ export function SpaceScreen() {
                 go("support");
               }}
             >
+              {view === "yatra" && <YatraTalk go={go} />}
               {doorOf(view) && <DoorView door={doorOf(view)!} go={go} />}
               {view === "temples" && <TemplesView pub={pub} go={go} keyId={key} temples={temples.data?.temples ?? []} act={act} />}
               {view === "kshetras" && (
@@ -452,6 +463,12 @@ export function SpaceScreen() {
               {view === "kbgroups" && <KbView keyId={key} />}
               {view === "magudi" && <MaGudiView keyId={key} temples={(temples.data?.temples ?? []).map((t) => ({ id: t.id, name: t.name }))} />}
             </Guard>
+            {reading && (
+              <div className="space-y-3 pt-6">
+                {view !== "yatra" && voice}
+                {location}
+              </div>
+            )}
             {!key && view !== "pujari" && (
               <a
                 href={spaceSignIn()}

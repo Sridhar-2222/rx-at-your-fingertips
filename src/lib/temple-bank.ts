@@ -128,15 +128,6 @@ const TOPIC_TE: Record<string, string> = {
 export const topicTe = (t: string) => TOPIC_TE[t] ?? t.charAt(0).toUpperCase() + t.slice(1);
 export const MARK_TE = { check: "సరిచూడాలి", draft: "ముసాయిదా" } as const;
 
-/** Search the main temples by Telugu or English name, town, state or god. */
-export function findTemples(list: BankTemple[], q: string): BankTemple[] {
-  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return [];
-  return list.filter((t) => {
-    const hay = [t.te, t.n, t.p, t.s, t.st, t.d].join(" ").toLowerCase();
-    return words.every((w) => hay.includes(w));
-  });
-}
 export function findRows(list: BankRow[], q: string): BankRow[] {
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return list;
