@@ -203,6 +203,7 @@ export const DAILY: { when: string; sloka: string; mean: string }[] = [
 
 /** Rows added under the సనాతన ధర్మం door, beside the nine subjects already there. */
 export const DHARMA_ROWS = [
+  { icon: "🙏", te: "దేవతలు · మహర్షులు · గురువులు", view: "bgods" },
   { icon: "🪔", te: "నిత్య పూజ", view: "bpooja" },
   { icon: "🗓", te: "పండుగలు 2027", view: "bfest" },
   { icon: "🏛", te: "ఆలయ చరిత్ర, కథలు", view: "bhist" },

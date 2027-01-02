@@ -48,7 +48,8 @@ export type View =
   | "bfest"
   | "bhist"
   | "bkids"
-  | "blife";
+  | "blife"
+  | "bgods";
 
 export const VIEWS: View[] = [
   "home",
@@ -94,7 +95,8 @@ export const VIEWS: View[] = [
   "bhist",
   "bkids",
   "blife",
-]; // the last six: temple data bank (lib/temple-bank.ts, 1 Jan 2027)
+  "bgods",
+]; // the last seven: temple data bank (lib/temple-bank.ts, 1 Jan 2027) and the gods list (lib/temple-gods.ts, 2 Jan 2027)
 export const viewFrom = (v: string | null): View =>
   (VIEWS as string[]).includes(v ?? "") ? (v as View) : "home";
 
@@ -258,7 +260,7 @@ export function paletteOf(v: View): Palette {
     v === "jeevana" ||
     v === "sanatani" ||
     v === "dharma" || v === "granthalu" || v === "yoga" || v === "astrology" || v === "palmistry" || v === "vastu" || v === "astronomy" || v === "panchangam" ||
-    v === "bpooja" || v === "bfest" || v === "bhist" || v === "bkids" || v === "blife"
+    v === "bpooja" || v === "bfest" || v === "bhist" || v === "bkids" || v === "blife" || v === "bgods"
   )
     return PALETTES.family;
   if (v === "membership" || v === "support") return PALETTES.membership;
@@ -309,6 +311,7 @@ export const TITLES: Record<View, string> = {
   bhist: "ఆలయ చరిత్ర, కథలు",
   bkids: "పిల్లల కథలు",
   blife: "జీవన మార్గం",
+  bgods: "దేవతలు · మహర్షులు · గురువులు",
 };
 
 // ---------- demo page text (EDIT HERE — the owner's one place for demo wording) ----------
