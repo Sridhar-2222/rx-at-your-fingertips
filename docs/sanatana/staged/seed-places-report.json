@@ -1,0 +1,403 @@
+{
+ "added": 45,
+ "duplicates": 45,
+ "duplicate_detail": [
+  {
+   "name": "Ayodhya",
+   "state": "Uttar Pradesh",
+   "existing_id": "saptapuri-1",
+   "add_tags": [
+    "sapta-puri",
+    "rama-circuit"
+   ]
+  },
+  {
+   "name": "Mathura",
+   "state": "Uttar Pradesh",
+   "existing_id": "saptapuri-2",
+   "add_tags": [
+    "sapta-puri",
+    "krishna-circuit"
+   ]
+  },
+  {
+   "name": "Varanasi",
+   "state": "Uttar Pradesh",
+   "existing_id": "saptapuri-4",
+   "add_tags": [
+    "sapta-puri",
+    "jyotirlinga"
+   ]
+  },
+  {
+   "name": "Naimisharanya",
+   "state": "Uttar Pradesh",
+   "existing_id": "divya-23",
+   "add_tags": [
+    "puranic-site"
+   ]
+  },
+  {
+   "name": "Vishalakshi",
+   "state": "Uttar Pradesh",
+   "existing_id": "shakti18-17",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Haridwar",
+   "state": "Uttarakhand",
+   "existing_id": "saptapuri-3",
+   "add_tags": [
+    "sapta-puri",
+    "kumbh-mela"
+   ]
+  },
+  {
+   "name": "Badrinath",
+   "state": "Uttarakhand",
+   "existing_id": "chardham-1",
+   "add_tags": [
+    "char-dham",
+    "chota-char-dham"
+   ]
+  },
+  {
+   "name": "Kedarnath",
+   "state": "Uttarakhand",
+   "existing_id": "jl-kedarnath",
+   "add_tags": [
+    "chota-char-dham",
+    "jyotirlinga"
+   ]
+  },
+  {
+   "name": "Gangotri",
+   "state": "Uttarakhand",
+   "existing_id": "chotachar-2",
+   "add_tags": [
+    "chota-char-dham"
+   ]
+  },
+  {
+   "name": "Yamunotri",
+   "state": "Uttarakhand",
+   "existing_id": "chotachar-1",
+   "add_tags": [
+    "chota-char-dham"
+   ]
+  },
+  {
+   "name": "Dwarka",
+   "state": "Gujarat",
+   "existing_id": "chardham-2",
+   "add_tags": [
+    "char-dham",
+    "sapta-puri",
+    "krishna-circuit"
+   ]
+  },
+  {
+   "name": "Somnath",
+   "state": "Gujarat",
+   "existing_id": "jl-somnath",
+   "add_tags": [
+    "jyotirlinga"
+   ]
+  },
+  {
+   "name": "Nageshvara",
+   "state": "Gujarat",
+   "existing_id": "jl-nageshwar",
+   "add_tags": [
+    "jyotirlinga"
+   ]
+  },
+  {
+   "name": "Ujjain",
+   "state": "Madhya Pradesh",
+   "existing_id": "saptapuri-6",
+   "add_tags": [
+    "sapta-puri",
+    "kumbh-mela"
+   ]
+  },
+  {
+   "name": "Omkareshwar",
+   "state": "Madhya Pradesh",
+   "existing_id": "jl-omkareshwar",
+   "add_tags": [
+    "jyotirlinga"
+   ]
+  },
+  {
+   "name": "Mahakaleshwar",
+   "state": "Madhya Pradesh",
+   "existing_id": "jl-mahakaleshwar",
+   "add_tags": [
+    "jyotirlinga"
+   ]
+  },
+  {
+   "name": "Bhimashankar",
+   "state": "Maharashtra",
+   "existing_id": "jl-bhimashankar",
+   "add_tags": [
+    "jyotirlinga"
+   ]
+  },
+  {
+   "name": "Trimbakeshwar",
+   "state": "Maharashtra",
+   "existing_id": "jl-trimbakeshwar",
+   "add_tags": [
+    "jyotirlinga",
+    "kumbh-mela"
+   ]
+  },
+  {
+   "name": "Grishneshwar",
+   "state": "Maharashtra",
+   "existing_id": "jl-grishneshwar",
+   "add_tags": [
+    "jyotirlinga"
+   ]
+  },
+  {
+   "name": "Mahur",
+   "state": "Maharashtra",
+   "existing_id": "shakti51-22",
+   "add_tags": [
+    "shakti-peetha-claimed"
+   ]
+  },
+  {
+   "name": "Jagannath Puri",
+   "state": "Odisha",
+   "existing_id": "chardham-3",
+   "add_tags": [
+    "char-dham",
+    "sapta-puri-claimed"
+   ]
+  },
+  {
+   "name": "Biraja Jajpur",
+   "state": "Odisha",
+   "existing_id": "shakti18-11",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Tirumala",
+   "state": "Andhra Pradesh",
+   "existing_id": "divya-2",
+   "add_tags": [
+    "vishnu",
+    "divya-desam"
+   ]
+  },
+  {
+   "name": "Srisailam",
+   "state": "Andhra Pradesh",
+   "existing_id": "jl-mallikarjuna",
+   "add_tags": [
+    "jyotirlinga",
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Pithapuram",
+   "state": "Andhra Pradesh",
+   "existing_id": "shakti18-10",
+   "add_tags": [
+    "shakti-peetha",
+    "datta-tradition"
+   ]
+  },
+  {
+   "name": "Draksharamam",
+   "state": "Andhra Pradesh",
+   "existing_id": "pancharama-2",
+   "add_tags": [
+    "pancharama",
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Jogulamba Alampur",
+   "state": "Telangana",
+   "existing_id": "shakti18-5",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Kanchipuram",
+   "state": "Tamil Nadu",
+   "existing_id": "saptapuri-5",
+   "add_tags": [
+    "sapta-puri",
+    "pancha-bhuta"
+   ]
+  },
+  {
+   "name": "Rameswaram",
+   "state": "Tamil Nadu",
+   "existing_id": "jl-rameshwaram",
+   "add_tags": [
+    "char-dham",
+    "jyotirlinga"
+   ]
+  },
+  {
+   "name": "Srirangam",
+   "state": "Tamil Nadu",
+   "existing_id": "divya-1",
+   "add_tags": [
+    "divya-desam"
+   ]
+  },
+  {
+   "name": "Chamundeshwari, Mysuru",
+   "state": "Karnataka",
+   "existing_id": "shakti18-4",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Baidyanath, Deoghar",
+   "state": "Jharkhand",
+   "existing_id": "jl-vaidyanath",
+   "add_tags": [
+    "jyotirlinga-claimed"
+   ]
+  },
+  {
+   "name": "Kamakhya",
+   "state": "Assam",
+   "existing_id": "shakti18-13",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Jwalamukhi",
+   "state": "Himachal Pradesh",
+   "existing_id": "shakti18-15",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Tripura Sundari",
+   "state": "Tripura",
+   "existing_id": "shakti51-39",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Tarapith",
+   "state": "West Bengal",
+   "existing_id": "shakti51-7",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Attahas",
+   "state": "West Bengal",
+   "existing_id": "shakti51-11",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Kankalitala",
+   "state": "West Bengal",
+   "existing_id": "shakti51-9",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Bahula",
+   "state": "West Bengal",
+   "existing_id": "shakti51-12",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Bakreshwar",
+   "state": "West Bengal",
+   "existing_id": "shakti51-8",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Ujani",
+   "state": "West Bengal",
+   "existing_id": "shakti51-47",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Bhramari",
+   "state": "West Bengal",
+   "existing_id": "shakti51-49",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Ratnavali",
+   "state": "West Bengal",
+   "existing_id": "shakti51-45",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Sarvamangala",
+   "state": "West Bengal",
+   "existing_id": "shakti18-16",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  },
+  {
+   "name": "Kalighat",
+   "state": "West Bengal",
+   "existing_id": "shakti51-6",
+   "add_tags": [
+    "shakti-peetha"
+   ]
+  }
+ ],
+ "circuits_not_written_as_places": [
+  "Sapta Puri",
+  "Char Dham",
+  "Chota Char Dham",
+  "Jyotirlinga",
+  "Shakti Peetha",
+  "Rama circuit",
+  "Krishna circuit",
+  "Kumbh Mela",
+  "Pancharama",
+  "Pancha Bhuta",
+  "Six abodes of Murugan",
+  "Divya Desam",
+  "Paadal Petra Sthalam"
+ ],
+ "gaps": [
+  "Rama circuit, Krishna circuit, Kumbh Mela, six Murugan abodes, Paadal Petra Sthalam have no staged circuit records (member lists not supplied)",
+  "Nepal and disputed geography not included (supervisor: keep separate)",
+  "45 Divya Desams still missing (see SOURCE-GAPS.json)"
+ ]
+}
