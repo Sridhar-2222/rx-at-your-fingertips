@@ -71,7 +71,7 @@ export function BankHits({ q, go }: { q: string; go: (v: View) => void }) {
   if (!on) return null;
   if (!temples.data) return <Wait q={temples} />;
   const hits = findTemples(temples.data, q);
-  if (!hits.length) return <Empty t="ఈ పేరుతో గుడి మా జాబితాలో లేదు. కింద AI తో వెతకండి" />;
+  if (!hits.length) return <Empty t="ఈ పేరు ముఖ్య క్షేత్రాల్లో లేదు. రాష్ట్రం, జిల్లా ద్వారా చూడండి, లేదా AI తో వెతకండి" />;
   return (
     <div className="space-y-2" data-testid="bank-hits">
       {hits.slice(0, all ? hits.length : HITS).map((t) => (
