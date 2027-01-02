@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>render</title>
+<link rel="stylesheet" href="app.css">
+<style>
+body{margin:0;background:#0b0a10}
+.shot{width:400px;padding:16px 20px 20px;background:#0b0a10}
+.shot .lab{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-family:Te,In}
+.shot .n{width:34px;height:34px;border-radius:10px;background:#a78bfa;color:#0e0c15;display:grid;place-items:center;font:700 16px In}
+.shot .lab b{display:block;font:700 14.5px/1.3 Te;color:#f2f0f7}.shot .lab>div:nth-child(2){flex:1}.shot .lab span{font:500 12px In;color:#a29db0}
+.shot .tag{margin-left:auto;font:700 11px In;color:#a78bfa;border:1px solid #a78bfa;border-radius:6px;padding:2px 6px}
+.shot .ph{height:auto;min-height:760px}.shot .sc{overflow:visible}.shot .wc{min-height:560px}
+.shot.now .n{background:#f87171}.shot.now .tag{color:#f87171;border-color:#f87171}
+</style></head><body>
+<div id="out"></div>
+<script src="ui.js"></script><script src="frames.js"></script><script src="exam1.js"></script><script src="exam2.js"></script><script src="exam3.js"></script>
+<script>
+{
+  const q = new URLSearchParams(location.search), set = q.get("set") || "EXAM1", i = +q.get("i");
+  const arr = set.startsWith("D_") ? window.DEMOS.find((d) => d.k === set.slice(2)).steps.map((x) => [x[0], x[1], window.DEMOS.find((d) => d.k === set.slice(2)).en, x[2]]) : window[set];
+  const s = arr[i];
+  const now = s[0].startsWith("NOW") || s[0].endsWith("-now");
+  document.getElementById("out").innerHTML = `<div class="shot ${now ? "now" : ""}" id="shot"><div class="lab"><div class="n">${now ? "!" : i + 1}</div><div><b>${s[1]}</b><span>${s[2]}</span></div><div class="tag">${now ? "LIVE" : s[0]}</div></div>${s[3]}</div>`;
+  document.fonts.ready.then(() => document.body.dataset.ready = "1");
+}
+</script></body></html>
