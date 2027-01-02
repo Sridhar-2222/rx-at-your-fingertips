@@ -5,14 +5,19 @@
   python3 scripts/temple-bank/build.py state <list.xlsx> "<State name in English>"
       add or refresh ONE state's big list (sheet "All temples"). No code change is needed: the screens read
       public/temple-bank/states/index.json. New state or district names get Telugu from names-te.json.
+      Then run: bun scripts/temple-bank/search.ts   (writes the search files again)
 
 photos.json  one free-licence Wikimedia Commons photo per temple, each looked at by hand, with author and licence.
 links.json   site = the same temple in temple_kb_places (matched by hand), row = its line in a state's big list,
              so one temple opens one page and is never listed twice.
 
-One line in a state's list: [Telugu name, English name, town, block, deity in Telugu, 1 if checked, main temple id, level].
-The last two are left out when empty. level comes from a "Popularity_Level" column once the lists have one:
-1 most visited, 2 district level, 3 isolated, 4 village. No screen shows it yet.
+One line in a state's list: [Telugu name, English name, town, block, deity in Telugu, check, main temple id, reach, types].
+Empty ones at the end are left out.
+  check  1 verified, 2 cross-checked (two sources that do not copy each other), 0 pending, 3 doubtful    column Check_Status
+  reach  1 people come from across India, 2 from the state, 3 from the district; none: a small place     column Widest_Reach
+  types  sum of the TYPES below                          columns Worship_Category, Second_Category, Kind_of_Place, Local_Shrine
+Lines run: main temples, then by reach, then verified, cross-checked, pending, doubtful; the search files count on it.
+Old district of Telangana and Andhra (column Old_District) goes to states/old.json, as line numbers of each district list.
 """
 import json, re, sys
 from pathlib import Path
@@ -107,43 +112,67 @@ def bank(src):
     print(len(temples), "temples,", sum(map(len, facts.values())), "facts,", sum("ph" in t for t in temples), "photos")
 
 
-LEVELS = {"most visited": 1, "district level": 2, "isolated": 3, "village": 4}
+CHECK = {"Verified": 1, "Cross-checked": 2, "Doubtful": 3}
+REACH = {"Nation": 1, "State": 2, "District": 3}
+TYPES = [  # the bit of a type is its place here; the same order is in src/lib/temple-bank.ts
+    ("God",), ("Maharshi",), ("Saint or guru",), ("Epic or Purana figure",), ("Village or folk god",), ("Serpent",),
+    ("River or holy water", "River ghat or holy water"), ("Tree", "Tree or grove"), ("Sacred animal",), ("Ashram or matha",),
+    ("Samadhi",), ("Hill or cave",), ("Temple group",), ("Shrine",), ("jatara",),
+]
+ORDER = {1: 0, 2: 1, 0: 2, 3: 3}
+PAGE_TE = {t["id"]: t.get("te", "") for t in json.loads((OUT / "temples.json").read_text("utf8"))} if (OUT / "temples.json").exists() else {}
 
 
 def state(src, name):
     import openpyxl
+    from collections import Counter, defaultdict
 
-    rows = openpyxl.load_workbook(src, read_only=True, data_only=True)["All temples"].iter_rows(values_only=True)
-    h = list(next(rows))
+    it = openpyxl.load_workbook(src, read_only=True, data_only=True)["All temples"].iter_rows(values_only=True)
+    h = list(next(it))
     block = "Mandal" if "Mandal" in h else "Taluk"
-    ix = [h.index(c) for c in ("District", "Temple_Name_Telugu", "Temple_Name", "Village_Town", block, "Main_Deity_Telugu", "Verification_Status", "Temple_ID")]
-    lv = h.index("Popularity_Level") if "Popularity_Level" in h else None
+    rows = [{k: clean(v) for k, v in zip(h, x)} for x in it if any(x)]
+    # a new line may have the deity only in English: take the Telugu word the other lines use for the same deity
+    said = defaultdict(Counter)
+    for r in rows:
+        if r["Main_Deity"] and r["Main_Deity_Telugu"]:
+            said[r["Main_Deity"]][r["Main_Deity_Telugu"]] += 1
     by = {}
     for x in rows:
-        if not any(x):
-            continue
-        dist, te, en, town, blk, deity, status, rid = (clean(x[i]) for i in ix)
+        te, en, town, blk, dist = x["Temple_Name_Telugu"], x["Temple_Name"], x["Village_Town"], x[block], x["District"]
         if not (te or en):
             continue
-        r = [te, en, town, blk if blk != town else "", deity, 1 if status == "Verified" else 0]
-        if rid in MAIN_BY_ROW:
-            r.append(MAIN_BY_ROW[rid])
-        level = LEVELS.get(clean(x[lv]).lower()) if lv is not None else None
-        if level:
-            r += [""] * (7 - len(r)) + [level]
-        by.setdefault(dist, []).append(r)
+        te = te or PAGE_TE.get(MAIN_BY_ROW.get(x["Temple_ID"]), "")
+        deity = x["Main_Deity_Telugu"] or (said[x["Main_Deity"]].most_common(1)[0][0] if said.get(x["Main_Deity"]) else "")
+        kinds = {x.get("Worship_Category"), x.get("Second_Category"), x.get("Kind_of_Place"), "jatara" if x.get("Local_Shrine") else ""}
+        r = [te, en, town, blk if blk != town else "", deity, CHECK.get(x.get("Check_Status") or x["Verification_Status"], 0)]
+        r += [MAIN_BY_ROW.get(x["Temple_ID"], ""), REACH.get(x.get("Widest_Reach"), 0), sum(1 << i for i, t in enumerate(TYPES) if kinds & set(t))]
+        by.setdefault(dist, []).append((r, x.get("Old_District", "")))
     sl = slug(name)
-    districts = []
+    districts, old = [], {}
     for dist in sorted(by):
-        by[dist].sort(key=lambda r: (not (len(r) > 6 and r[6]), -r[5]))  # the famous and the checked ones first, then source order
-        dump(OUT / "states" / sl / f"{slug(dist)}.json", by[dist])
-        districts.append({"sl": slug(dist), "en": dist, "te": NAMES["districts"].get(dist, ""), "n": len(by[dist])})
+        by[dist].sort(key=lambda p: (not p[0][6], p[0][7] or 9, ORDER[p[0][5]]))  # then source order
+        for i, (_, o) in enumerate(by[dist]):
+            if o and "mandal not known" not in o:
+                old.setdefault(o, {}).setdefault(slug(dist), []).append(i)
+        out = []
+        for r, _ in by[dist]:
+            while not r[-1] and len(r) > 6:
+                r.pop()
+            out.append(r)
+        dump(OUT / "states" / sl / f"{slug(dist)}.json", out)
+        districts.append({"sl": slug(dist), "en": dist, "te": NAMES["districts"].get(dist, ""), "n": len(out)})
     ixf = OUT / "states" / "index.json"
     index = json.loads(ixf.read_text("utf8")) if ixf.exists() else []
     index = [s for s in index if s["sl"] != sl]
     index.append({"sl": sl, "en": name, "te": NAMES["states"].get(name, ""), "n": sum(d["n"] for d in districts), "d": districts})
     index.sort(key=lambda s: (s["en"] != "Telangana", s["en"] != "Andhra Pradesh", s["en"]))
     dump(ixf, index)
+    if old:  # 0 = every line of that district
+        full = {slug(d): d for d in by}
+        f = OUT / "states" / "old.json"
+        all_old = json.loads(f.read_text("utf8")) if f.exists() else {}
+        all_old[sl] = [{"sl": slug(o), "en": o, "te": NAMES["old"][o], "d": {d: 0 if len(v) == len(by[full[d]]) else v for d, v in old[o].items()}} for o in sorted(old)]
+        dump(f, all_old)
     print(name, len(districts), "districts,", index[[s["sl"] for s in index].index(sl)]["n"], "temples, no Telugu name for", [d["en"] for d in districts if not d["te"]])
 
 

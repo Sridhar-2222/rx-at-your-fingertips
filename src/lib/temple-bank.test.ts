@@ -8,7 +8,6 @@ import {
   bankOfSite,
   bankSearch,
   findRows,
-  findTemples,
   photoPage,
   photoSrc,
   rowMapUrl,
@@ -19,6 +18,7 @@ import {
   type BankState,
   type BankTemple,
 } from "./temple-bank";
+import { findMain } from "./temple-search";
 
 const dir = new URL("../../public/temple-bank/", import.meta.url).pathname;
 const read = <T>(f: string) => JSON.parse(readFileSync(dir + f, "utf8")) as T;
@@ -94,8 +94,8 @@ describe("temple data bank files", () => {
 
 describe("temple data bank rules", () => {
   test("search by Telugu name, English name or town", () => {
-    for (const q of ["వేములవాడ", "vemulawada", "Raja Rajeshwara"]) expect(findTemples(temples, q).map((t) => t.id)).toContain("TMP0005");
-    expect(findTemples(temples, "  ")).toEqual([]);
+    for (const q of ["వేములవాడ", "vemulawada", "Raja Rajeshwara"]) expect(findMain(temples, q, {}).map((t) => t.id)).toContain("TMP0005");
+    expect(findMain(temples, "  ", {})).toEqual([]);
     const rows: BankRow[] = [["శివాలయం", "Shiva Temple", "Odela", "", "శివుడు", 0], ["", "Rama Temple", "Manthani", "", "", 1]];
     expect(findRows(rows, "odela")).toHaveLength(1);
     expect(findRows(rows, "")).toHaveLength(2);

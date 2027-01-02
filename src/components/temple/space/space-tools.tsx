@@ -35,7 +35,7 @@ export function BigButton({ big, onClick }: { big: boolean; onClick: () => void 
 }
 
 const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
-export function ListenButton({ text }: { text: string }) {
+export function ListenButton({ text, className = SOFT }: { text: string; className?: string }) {
   const [on, setOn] = useState(false);
   useEffect(
     () => () => {
@@ -59,7 +59,7 @@ export function ListenButton({ text }: { text: string }) {
     window.speechSynthesis.speak(u);
   };
   return (
-    <button type="button" className={SOFT} onClick={go}>
+    <button type="button" className={className} onClick={go}>
       {on ? "⏹ ఆపు" : "🔊 వినండి"}
     </button>
   );
@@ -78,10 +78,12 @@ export function SearchBox({
   value,
   onChange,
   placeholder,
+  onEnter,
 }: {
   value: string;
   onChange: (s: string) => void;
   placeholder: string;
+  onEnter?: (() => void) | undefined;
 }) {
   const v = useListen("te", onChange);
   return (
@@ -91,6 +93,8 @@ export function SearchBox({
           className={`${FIELD} flex-1`}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && onEnter?.()}
+          enterKeyHint="search"
           placeholder={placeholder}
           aria-label="వెతకండి"
         />

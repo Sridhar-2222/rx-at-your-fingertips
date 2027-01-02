@@ -30,8 +30,38 @@ export type BankFest = { n: string; te: string; d: string; w: string[]; q?: "che
 export type BankLife = Omit<BankFact, "b">;
 export type BankDistrict = { sl: string; en: string; te: string; n: number };
 export type BankState = { sl: string; en: string; te: string; n: number; d: BankDistrict[] };
-/** [Telugu name, English name, town, mandal or taluk, god in Telugu, 1 = checked, main temple id when it has its own page] */
-export type BankRow = [string, string, string, string, string, 0 | 1, string?, (1 | 2 | 3 | 4)?];
+/** [Telugu name, English name, town, mandal or taluk, god in Telugu, check, main temple id when it has its own page, reach, types]
+ *  check 1 verified, 2 cross-checked, 0 pending, 3 doubtful · reach 1 nation, 2 state, 3 district, none a small place */
+export type BankRow = [string, string, string, string, string, 0 | 1 | 2 | 3, string?, (0 | 1 | 2 | 3)?, number?];
+/** A popular place with its state and district. */
+export type Popular = { st: string; d: string; r: BankRow };
+/** Old districts of Telangana and Andhra: d = today's districts, 0 when all of it, else its lines. */
+export type OldDistrict = { sl: string; en: string; te: string; d: Record<string, 0 | number[]> };
+export type OldDistricts = Record<string, OldDistrict[]>;
+
+/** Types of place, in the order of TYPES in scripts/temple-bank/build.py (one bit each). */
+export const TYPES_TE = [
+  "దేవుళ్ళు",
+  "మహర్షులు",
+  "సాధువులు, గురువులు",
+  "పురాణ పురుషులు",
+  "గ్రామ దేవతలు",
+  "నాగ దేవతలు",
+  "నదులు, తీర్థాలు",
+  "పవిత్ర వృక్షాలు",
+  "పవిత్ర జంతువులు",
+  "ఆశ్రమాలు, మఠాలు",
+  "సమాధులు",
+  "కొండలు, గుహలు",
+  "ఆలయ సముదాయాలు",
+  "చిన్న మందిరాలు",
+  "జాతర జరిగే చోట్లు",
+];
+export const isType = (r: BankRow, type: number) => type < 0 || (((r[8] ?? 0) >> type) & 1) === 1;
+/** Only the types that the list has, with how many. */
+export const typesOf = (rows: BankRow[]) => TYPES_TE.map((te, i) => ({ i, te, n: rows.filter((r) => isType(r, i)).length })).filter((t) => t.n > 0);
+export const CHECK_TE = ["", " ✓", " ◑", ""] as const;
+export const CHECK_NOTE = "✓ సరిచూసింది · ◑ రెండు చోట్ల దొరికింది · గుర్తు లేనివి ఇంకా సరిచూడాలి";
 
 const ROOT = "/temple-bank";
 async function get<T>(path: string): Promise<T> {
@@ -43,6 +73,8 @@ export const loadTemples = () => get<BankTemple[]>("temples");
 export const loadFacts = () => get<Record<string, BankFact[]>>("facts");
 export const loadDharma = () => get<{ fest: BankFest[]; life: BankLife[] }>("dharma");
 export const loadStates = () => get<BankState[]>("states/index");
+export const loadPopular = () => get<Popular[]>("find/popular");
+export const loadOld = () => get<OldDistricts>("states/old");
 export const loadDistrict = (state: string, district: string) =>
   get<BankRow[]>(`states/${state}/${district}`);
 
@@ -128,15 +160,6 @@ const TOPIC_TE: Record<string, string> = {
 export const topicTe = (t: string) => TOPIC_TE[t] ?? t.charAt(0).toUpperCase() + t.slice(1);
 export const MARK_TE = { check: "సరిచూడాలి", draft: "ముసాయిదా" } as const;
 
-/** Search the main temples by Telugu or English name, town, state or god. */
-export function findTemples(list: BankTemple[], q: string): BankTemple[] {
-  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return [];
-  return list.filter((t) => {
-    const hay = [t.te, t.n, t.p, t.s, t.st, t.d].join(" ").toLowerCase();
-    return words.every((w) => hay.includes(w));
-  });
-}
 export function findRows(list: BankRow[], q: string): BankRow[] {
   const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return list;

@@ -26,7 +26,6 @@ import {
   type KbPlaceFull,
 } from "@/lib/temple-kb";
 import type { View } from "@/lib/sanatana";
-import { VoiceBar } from "./space-app-tools";
 import { TempleFind } from "./space-find";
 import { GroupPackView, PlacePackView } from "./space-pack";
 import { SiteBank } from "./space-bank";
@@ -479,17 +478,8 @@ export function openKb(go: (v: View) => void, args: { q?: string; g?: string }) 
   window.history.replaceState(null, "", u.toString());
 }
 
-/** పుణ్యక్షేత్రాలు header (owner, 16 Dec 2026): 🔊 reads what is here, 🎤 opens a screen or searches a temple name. */
-export function YatraTalk({
-  go,
-  onSignIn,
-  onLocation,
-}: {
-  go: (v: View) => void;
-  onSignIn: () => void;
-  onLocation: () => void;
-}) {
-  const [ask, setAsk] = useState<{ q: string; n: number } | null>(null);
+/** Top of పుణ్యక్షేత్రాలు: the search, with what 🔊 reads aloud. */
+export function YatraTalk({ go }: { go: (v: View) => void }) {
   const counts = useQuery({ queryKey: ["kb-counts"], queryFn: () => kbRead<KbCounts>("counts") });
   const groups = useQuery({
     queryKey: ["kb-groups", false],
@@ -502,23 +492,11 @@ export function YatraTalk({
     "పుణ్యక్షేత్రాల విభాగానికి స్వాగతం",
     `ఇక్కడ ${counts.data?.places ?? "వందల"} క్షేత్రాల వివరాలు ఉన్నాయి`,
     kinds.length ? `యాత్రల రకాలు: ${kinds.slice(0, 8).join(", ")}, ఇంకా మరెన్నో` : null,
-    "భారతదేశంలో ఏ ఆలయమైనా, మైక్ నొక్కి పేరు చెప్పండి. చిరునామా, ఆలయ వివరాలు, చరిత్ర, వసతి, స్థానిక ప్రయాణం వివరాలు చూపిస్తాం. దారి కోసం గూగుల్ మ్యాప్స్ బటన్ ఉంటుంది",
+    "గుడి పేరు లేదా ఊరు రాయండి, లేదా మైక్ నొక్కి చెప్పండి. మీ జిల్లా, మీ రాష్ట్రం, లేదా భారతదేశం ఎంచుకుని వెతకండి",
   ]
     .filter(Boolean)
     .join(". ");
-  return (
-    <VoiceBar
-      go={go}
-      onSignIn={onSignIn}
-      onLocation={onLocation}
-      yatra={{
-        speech,
-        title: "🚩 మీ ఆలయాల గురించి వినండి, మాట్లాడండి",
-        onUnknown: (heard) => setAsk({ q: heard, n: Date.now() }),
-        children: <TempleFind ask={ask} go={go} />,
-      }}
-    />
-  );
+  return <TempleFind speech={speech} go={go} />;
 }
 
 /** The later part of the పుణ్యక్షేత్రాలు screen: every traditional pilgrimage list with its count. */
