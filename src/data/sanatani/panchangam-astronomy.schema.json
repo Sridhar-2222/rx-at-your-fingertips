@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sanatani.panchangam-astronomy.schema.v1",
+  "title": "Sanatani Panchangam and Astronomy module",
+  "type": "object",
+  "required": ["schema_version", "module_id", "status", "sources", "categories", "records"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "module_id": {"const": "sanatani.panchangam-astronomy"},
+    "status": {"enum": ["seed", "reviewed", "released"]},
+    "default_ayanamsa": {"enum": ["lahiri"]},
+    "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "categories": {"type": "array", "items": {"$ref": "#/$defs/category"}},
+    "records": {"type": "array", "items": {"$ref": "#/$defs/record"}},
+    "sample_inputs": {"type": "array", "items": {"$ref": "#/$defs/sample"}}
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "required": ["id", "title", "source_type", "edition", "status"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^SRC-[A-Z0-9-]+$"},
+        "title": {"type": "string"},
+        "source_type": {"type": "string"},
+        "author_or_publisher": {"type": "string"},
+        "edition": {"type": "string"},
+        "chapter_or_verse": {"type": ["string", "null"]},
+        "url": {"type": ["string", "null"]},
+        "license": {"type": "string"},
+        "status": {"enum": ["verified", "needs verification"]}
+      }
+    },
+    "category": {
+      "type": "object",
+      "required": ["id", "title_en", "title_te", "topics"],
+      "properties": {
+        "id": {"type": "string"},
+        "title_en": {"type": "string"},
+        "title_te": {"type": "string"},
+        "topics": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": ["id", "category_id", "topic_id", "title_en", "title_te", "explanation_en", "explanation_te", "source_ids", "verification_status"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^PA-[A-Z]+-[0-9]{3}$"},
+        "category_id": {"type": "string"},
+        "topic_id": {"type": "string"},
+        "title_en": {"type": "string"},
+        "title_te": {"type": "string"},
+        "explanation_en": {"type": "string"},
+        "explanation_te": {"type": "string"},
+        "source_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "verification_status": {"enum": ["verified", "needs verification"]},
+        "regional_variation": {"type": "string"},
+        "safety_note": {"type": "string"}
+      }
+    },
+    "sample": {
+      "type": "object",
+      "required": ["id", "date_time", "latitude", "longitude", "time_zone", "status"],
+      "properties": {
+        "id": {"type": "string"},
+        "date_time": {"type": "string"},
+        "latitude": {"type": "number"},
+        "longitude": {"type": "number"},
+        "time_zone": {"type": "string"},
+        "status": {"enum": ["verified", "needs verification"]}
+      }
+    }
+  }
+}
