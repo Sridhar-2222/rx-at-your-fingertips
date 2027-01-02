@@ -1,5 +1,6 @@
 // "భారతదేశంలో ఏ ఆలయమైనా" (owner, 16 Dec 2026): one search box (type or 🎤), answer in 5 parts each with 🔊,
 // web sources, Google Maps route (compulsory for directions), a second AI as the alternative, and our own list first.
+// 1 Jan 2027 (owner: "Yes, one search box"): our own temples show under the box while typing; the AI is for the others.
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { kbRead, type KbPlace } from "@/lib/temple-kb";
@@ -12,6 +13,8 @@ import {
   type FindAnswer,
 } from "@/lib/temple-find";
 import { webSearchUrl } from "@/lib/temple-kb";
+import type { View } from "@/lib/sanatana";
+import { BankHits } from "./space-bank";
 import { ListenButton, SearchBox } from "./space-tools";
 import { GO, SOFT } from "./space-ui";
 
@@ -32,7 +35,13 @@ async function find(q: string, alt: boolean): Promise<FindAnswer> {
   return j.answer;
 }
 
-export function TempleFind({ ask }: { ask: { q: string; n: number } | null }) {
+export function TempleFind({
+  ask,
+  go,
+}: {
+  ask: { q: string; n: number } | null;
+  go: (v: View) => void;
+}) {
   const [q, setQ] = useState("");
   const [asked, setAsked] = useState("");
   const [st, setSt] = useState<State>({ busy: false, error: null, answer: null });
@@ -69,6 +78,7 @@ export function TempleFind({ ask }: { ask: { q: string; n: number } | null }) {
       <h3 className="text-xl font-bold">🇮🇳 భారతదేశంలో ఏ ఆలయమైనా</h3>
       <p className="text-sm">చిరునామా · ఆలయ వివరాలు · చరిత్ర · వసతి · స్థానిక ప్రయాణం</p>
       <SearchBox value={q} onChange={setQ} placeholder="గుడి పేరు, ఊరు (ఉదా: కొండగట్టు)" />
+      <BankHits q={q} go={go} />
       <button
         type="button"
         className={`${GO} w-full text-xl`}

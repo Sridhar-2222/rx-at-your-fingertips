@@ -31,7 +31,7 @@ export type BankLife = Omit<BankFact, "b">;
 export type BankDistrict = { sl: string; en: string; te: string; n: number };
 export type BankState = { sl: string; en: string; te: string; n: number; d: BankDistrict[] };
 /** [Telugu name, English name, town, mandal or taluk, god in Telugu, 1 = checked, main temple id when it has its own page] */
-export type BankRow = [string, string, string, string, string, 0 | 1, string?];
+export type BankRow = [string, string, string, string, string, 0 | 1, string?, (1 | 2 | 3 | 4)?];
 
 const ROOT = "/temple-bank";
 async function get<T>(path: string): Promise<T> {

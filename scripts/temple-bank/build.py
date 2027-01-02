@@ -9,6 +9,10 @@
 photos.json  one free-licence Wikimedia Commons photo per temple, each looked at by hand, with author and licence.
 links.json   site = the same temple in temple_kb_places (matched by hand), row = its line in a state's big list,
              so one temple opens one page and is never listed twice.
+
+One line in a state's list: [Telugu name, English name, town, block, deity in Telugu, 1 if checked, main temple id, level].
+The last two are left out when empty. level comes from a "Popularity_Level" column once the lists have one:
+1 most visited, 2 district level, 3 isolated, 4 village. No screen shows it yet.
 """
 import json, re, sys
 from pathlib import Path
@@ -103,6 +107,9 @@ def bank(src):
     print(len(temples), "temples,", sum(map(len, facts.values())), "facts,", sum("ph" in t for t in temples), "photos")
 
 
+LEVELS = {"most visited": 1, "district level": 2, "isolated": 3, "village": 4}
+
+
 def state(src, name):
     import openpyxl
 
@@ -110,6 +117,7 @@ def state(src, name):
     h = list(next(rows))
     block = "Mandal" if "Mandal" in h else "Taluk"
     ix = [h.index(c) for c in ("District", "Temple_Name_Telugu", "Temple_Name", "Village_Town", block, "Main_Deity_Telugu", "Verification_Status", "Temple_ID")]
+    lv = h.index("Popularity_Level") if "Popularity_Level" in h else None
     by = {}
     for x in rows:
         if not any(x):
@@ -120,11 +128,14 @@ def state(src, name):
         r = [te, en, town, blk if blk != town else "", deity, 1 if status == "Verified" else 0]
         if rid in MAIN_BY_ROW:
             r.append(MAIN_BY_ROW[rid])
+        level = LEVELS.get(clean(x[lv]).lower()) if lv is not None else None
+        if level:
+            r += [""] * (7 - len(r)) + [level]
         by.setdefault(dist, []).append(r)
     sl = slug(name)
     districts = []
     for dist in sorted(by):
-        by[dist].sort(key=lambda r: (len(r) < 7, -r[5]))  # the famous and the checked ones first, then source order
+        by[dist].sort(key=lambda r: (not (len(r) > 6 and r[6]), -r[5]))  # the famous and the checked ones first, then source order
         dump(OUT / "states" / sl / f"{slug(dist)}.json", by[dist])
         districts.append({"sl": slug(dist), "en": dist, "te": NAMES["districts"].get(dist, ""), "n": len(by[dist])})
     ixf = OUT / "states" / "index.json"
