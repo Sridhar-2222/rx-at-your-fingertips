@@ -102,3 +102,12 @@ test("storage text: broken or foreign text gives an empty book", () => {
   const b = seeded();
   expect(tb.parseBook(JSON.stringify(b))).toEqual(b);
 });
+
+test("today's money: typed amounts only, payments and expenses apart, other days and rejected papers left out", () => {
+  const d = (id: string, type: tb.DocType, amountPaise?: number, more: Partial<tb.TbDoc> = {}): tb.TbDoc =>
+    ({ id, type, status: "new", at: now.toISOString(), day: today, fileName: "", fileKind: "none", note: "", lines: [], ...(amountPaise ? { amountPaise } : {}), ...more });
+  const docs = [d("1", "expense", 12050), d("2", "expense", 5000), d("3", "expense"), d("4", "payment", 90000), d("5", "purchase", 70000),
+    d("6", "expense", 100, { day: tb.addDays(today, -1) }), d("7", "payment", 100, { status: "mismatch" })];
+  expect(tb.dayMoney(docs, today)).toEqual({ expense: { paise: 17050, noAmount: 1 }, payment: { paise: 90000, noAmount: 0 } });
+  expect(tb.dayMoney(seeded().docs, today)).toEqual({ expense: { paise: 0, noAmount: 0 }, payment: { paise: 0, noAmount: 0 } });
+});

@@ -5,14 +5,14 @@
 // FUTURE eVitalRx INTEGRATION: build it ONLY after verified API / CSV specifications are supplied by the owner.
 // Until then nothing here may claim a connection, invent an API, or show an import or reading result.
 //
-// Phase 1 keeps every record on this phone only (localStorage, key BOOK_KEY): no table, no upload, no AI reading.
+// Phase 1 keeps every record on this phone only (localStorage, key BOOK_KEY; originals in tech-book-files.ts): no table,
+// no upload, no AI reading.
 // Nothing is filled in by itself: every item, quantity, batch, expiry and price is typed by a person, and seeded
 // examples carry demo: true and are shown with a "Demo" mark. Pure rules here; tests in tech-book.test.ts.
 export type Pair = { te: string; en: string };
 const p = (te: string, en: string): Pair => ({ te, en });
 
 export const BOOK_KEY = "rxf-tech-book-v1";
-export const MAX_DOCS = 80;
 export const MAX_ROWS = 300;
 /** Batches expiring within this many days are listed under Expiry actions. */
 export const EXPIRY_DAYS = 90;
@@ -32,6 +32,10 @@ export type BatchLine = { id: string; item: string; batch: string; expiry: strin
 export type TbDoc = {
   id: string; type: DocType; status: DocStatus; at: string; day: string;
   fileName: string; fileKind: "image" | "pdf" | "other" | "none"; thumb?: string; note: string; lines: BatchLine[]; demo?: true;
+  /** The original photo or file is on this phone (tech-book-files.ts). Papers saved before 2 Jan 2027 have none. */
+  kept?: true;
+  /** Rupee amount typed by a person, in paise. Absent = not typed; never estimated. */
+  amountPaise?: number;
 };
 export type Shortage = { id: string; item: string; qty: number; at: string; note: string; demo?: true };
 export type Sale = { id: string; item: string; qty: number; batch: string; day: string; customer: string; credit: boolean; demo?: true };
@@ -113,6 +117,17 @@ export const UI = {
   docType: p("పత్రం రకం", "Document type"),
   note: p("గమనిక (ఐచ్ఛికం)", "Note (optional)"),
   save: p("సేవ్", "Save"),
+  noPaper: p("కాగితం లేకుండా నమోదు", "Record without a paper"),
+  amount: p("మొత్తం ₹", "Amount ₹"),
+  amountOpt: p("మొత్తం ₹ (ఐచ్ఛికం)", "Amount ₹ (optional)"),
+  badAmount: p("మొత్తం సరిగ్గా లేదు. ఉదా: 450 లేదా 450.50", "Check the amount. Example: 450 or 450.50"),
+  noAmount: p("మొత్తం లేదు", "without an amount"),
+  today: p("ఈ రోజు", "Today"),
+  open: p("అసలు బిల్లు చూడండి", "Open original"),
+  close: p("మూసివేయి", "Close"),
+  gone: p("అసలు ఫైల్ ఈ ఫోన్‌లో లేదు", "The original is not on this phone"),
+  sureRemove: p("శాశ్వతంగా తీసివేయాలా?", "Remove for good?"),
+  full: p("300 పత్రాలు నిండాయి. పాతవి తీసివేయండి.", "300 documents reached. Remove old ones first."),
   saved: p("సేవ్ అయింది. చెక్ క్యూలో ఉంది.", "Saved. It is in the check queue."),
   change: p("వేరే ఫైల్", "Another file"),
   noPreview: p("ప్రివ్యూ లేదు", "No preview"),
@@ -198,6 +213,17 @@ export const statusCounts = (docs: TbDoc[]) => {
   for (const d of docs) c[d.status] += 1;
   return c;
 };
+
+// ---- money: payments and expenses, by the day they were recorded; rejected papers are left out ----
+export type DayMoney = { paise: number; noAmount: number };
+export function dayMoney(docs: TbDoc[], day: string): Record<"expense" | "payment", DayMoney> {
+  const out = { expense: { paise: 0, noAmount: 0 }, payment: { paise: 0, noAmount: 0 } };
+  for (const d of docs) {
+    if ((d.type !== "expense" && d.type !== "payment") || d.day !== day || d.status === "mismatch") continue;
+    if (d.amountPaise === undefined) out[d.type].noAmount += 1; else out[d.type].paise += d.amountPaise;
+  }
+  return out;
+}
 
 // ---- expiry: only batches a person typed on an ACCEPTED purchase bill ----
 export type ExpiryRow = { line: BatchLine; docId: string; demo: boolean; daysLeft: number; mark: BatchAction | null };

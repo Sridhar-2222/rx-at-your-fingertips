@@ -6,7 +6,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
 import {
-  DAY_STEPS, ENTRIES, NAV, UI, dayPart, hasDemo, idleRows, inPurchaseQueue, istDay, nearExpiry, viewFrom, withoutDemo,
+  DAY_STEPS, ENTRIES, NAV, TYPE_NAME, UI, dayMoney, dayPart, hasDemo, idleRows, inPurchaseQueue, istDay, nearExpiry, rupees, viewFrom, withoutDemo,
   type Book, type DayPart, type View,
 } from "@/lib/tech-book";
 import { C, card, cardStyle, chip, chipStyle, soft, useBook, type Update } from "@/components/tech-book/store";
@@ -53,7 +53,7 @@ function TechBook() {
         {failed && <p role="alert" className="rounded-xl border p-3 text-sm font-semibold" style={{ borderColor: C.coral, color: C.coral }}>{t(UI.saveFailed)}</p>}
         {!ready ? <p className="py-10 text-center" style={{ color: soft }}>…</p>
           : view === "home" ? <Home book={book} update={update} />
-          : view === "upload" ? <><Intake update={update} /><h2 className="pt-2 text-base font-bold">{t(UI.recent)}</h2><Queue docs={book.docs} update={update} purchases={false} /></>
+          : view === "upload" ? <><Intake count={book.docs.length} update={update} /><h2 className="pt-2 text-base font-bold">{t(UI.recent)}</h2><Queue docs={book.docs} update={update} purchases={false} /></>
           : view === "check" ? <Queue docs={book.docs} update={update} purchases />
           : view === "shortage" ? <ShortageView book={book} update={update} />
           : view === "expiry" ? <ExpiryView book={book} update={update} />
@@ -79,6 +79,7 @@ function Home({ book, update }: { book: Book; update: Update }) {
   const [ev, setEv] = useState<"import" | "later" | null>(null);
   useEffect(() => setPart(dayPart(new Date())), []);
   const today = istDay(new Date());
+  const money = dayMoney(book.docs, today);
   const count: Record<string, number> = {
     upload: book.docs.length,
     check: book.docs.filter((d) => inPurchaseQueue(d) && (d.status === "new" || d.status === "confirm")).length,
@@ -112,6 +113,18 @@ function Home({ book, update }: { book: Book; update: Update }) {
           </Link>
         ))}
       </div>
+      <Link to="/tech-book" search={{ v: "upload" }} className={`${card} block space-y-2`} style={cardStyle} data-testid="tb-money">
+        <span className="block font-bold">{t(UI.today)}</span>
+        <span className="grid grid-cols-2 gap-2">
+          {(["payment", "expense"] as const).map((k) => (
+            <span key={k} className="min-w-0">
+              <span className="block text-sm" style={{ color: soft }}>{t(TYPE_NAME[k])}</span>
+              <span className="block text-xl font-bold break-words" style={{ color: C.acc }}>{rupees(money[k].paise)}</span>
+              {money[k].noAmount > 0 && <span className="block text-sm" style={{ color: C.coral }}>+ {money[k].noAmount} {t(UI.noAmount)}</span>}
+            </span>
+          ))}
+        </span>
+      </Link>
       <section className={`${card} space-y-2`} style={cardStyle} aria-label={t(UI.evTitle)}>
         <p className="font-bold">{t(UI.evTitle)}: <span style={{ color: C.coral }}>{t(UI.evOff)}</span></p>
         <div className="grid grid-cols-2 gap-2">

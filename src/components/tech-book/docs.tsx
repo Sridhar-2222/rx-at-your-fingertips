@@ -1,4 +1,4 @@
-// Tech Book: document intake and the review queue. Records stay on this phone; no reading, no upload.
+// Tech Book: document intake and the review queue. Records and originals stay on this phone; no reading, no upload.
 import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
 import {
@@ -6,10 +6,12 @@ import {
   paiseFrom, qtyFrom, rupees, startStatus, statusCounts, validDay,
   type BatchLine, type DocAction, type DocStatus, type DocType, type TbDoc,
 } from "@/lib/tech-book";
+import { dropFile, keepFile, loadFile } from "@/lib/tech-book-files";
 import { C, card, cardStyle, chip, chipStyle, field, fieldStyle, mainBtn, mainBtnStyle, makeThumb, soft, type Update } from "./store";
 
 const MAX_FILE = 20 * 1024 * 1024;
 const THUMBS_KEPT = 40;
+const MONEY_TYPES: readonly DocType[] = ["expense", "payment"];
 const STATUS_TONE: Record<DocStatus, string> = { new: C.aqua, confirm: C.violet, accepted: C.acc, mismatch: C.coral, return: C.coral };
 
 export function DemoMark() {
@@ -17,24 +19,26 @@ export function DemoMark() {
   return <span className="rounded-full border px-2 py-0.5 text-xs font-bold" style={{ borderColor: C.violet, color: C.violet }}>{t(UI.demo)}</span>;
 }
 
-export function TypeChips({ value, onPick, withReview }: { value: DocType; onPick: (v: DocType) => void; withReview: boolean }) {
+export function TypeChips({ value, onPick, withReview, only = DOC_TYPES }: { value: DocType; onPick: (v: DocType) => void; withReview: boolean; only?: readonly DocType[] }) {
   const { t } = useLang();
   return (
     <div className="flex flex-wrap gap-2" role="group" aria-label={t(UI.docType)}>
-      {DOC_TYPES.filter((x) => withReview || x !== "review").map((x) => (
+      {only.filter((x) => withReview || x !== "review").map((x) => (
         <button key={x} type="button" aria-pressed={value === x} onClick={() => onPick(x)} className={chip} style={chipStyle(value === x)}>{t(TYPE_NAME[x])}</button>
       ))}
     </div>
   );
 }
 
-export function Intake({ update }: { update: Update }) {
+export function Intake({ count, update }: { count: number; update: Update }) {
   const { t } = useLang();
   const [file, setFile] = useState<File | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [type, setType] = useState<DocType>("review");
   const [note, setNote] = useState("");
-  const [msg, setMsg] = useState<"saved" | "big" | null>(null);
+  const [amount, setAmount] = useState("");
+  const [noPaper, setNoPaper] = useState(false);
+  const [msg, setMsg] = useState<"saved" | "big" | "amount" | "failed" | "full" | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!file || !file.type.startsWith("image/")) { setUrl(null); return; }
@@ -49,27 +53,34 @@ export function Intake({ update }: { update: Update }) {
     if (f.size > MAX_FILE) { setMsg("big"); return; }
     setMsg(null); setFile(f);
   };
+  const reset = () => { setFile(null); setNoPaper(false); setNote(""); setAmount(""); setType("review"); };
   const save = async () => {
-    if (!file || busy) return;
-    setBusy(true);
-    const kind = fileKindOf(file.type, file.name);
-    const thumb = kind === "image" ? await makeThumb(file) : undefined;
-    const now = new Date();
-    const doc: TbDoc = {
-      id: crypto.randomUUID(), type, status: startStatus(type), at: now.toISOString(), day: istDay(now),
-      fileName: clean(file.name, 80), fileKind: kind, note: clean(note, 200), lines: [], ...(thumb ? { thumb } : {}),
-    };
-    const ok = update((b) => ({
-      ...b,
-      docs: [doc, ...b.docs].slice(0, MAX_ROWS).map((d, i) => { if (i < THUMBS_KEPT || !d.thumb) return d; const { thumb: _old, ...rest } = d; return rest; }),
-    }));
-    setBusy(false);
-    if (ok) { setFile(null); setNote(""); setType("review"); setMsg("saved"); }
+    if ((!file && !noPaper) || busy) return;
+    const paise = amount.trim() ? paiseFrom(amount) : null;
+    if ((amount.trim() || noPaper) && !paise) { setMsg("amount"); return; }
+    if (count >= MAX_ROWS) { setMsg("full"); return; }
+    setBusy(true); setMsg(null);
+    const kind = file ? fileKindOf(file.type, file.name) : "none";
+    const now = new Date(), id = crypto.randomUUID();
+    try {
+      // The original first: a paper is never listed as kept unless the phone really stored it.
+      if (file) await keepFile(id, file);
+      const thumb = file && kind === "image" ? await makeThumb(file) : undefined;
+      const doc: TbDoc = {
+        id, type, status: startStatus(type), at: now.toISOString(), day: istDay(now), fileName: clean(file?.name ?? "", 80), fileKind: kind,
+        note: clean(note, 200), lines: [], ...(file ? { kept: true as const } : {}), ...(paise ? { amountPaise: paise } : {}), ...(thumb ? { thumb } : {}),
+      };
+      const ok = update((b) => ({
+        ...b,
+        docs: [doc, ...b.docs].map((d, i) => { if (i < THUMBS_KEPT || !d.thumb) return d; const { thumb: _old, ...rest } = d; return rest; }),
+      }));
+      if (ok) { reset(); setMsg("saved"); } else { if (file) await dropFile(id).catch(() => {}); setMsg("failed"); }
+    } catch { setMsg("failed"); } finally { setBusy(false); }
   };
   const pickBtn = "flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border text-base font-bold";
   return (
     <section className="space-y-3">
-      {!file && (
+      {!file && !noPaper && (
         <div className="grid grid-cols-3 gap-2">
           {([["camera", "📷", "image/*", true], ["photo", "🖼️", "image/*", false], ["file", "📄", "", false]] as const).map(([k, icon, accept, cam]) => (
             <label key={k} className={pickBtn} style={{ borderColor: C.acc, color: C.acc }}>
@@ -77,21 +88,24 @@ export function Intake({ update }: { update: Update }) {
               <input type="file" className="sr-only" aria-label={t(UI[k])} {...(accept ? { accept } : {})} {...(cam ? { capture: "environment" as const } : {})} onChange={(e) => pick(e.target)} />
             </label>
           ))}
+          <button type="button" className={`${pickBtn} col-span-3`} style={{ borderColor: C.aqua, color: C.aqua }} onClick={() => { setMsg(null); setType("expense"); setNoPaper(true); }}>✍️ {t(UI.noPaper)}</button>
         </div>
       )}
       {msg === "big" && <p role="alert" className="text-sm font-semibold" style={{ color: C.coral }}>{t(UI.tooBig)}</p>}
-      {msg === "saved" && !file && <p role="status" className="text-sm font-semibold" style={{ color: C.acc }}>{t(UI.saved)}</p>}
-      {file && (
+      {msg === "saved" && !file && !noPaper && <p role="status" className="text-sm font-semibold" style={{ color: C.acc }}>{t(UI.saved)}</p>}
+      {(file || noPaper) && (
         <div className={`${card} space-y-3`} style={cardStyle}>
-          {url
+          {!file ? null : url
             ? <img src={url} alt={file.name} className="max-h-72 w-full rounded-xl object-contain" style={{ background: "rgba(0,0,0,.25)" }} />
             : <div className="flex min-h-24 items-center justify-center rounded-xl text-sm" style={{ background: "rgba(0,0,0,.25)", color: soft }}>📄 {t(UI.noPreview)}</div>}
-          <p className="truncate text-sm" style={{ color: soft }}>{file.name}</p>
-          <TypeChips value={type} onPick={setType} withReview />
+          {file && <p className="truncate text-sm" style={{ color: soft }}>{file.name}</p>}
+          <TypeChips value={type} onPick={setType} withReview {...(noPaper ? { only: MONEY_TYPES } : {})} />
+          <input className={field} style={fieldStyle} inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); setMsg(null); }} placeholder={t(noPaper ? UI.amount : UI.amountOpt)} aria-label={t(UI.amount)} />
           <input className={field} style={fieldStyle} value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder={t(UI.note)} aria-label={t(UI.note)} />
+          {(msg === "amount" || msg === "failed" || msg === "full") && <p role="alert" className="text-sm font-semibold" style={{ color: C.coral }}>{t(msg === "amount" ? UI.badAmount : msg === "full" ? UI.full : UI.saveFailed)}</p>}
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className={mainBtn} style={mainBtnStyle} disabled={busy} onClick={() => void save()}>{t(UI.save)}</button>
-            <button type="button" className={`${mainBtn} border`} style={{ borderColor: "rgba(244,250,255,.3)", color: C.ink }} disabled={busy} onClick={() => setFile(null)}>{t(UI.change)}</button>
+            <button type="button" className={`${mainBtn} border`} style={{ borderColor: "rgba(244,250,255,.3)", color: C.ink }} disabled={busy} onClick={() => { setMsg(null); if (noPaper) reset(); else setFile(null); }}>{t(noPaper ? UI.back : UI.change)}</button>
           </div>
         </div>
       )}
@@ -123,9 +137,62 @@ function BatchForm({ onAdd }: { onAdd: (l: BatchLine) => void }) {
   );
 }
 
+/** Opens the stored original: photos on this page, anything else through the phone's own viewer. */
+function Original({ doc }: { doc: TbDoc }) {
+  const { t } = useLang();
+  const [url, setUrl] = useState<string | null>(null);
+  const [gone, setGone] = useState(false);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  const show = async () => {
+    const f = await loadFile(doc.id).catch(() => undefined);
+    if (!f) { setGone(true); return; }
+    setGone(false);
+    const u = URL.createObjectURL(f);
+    if (doc.fileKind === "image") { setUrl(u); return; }
+    // Downloaded, never opened as a page: a saved HTML file must not run inside this site.
+    const a = document.createElement("a");
+    a.href = u; a.download = doc.fileName || "bill";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60_000);
+  };
+  return (
+    <>
+      <button type="button" className={`${chip} w-full`} style={chipStyle(!!url, C.aqua)} onClick={() => { if (url) setUrl(null); else void show(); }}>{url ? t(UI.close) : `🔍 ${t(UI.open)}`}</button>
+      {url && <img src={url} alt={doc.fileName} className="w-full rounded-xl" />}
+      {gone && <p role="alert" className="text-sm font-semibold" style={{ color: C.coral }}>{t(UI.gone)}</p>}
+    </>
+  );
+}
+
+/** Type or correct the amount later (a paper saved as "Needs review" gets its type and amount here). */
+function AmountEdit({ doc, onSave }: { doc: TbDoc; onSave: (paise: number) => boolean }) {
+  const { t } = useLang();
+  const [v, setV] = useState<string | null>(null);
+  const [bad, setBad] = useState(false);
+  const save = () => { const n = paiseFrom(v ?? ""); if (!n) { setBad(true); return; } setBad(false); if (onSave(n)) setV(null); };
+  if (v === null) return (
+    <button type="button" className="flex min-h-11 items-center gap-2 text-left text-lg font-bold" style={{ color: doc.amountPaise === undefined ? C.coral : C.acc }}
+      onClick={() => setV(doc.amountPaise === undefined ? "" : (doc.amountPaise / 100).toFixed(2))}>
+      {doc.amountPaise === undefined ? `+ ${t(UI.amount)}` : rupees(doc.amountPaise)} <span aria-hidden className="text-sm">✏️</span>
+    </button>
+  );
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+      <input autoFocus className={field} style={fieldStyle} inputMode="decimal" value={v} onChange={(e) => setV(e.target.value)} placeholder={t(UI.amount)} aria-label={t(UI.amount)} />
+      <button type="button" className={mainBtn} style={mainBtnStyle} onClick={save}>{t(UI.save)}</button>
+      {bad && <p role="alert" className="col-span-2 text-sm font-semibold" style={{ color: C.coral }}>{t(UI.badAmount)}</p>}
+    </div>
+  );
+}
+
 export function DocCard({ doc, update }: { doc: TbDoc; update: Update }) {
   const { t } = useLang();
   const [hint, setHint] = useState(false);
+  const [sure, setSure] = useState(false);
+  const remove = () => {
+    if (!sure) { setSure(true); return; }
+    if (update((b) => ({ ...b, docs: b.docs.filter((d) => d.id !== doc.id) })) && doc.kept) void dropFile(doc.id).catch(() => {});
+  };
   const patch = (fn: (d: TbDoc) => TbDoc) => update((b) => ({ ...b, docs: b.docs.map((d) => (d.id === doc.id ? fn(d) : d)) }));
   const act = (a: DocAction) => {
     const s = nextStatus(doc, a);
@@ -148,10 +215,12 @@ export function DocCard({ doc, update }: { doc: TbDoc; update: Update }) {
             {doc.demo && <DemoMark />}
           </div>
           <span className="inline-block rounded-full border px-2 py-0.5 text-xs font-bold" style={{ borderColor: tone, color: tone }}>{t(STATUS_NAME[doc.status])}</span>
-          <p className="truncate text-xs" style={{ color: soft }}>{doc.day} · {doc.fileName}</p>
+          <p className="truncate text-xs" style={{ color: soft }}>{[doc.day, doc.fileName].filter(Boolean).join(" · ")}</p>
           {doc.note && <p className="text-sm break-words">{doc.note}</p>}
         </div>
       </div>
+      {!doc.demo && doc.type !== "review" && <AmountEdit doc={doc} onSave={(n) => patch((d) => ({ ...d, amountPaise: n }))} />}
+      {doc.kept ? <Original doc={doc} /> : !doc.demo && doc.fileKind !== "none" && <p className="text-sm" style={{ color: soft }}>{t(UI.gone)}</p>}
       {doc.type === "review" && <TypeChips value={doc.type} withReview={false} onPick={(x) => { setHint(false); patch((d) => ({ ...d, type: x })); }} />}
       {hint && <p role="alert" className="text-sm font-semibold" style={{ color: C.coral }}>{t(UI.pickType)}</p>}
       <div className="grid grid-cols-2 gap-2">
@@ -176,6 +245,7 @@ export function DocCard({ doc, update }: { doc: TbDoc; update: Update }) {
           </div>
         </details>
       )}
+      {!doc.demo && <button type="button" className="min-h-11 text-sm font-semibold" style={{ color: C.coral }} onClick={remove} onBlur={() => setSure(false)}>{t(sure ? UI.sureRemove : UI.remove)}</button>}
     </article>
   );
 }
