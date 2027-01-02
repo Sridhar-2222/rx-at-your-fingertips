@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0.0",
+  "module_id": "sanatani.panchangam-astronomy",
+  "title_en": "Panchangam and Astronomy",
+  "title_te": "పంచాంగం · ఖగోళ శాస్త్రం",
+  "status": "seed",
+  "default_ayanamsa": "lahiri",
+  "calculation_policy": {
+    "computed_not_hardcoded": true,
+    "ephemeris": "Astronomy Engine 2.1.19",
+    "ephemeris_license": "MIT",
+    "ephemeris_source": "https://github.com/cosinekitty/astronomy",
+    "accuracy_note": "Astronomy Engine documents VSOP87 and NOVAS C 3.1 based calculations and reports approximately one arcminute accuracy; this project must still verify the final sidereal/Panchangam conversion.",
+    "calculation_status": "needs verification",
+    "comparison_status": "needs verification"
+  },
+  "sources": [
+    {
+      "id": "SRC-AE-README",
+      "title": "Astronomy Engine documentation",
+      "source_type": "software documentation",
+      "author_or_publisher": "Don Cross / Astronomy Engine",
+      "edition": "2.1.19",
+      "chapter_or_verse": null,
+      "url": "https://github.com/cosinekitty/astronomy/blob/master/README.md",
+      "license": "MIT; retain copyright notice when redistributing",
+      "status": "verified"
+    },
+    {
+      "id": "SRC-AE-LICENSE",
+      "title": "Astronomy Engine licence",
+      "source_type": "software licence",
+      "author_or_publisher": "Don Cross",
+      "edition": "2025 licence text",
+      "chapter_or_verse": null,
+      "url": "https://github.com/cosinekitty/astronomy/blob/master/LICENSE",
+      "license": "MIT",
+      "status": "verified"
+    },
+    {
+      "id": "SRC-USNO-ONE-DAY",
+      "title": "Complete Sun and Moon Data for One Day",
+      "source_type": "government reference",
+      "author_or_publisher": "United States Naval Observatory",
+      "edition": "online reference; access date must be recorded at comparison time",
+      "chapter_or_verse": null,
+      "url": "https://aa.usno.navy.mil/data/RS_OneDay",
+      "license": "Government reference; do not copy page text or imagery without checking terms",
+      "status": "verified"
+    },
+    {
+      "id": "SRC-NASA-MOON-PHASES",
+      "title": "Moon Phases",
+      "source_type": "government reference",
+      "author_or_publisher": "NASA",
+      "edition": "online reference; access date must be recorded at comparison time",
+      "chapter_or_verse": null,
+      "url": "https://science.nasa.gov/moon/moon-phases/",
+      "license": "NASA media and text terms apply; use original explanations, not copied text",
+      "status": "verified"
+    },
+    {
+      "id": "SRC-PANCHANGA-TRADITION",
+      "title": "Panchanga terminology and regional rules",
+      "source_type": "traditional reference placeholder",
+      "author_or_publisher": "Exact public-domain edition not selected",
+      "edition": "needs verification",
+      "chapter_or_verse": null,
+      "url": null,
+      "license": "No text may be copied until a public-domain or licensed edition is selected",
+      "status": "needs verification"
+    }
+  ],
+  "categories": [
+    {"id": "panchangam", "title_en": "Panchangam", "title_te": "పంచాంగం", "topics": ["tithi", "vara", "nakshatra", "yoga", "karana"]},
+    {"id": "astronomy", "title_en": "Astronomy", "title_te": "ఖగోళ శాస్త్రం", "topics": ["sunrise-sunset", "moon-phase", "planet-positions", "eclipses"]}
+  ],
+  "records": [
+    {"id": "PA-PAN-001", "category_id": "panchangam", "topic_id": "tithi", "title_en": "Tithi", "title_te": "తిథి", "explanation_en": "A lunar-date calculation derived from the changing geocentric angular separation of the Sun and Moon. The displayed tithi must be calculated for the selected instant and location/time zone.", "explanation_te": "సూర్యుడు–చంద్రుడి భూకేంద్ర కోణదూరం ఆధారంగా లెక్కించే చాంద్రమాన దినం. ఎంచుకున్న సమయం, ప్రదేశం, టైమ్‌జోన్‌కు తిథిని లెక్కించాలి.", "source_ids": ["SRC-PANCHANGA-TRADITION"], "verification_status": "needs verification", "regional_variation": "Naming and day-boundary conventions differ among regional panchangams.", "safety_note": "Do not show a fixed tithi without a calculation timestamp and location."},
+    {"id": "PA-PAN-002", "category_id": "panchangam", "topic_id": "vara", "title_en": "Vara", "title_te": "వారం", "explanation_en": "The weekday associated with the local civil date. The displayed value must use the selected time zone.", "explanation_te": "స్థానిక క్యాలెండర్ తేదీకి సంబంధించిన వారదినం. ఎంచుకున్న టైమ్‌జోన్‌ను ఉపయోగించాలి.", "source_ids": ["SRC-PANCHANGA-TRADITION"], "verification_status": "needs verification", "regional_variation": "Telugu names and transliteration may vary by region.", "safety_note": "None."},
+    {"id": "PA-PAN-003", "category_id": "panchangam", "topic_id": "nakshatra", "title_en": "Nakshatra", "title_te": "నక్షత్రం", "explanation_en": "A lunar sidereal-sector label. The implementation must state the ayanamsa and calculate the Moon's sidereal longitude rather than hardcoding a label.", "explanation_te": "చంద్రుని నిరయణ రాశ్యాంశాన్ని విభజించి చూపే నక్షత్ర విభాగం. అయనాంశాన్ని ప్రకటించి, చంద్రుని లెక్కించిన నిరయణ దీర్ఘాంశం నుంచే ఫలితాన్ని ఇవ్వాలి.", "source_ids": ["SRC-PANCHANGA-TRADITION", "SRC-AE-README"], "verification_status": "needs verification", "regional_variation": "Ayanamsa and boundary handling can change the displayed result near a transition.", "safety_note": "Do not present a boundary result as certain without showing the calculation instant."},
+    {"id": "PA-PAN-004", "category_id": "panchangam", "topic_id": "yoga", "title_en": "Panchanga Yoga", "title_te": "పంచాంగ యోగం", "explanation_en": "A Panchanga limb derived from the combined solar and lunar nirayana longitudes. It is not the same as a yoga posture or the general word yoga.", "explanation_te": "సూర్యుడు–చంద్రుడి నిరయణ దీర్ఘాంశాల మొత్తాన్ని ఆధారంగా లెక్కించే పంచాంగ అంగం. ఇది యోగాసనం కాదు.", "source_ids": ["SRC-PANCHANGA-TRADITION"], "verification_status": "needs verification", "regional_variation": "The name set and transition convention need a selected regional reference.", "safety_note": "None."},
+    {"id": "PA-PAN-005", "category_id": "panchangam", "topic_id": "karana", "title_en": "Karana", "title_te": "కరణం", "explanation_en": "A half-tithi division used as one of the five Panchanga limbs. It must be calculated from the same solar-lunar angular separation used for tithi.", "explanation_te": "తిథిలో సగం భాగాన్ని కరణంగా పరిగణిస్తారు. తిథికి ఉపయోగించిన సూర్య–చంద్ర కోణదూరం నుంచే దీనిని లెక్కించాలి.", "source_ids": ["SRC-PANCHANGA-TRADITION"], "verification_status": "needs verification", "regional_variation": "Regional panchangams can differ in displayed transition time and naming conventions.", "safety_note": "None."},
+    {"id": "PA-AST-001", "category_id": "astronomy", "topic_id": "sunrise-sunset", "title_en": "Sunrise and sunset", "title_te": "సూర్యోదయం · సూర్యాస్తమయం", "explanation_en": "Rise and set times calculated for the selected observer latitude, longitude, date and time zone. They must not be hardcoded from a city table.", "explanation_te": "ఎంచుకున్న ప్రదేశ అక్షాంశం, రేఖాంశం, తేదీ, టైమ్‌జోన్‌కు సూర్యోదయ–సూర్యాస్తమయ సమయాలను లెక్కించాలి. నగర పట్టిక నుంచి స్థిరంగా తీసుకోకూడదు.", "source_ids": ["SRC-AE-README", "SRC-USNO-ONE-DAY"], "verification_status": "verified", "regional_variation": "Elevation, horizon and atmospheric-refraction settings affect the result.", "safety_note": "The UI must show the observer location and calculation time zone."},
+    {"id": "PA-AST-002", "category_id": "astronomy", "topic_id": "moon-phase", "title_en": "Moon phase", "title_te": "చంద్ర దశ", "explanation_en": "The illuminated phase of the Moon calculated from the Sun–Moon geometry. The page may show a phase name only after calculating the selected date and time.", "explanation_te": "సూర్యుడు–చంద్రుడి స్థితి ఆధారంగా లెక్కించే చంద్రుని ప్రకాశ దశ. ఎంచుకున్న తేదీ, సమయానికి లెక్కించిన తర్వాతే దశ పేరు చూపాలి.", "source_ids": ["SRC-AE-README", "SRC-NASA-MOON-PHASES"], "verification_status": "verified", "regional_variation": "Local calendar labels can use different day boundaries even though the astronomical phase is the same.", "safety_note": "None."},
+    {"id": "PA-AST-003", "category_id": "astronomy", "topic_id": "planet-positions", "title_en": "Planet positions", "title_te": "గ్రహ స్థానాలు", "explanation_en": "Geocentric positions supplied by the ephemeris for the selected instant. Any sidereal conversion must state the ayanamsa; the default for this project is Lahiri.", "explanation_te": "ఎంచుకున్న క్షణానికి ఎఫెమెరిస్ ద్వారా లెక్కించిన భూకేంద్ర గ్రహ స్థానాలు. నిరయణ మార్పిడిలో అయనాంశాన్ని స్పష్టంగా చూపాలి; ఈ ప్రాజెక్టులో డిఫాల్ట్ లాహిరి.", "source_ids": ["SRC-AE-README", "SRC-AE-LICENSE"], "verification_status": "needs verification", "regional_variation": "Ayanamsa choice and house-system choice belong to Jyotisha, not observational astronomy.", "safety_note": "Do not turn positions into predictions in this module."},
+    {"id": "PA-AST-004", "category_id": "astronomy", "topic_id": "eclipses", "title_en": "Eclipses", "title_te": "గ్రహణాలు", "explanation_en": "An astronomical alignment event calculated from the ephemeris. Regional visibility must be computed separately for the observer location.", "explanation_te": "ఎఫెమెరిస్ ఆధారంగా లెక్కించే ఖగోళ సరళీకరణ సంఘటన. ఏ ప్రాంతంలో కనిపిస్తుందో ఆ ప్రదేశానికి విడిగా లెక్కించాలి.", "source_ids": ["SRC-AE-README", "SRC-NASA-MOON-PHASES"], "verification_status": "needs verification", "regional_variation": "Visibility differs by location; an eclipse event does not mean it is visible everywhere.", "safety_note": "Never advise looking at the Sun without proper certified eye protection."}
+  ],
+  "sample_inputs": [
+    {"id": "SAMPLE-KRM-20270102", "date_time": "2027-01-02T12:00:00+05:30", "latitude": 18.4386, "longitude": 79.1288, "time_zone": "Asia/Kolkata", "status": "needs verification"}
+  ]
+}
