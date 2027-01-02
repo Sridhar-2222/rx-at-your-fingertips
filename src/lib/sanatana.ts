@@ -373,5 +373,5 @@ export function draftFromSpeech(heard: string): { title: string; body: string } 
 
 /** Reading screens (owner, 2 Jan 2027: what comes between and blocks the reading must go): the list starts at once, the header
  *  is one line, and the voice bar and location button come after the list. */
-const READING: View[] = ["yatra", "sanatani", "tbank", "bgods", "bpooja", "bfest", "bhist", "bkids", "blife"];
+const READING: View[] = ["yatra", "sanatani", "tbank", "bgods", "bpooja", "bfest", "bhist", "bkids", "blife", "panchangam"];
 export const isReading = (v: View) => READING.includes(v);
