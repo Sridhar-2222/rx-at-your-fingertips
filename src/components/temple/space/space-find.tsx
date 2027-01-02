@@ -13,20 +13,39 @@ import {
   placeMapUrl,
   type FindAnswer,
 } from "@/lib/temple-find";
-import { loadDistrict, type BankState } from "@/lib/temple-bank";
+import {
+  loadDistrict,
+  loadOld,
+  loadPopular,
+  type BankRow,
+  type BankState,
+  type OldDistricts,
+  type Popular,
+} from "@/lib/temple-bank";
 import {
   findAll,
   findMain,
+  inOld,
   keepPlace,
   loadFindFile,
   loadFindMeta,
   nameWords,
   readPlace,
+  scopeOf,
   type Place,
   type Scope,
 } from "@/lib/temple-search";
 import type { View } from "@/lib/sanatana";
-import { BankLine, TempleRow, Wait, num, openBank, useStates, useTemples } from "./space-bank";
+import {
+  BankLine,
+  TempleRow,
+  TypedList,
+  Wait,
+  num,
+  openBank,
+  useStates,
+  useTemples,
+} from "./space-bank";
 import { ListenButton, SearchBox } from "./space-tools";
 import { Empty, FIELD, GO, Row, SOFT } from "./space-ui";
 
@@ -54,6 +73,32 @@ const WHERE: { id: Where; te: string }[] = [
   { id: "i", te: "భారతదేశం" },
 ];
 const STEP = 12;
+const TOP = 6;
+const useOld = () => useQuery({ queryKey: ["bank-old"], queryFn: loadOld, staleTime: Infinity });
+const oldOf = (old: OldDistricts | undefined, scope: Scope) =>
+  old?.[scope.st ?? ""]?.find((o) => o.sl === scope.old);
+
+/** Every line of my district, today's or old. */
+function useMine(scope: Scope, old: OldDistricts | undefined) {
+  const o = oldOf(old, scope);
+  const from = scope.d ? [scope.d] : o ? Object.keys(o.d) : [];
+  const lists = useQueries({
+    queries: from.map((d) => ({
+      queryKey: ["bank-district", scope.st, d],
+      queryFn: () => loadDistrict(scope.st!, d),
+      staleTime: Infinity,
+    })),
+  });
+  const wait = lists.find((l) => l.isError) ?? lists.find((l) => !l.data);
+  const lines: Popular[] = wait
+    ? []
+    : from.flatMap((d, i) =>
+        lists[i]!.data!.flatMap((r, row) =>
+          scope.d || inOld(o, d, row) ? [{ st: scope.st!, d, r }] : [],
+        ),
+      );
+  return { wait, lines };
+}
 const teOf = (x?: { te: string; en: string } | undefined) => x?.te || x?.en || "";
 
 export function TempleFind({ speech, go }: { speech: string; go: (v: View) => void }) {
@@ -94,10 +139,13 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
     results.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   };
   const s = states.data?.find((x) => x.sl === place?.st);
-  const d = s?.d.find((x) => x.sl === place?.d);
+  const old = useOld();
+  const mine: Scope = place ? scopeOf(place) : {};
+  const was = oldOf(old.data, mine);
+  const d = s?.d.find((x) => x.sl === place?.d) ?? (was && { te: `పాత ${was.te}`, en: was.en });
   const sub = { d: teOf(d), s: teOf(s), i: states.data ? `${states.data.length} రాష్ట్రాలు` : "" };
   const words = useDeferredValue(q.trim());
-  const scope: Scope = where === "i" || !place ? {} : where === "s" ? { st: place.st } : place;
+  const scope: Scope = where === "i" || !place ? {} : where === "s" ? { st: place.st } : mine;
 
   return (
     <div className="space-y-3" data-testid="temple-find">
@@ -128,6 +176,7 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
         {edit && where !== "i" && states.data && (
           <PlacePick
             states={states.data}
+            old={old.data ?? {}}
             place={place}
             onPick={(p) => {
               setPlace(p);
@@ -142,19 +191,15 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
       </div>
       <div ref={results} className="scroll-mt-20 space-y-2">
         {words.length >= 2 ? (
-          <Results key={`${words}|${scope.st}|${scope.d}`} q={words} scope={scope} go={go} />
+          <Results
+            key={`${words}|${scope.st}|${scope.d}|${scope.old}`}
+            q={words}
+            scope={scope}
+            go={go}
+          />
         ) : (
-          place &&
-          where !== "i" &&
-          s && (
-            <Row
-              icon="📍"
-              label={`${where === "d" ? teOf(d) : teOf(s)} ఆలయాలు`}
-              sub={`${num(where === "d" ? (d?.n ?? 0) : s.n)} ఆలయాలు`}
-              onClick={() =>
-                openBank(go, where === "d" ? { st: place.st, d: place.d } : { st: place.st })
-              }
-            />
+          (where === "i" || place) && (
+            <Known key={`${scope.st}|${scope.d}|${scope.old}`} scope={scope} go={go} />
           )
         )}
       </div>
@@ -166,10 +211,12 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
 /** My district: picked once, kept on this phone. */
 function PlacePick({
   states,
+  old,
   place,
   onPick,
 }: {
   states: BankState[];
+  old: OldDistricts;
   place: Place | null;
   onPick: (p: Place) => void;
 }) {
@@ -203,8 +250,74 @@ function PlacePick({
             {teOf(x)}
           </option>
         ))}
+        {s && old[s.sl] && (
+          <optgroup label="పాత జిల్లాలు">
+            {old[s.sl]!.map((x) => (
+              <option key={x.sl} value={`old:${x.sl}`}>
+                పాత {x.te}
+              </option>
+            ))}
+          </optgroup>
+        )}
       </select>
     </div>
+  );
+}
+
+/** With no words typed: the popular places of my district, my state or India. Small village temples come only with a search. */
+function Known({ scope, go }: { scope: Scope; go: (v: View) => void }) {
+  const states = useStates();
+  const old = useOld();
+  const near = !!(scope.d || scope.old);
+  const top = useQuery({
+    queryKey: ["bank-popular"],
+    queryFn: loadPopular,
+    staleTime: Infinity,
+    enabled: !near,
+  });
+  const mine = useMine(scope, old.data);
+  const wait =
+    [states, old].find((x) => !x.data) ?? (near ? mine.wait : top.data ? undefined : top);
+  if (wait) return <Wait q={wait} />;
+  const list = near
+    ? mine.lines.filter((x) => x.r[7]).sort((a, b) => a.r[7]! - b.r[7]!)
+    : top
+        .data!.filter((x) => (scope.st ? x.st === scope.st : x.r[7] === 1))
+        .sort((a, b) => (scope.st ? a.r[7]! - b.r[7]! : 0));
+  const at = new Map<BankRow, Popular>(list.map((x) => [x.r, x]));
+  const all = scope.d || (scope.st && !scope.old);
+  const line = (r: BankRow) => {
+    const x = at.get(r)!;
+    const s = states.data!.find((i) => i.sl === x.st);
+    const d = s?.d.find((i) => i.sl === x.d);
+    const place = scope.d ? undefined : scope.st ? teOf(d) : `${teOf(d)}, ${teOf(s)}`;
+    return (
+      <BankLine
+        r={r}
+        district={d?.en ?? ""}
+        state={s?.en ?? ""}
+        {...(place ? { place } : {})}
+        onOpen={(tb) => openBank(go, { tb })}
+      />
+    );
+  };
+  return (
+    <>
+      {list.length > 0 ? (
+        <TypedList rows={list.map((x) => x.r)} line={line} first={TOP} />
+      ) : (
+        <Empty t="ఈ జిల్లాలో ప్రసిద్ధ ఆలయాలు ఇంకా గుర్తించలేదు. పేరుతో వెతకండి" />
+      )}
+      {all && (
+        <button
+          type="button"
+          className={`${SOFT} w-full`}
+          onClick={() => openBank(go, { st: scope.st!, ...(scope.d ? { d: scope.d } : {}) })}
+        >
+          {scope.d ? "ఈ జిల్లాలో అన్ని ఆలయాలు" : "జిల్లాల వారీగా చూడండి"}
+        </button>
+      )}
+    </>
   );
 }
 
@@ -215,33 +328,24 @@ function Results({ q, scope, go }: { q: string; scope: Scope; go: (v: View) => v
   const [max, setMax] = useState(STEP);
   const temples = useTemples();
   const states = useStates();
+  const old = useOld();
   const ok = nameWords(q).length > 0;
-  const all = useQuery({
-    queryKey: ["bank-find", q, scope.st, scope.d],
-    enabled: ok && !!states.data,
-    queryFn: async () =>
-      findAll(
-        q,
-        scope,
-        await qc.fetchQuery({
-          queryKey: ["bank-find-meta"],
-          queryFn: loadFindMeta,
-          staleTime: Infinity,
-        }),
-        states.data!,
-        (k) =>
-          qc.fetchQuery({
-            queryKey: ["bank-find-file", k],
-            queryFn: () => loadFindFile(k),
-            staleTime: Infinity,
-          }),
-      ),
+  const meta = useQuery({
+    queryKey: ["bank-find-meta"],
+    queryFn: loadFindMeta,
     staleTime: Infinity,
   });
-  const own = useQuery({
-    queryKey: ["bank-district", scope.st, scope.d],
-    enabled: !!scope.d,
-    queryFn: () => loadDistrict(scope.st!, scope.d!),
+  const all = useQuery({
+    queryKey: ["bank-find", q, scope.st, scope.d, scope.old],
+    enabled: ok && !!states.data && !!old.data && !!meta.data,
+    queryFn: async () =>
+      findAll(q, scope, meta.data!, states.data!, old.data!, (k) =>
+        qc.fetchQuery({
+          queryKey: ["bank-find-file", k],
+          queryFn: () => loadFindFile(k),
+          staleTime: Infinity,
+        }),
+      ),
     staleTime: Infinity,
   });
   const inside = (h: { st: string; d: string }) =>
@@ -259,14 +363,11 @@ function Results({ q, scope, go }: { q: string; scope: Scope; go: (v: View) => v
     })),
   });
   if (!ok) return <Empty t="గుడి పేరు లేదా ఊరు పేరు కూడా రాయండి" />;
-  if (!temples.data || !states.data || !all.data || (scope.d && !own.data))
-    return <Wait q={[temples, states, all, own].find((x) => x.isError) ?? all} />;
-  const main = findMain(
-    temples.data,
-    q,
-    scope,
-    new Set(own.data?.flatMap((r) => r[6] ?? [])),
-  ).filter((t) => !only.st || (t.sl === only.st && !only.d));
+  if (!temples.data || !states.data || !old.data || !meta.data || !all.data)
+    return <Wait q={[temples, states, old, meta, all].find((x) => x.isError) ?? all} />;
+  const main = findMain(temples.data, q, scope, meta.data.m, old.data).filter(
+    (t) => !only.st || (t.sl === only.st && !only.d),
+  );
   const total = main.length + hits.length;
   const stateOf = (sl: string) => states.data.find((x) => x.sl === sl);
   const districtOf = (st: string, d: string) => stateOf(st)?.d.find((x) => x.sl === d);

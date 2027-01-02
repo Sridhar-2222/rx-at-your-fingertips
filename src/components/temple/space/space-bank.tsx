@@ -2,8 +2,10 @@
 // temple page with one photo and tabs; సనాతన ధర్మం: daily pooja, festivals, history, children's stories, life lines. Data and
 // rules: lib/temple-bank.ts. Every list is fetched only when its screen opens; the photo only when the temple page opens.
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
+  CHECK_NOTE,
+  CHECK_TE,
   DAILY,
   DHARMA_ROWS,
   MARK_TE,
@@ -11,6 +13,7 @@ import {
   bankOfSite,
   bankSearch,
   findRows,
+  isType,
   loadDharma,
   loadDistrict,
   loadFacts,
@@ -22,6 +25,7 @@ import {
   stateCards,
   tabsOf,
   topicTe,
+  typesOf,
   type BankAt,
   type BankFact,
   type BankRow,
@@ -30,7 +34,7 @@ import {
 } from "@/lib/temple-bank";
 import type { View } from "@/lib/sanatana";
 import { SearchBox } from "./space-tools";
-import { Card, Empty, GO, Row, SOFT } from "./space-ui";
+import { Card, Empty, FIELD, GO, Row, SOFT } from "./space-ui";
 
 const STEP = 60;
 export const num = (n: number) => n.toLocaleString("en-IN");
@@ -140,8 +144,8 @@ function StatePage({ state, open }: { state: string; open: Open }) {
 
 /** One line of a state list: a main temple opens its page, any other has its map button. */
 export function BankLine({ r, district, state, place, onOpen }: { r: BankRow; district: string; state: string; place?: string; onOpen: (id: string) => void }) {
-  const label = `${r[0] || r[1]}${r[5] ? " ✓" : ""}`;
-  const sub = [r[2], r[3], place ?? r[4]].filter(Boolean).join(" · ");
+  const label = `${r[0] || r[1]}${CHECK_TE[r[5]]}`;
+  const sub = [r[2], r[3], place ?? r[4], r[5] === 3 ? "సందేహం" : ""].filter(Boolean).join(" · ");
   if (r[6]) return <Row icon="🛕" label={label} sub={sub} onClick={() => onOpen(r[6]!)} />;
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] px-3 py-3">
@@ -166,20 +170,76 @@ function DistrictPage({ state, district, open }: { state: string; district: stri
   });
   const [q, setQ] = useState("");
   const [max, setMax] = useState(STEP);
+  const [every, setEvery] = useState(false);
   if (!rows.data || !states.data) return <Wait q={rows.isError ? rows : states} />;
   const s = states.data.find((x) => x.sl === state);
   const d = s?.d.find((x) => x.sl === district);
+  const line = (r: BankRow) => <BankLine r={r} district={d?.en ?? ""} state={s?.en ?? ""} onOpen={(tb) => open({ tb })} />;
+  const known = rows.data.filter((r) => r[7]);
   const list = findRows(rows.data, q);
+  const popular = !q.trim() && !every && known.length > 0;
   return (
     <div className="space-y-2">
       <h2 className="text-xl font-bold">
         {d?.te || d?.en || district} <span className="text-base font-normal">· {num(rows.data.length)} ఆలయాలు</span>
       </h2>
       <SearchBox value={q} onChange={(v) => { setQ(v); setMax(STEP); }} placeholder="ఈ జిల్లాలో గుడి లేదా ఊరు" />
-      <p className="text-sm opacity-80">✓ = సరిచూసింది. మిగతా పేర్లు ఇంకా సరిచూడాలి.</p>
-      {list.length === 0 && <Empty t="ఈ పేరుతో గుడి దొరకలేదు" />}
+      {popular ? (
+        <>
+          <TypedList rows={known} line={line} first={STEP} />
+          {rows.data.length > known.length && (
+            <button type="button" className={`${SOFT} w-full`} onClick={() => setEvery(true)}>
+              ఊరి గుడులతో అన్నీ ({num(rows.data.length)})
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="text-sm opacity-80">{CHECK_NOTE}</p>
+          {list.length === 0 && <Empty t="ఈ పేరుతో గుడి దొరకలేదు" />}
+          {list.slice(0, max).map((r, i) => (
+            <div key={i}>{line(r)}</div>
+          ))}
+          {list.length > max && (
+            <button type="button" className={`${SOFT} w-full`} onClick={() => setMax(max + STEP)}>
+              మరిన్ని ({num(list.length - max)})
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Popular places with one picker for the type (gods, saints, rivers, ashrams …). A type with nothing in the list is not there. */
+export function TypedList({ rows, line, first }: { rows: BankRow[]; line: (r: BankRow) => ReactNode; first: number }) {
+  const [type, setType] = useState(-1);
+  const [max, setMax] = useState(first);
+  const list = rows.filter((r) => isType(r, type));
+  return (
+    <div className="space-y-2" data-testid="typed-list">
+      <div className="flex items-center gap-2">
+        <h3 className="flex-1 font-bold">ప్రసిద్ధ ఆలయాలు · {num(list.length)}</h3>
+        <select
+          className={`${FIELD} !w-auto max-w-[55%] !py-2`}
+          aria-label="రకం"
+          value={type}
+          onChange={(e) => {
+            setType(Number(e.target.value));
+            setMax(first);
+          }}
+        >
+          <option value={-1}>అన్ని రకాలు</option>
+          {typesOf(rows).map((t) => (
+            <option key={t.i} value={t.i}>
+              {t.te} ({num(t.n)})
+            </option>
+          ))}
+        </select>
+      </div>
+      <p className="text-xs opacity-80">{CHECK_NOTE}</p>
       {list.slice(0, max).map((r, i) => (
-        <BankLine key={i} r={r} district={d?.en ?? ""} state={s?.en ?? ""} onOpen={(tb) => open({ tb })} />
+        <div key={`${type}-${i}`}>{line(r)}</div>
       ))}
       {list.length > max && (
         <button type="button" className={`${SOFT} w-full`} onClick={() => setMax(max + STEP)}>

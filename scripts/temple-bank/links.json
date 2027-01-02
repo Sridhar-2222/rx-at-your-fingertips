@@ -339,6 +339,7 @@
 ]
 },
 "TMP0058": {
+"row": "UP-MTH-MAT-252",
 "site": [
 "saptapuri-2"
 ]
@@ -349,12 +350,13 @@
 ]
 },
 "TMP0060": {
+"row": "UP-NEW-001",
 "site": [
 "seed-prayagraj"
 ]
 },
 "TMP0061": {
-"row": "KL-PTA-RAN-023",
+"row": "KL-PTA-01",
 "site": [
 "seed-sabarimala"
 ]
