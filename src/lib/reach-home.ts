@@ -25,6 +25,7 @@ export type ReachPath =
   | "/photo-batch"
   | "/photo-check"
   | "/shop-poster"
+  | "/my-chemist"
   | "/my-records"
   | "/gst-books"
   | "/diet-plan"
