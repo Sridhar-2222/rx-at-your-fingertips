@@ -25,6 +25,7 @@ export type ReachPath =
   | "/photo-batch"
   | "/photo-check"
   | "/shop-poster"
+  | "/trade-circle"
   | "/my-records"
   | "/gst-books"
   | "/diet-plan"
@@ -379,6 +380,11 @@ const DISTRIBUTOR: ReachArea[] = [
         "/orders",
         p("My chemists & invites", "నా కెమిస్టులు & ఆహ్వానాలు"),
         p("Linked chemists and invite codes", "లింక్ అయిన కెమిస్టులు, ఆహ్వాన కోడ్‌లు"),
+      ),
+      go(
+        "/trade-circle",
+        p("Trade circle", "ట్రేడ్ సర్కిల్"),
+        p("Chemists of your circle can order from you", "మీ సర్కిల్‌లోని కెమిస్టులు మీ నుంచి ఆర్డర్ చేయగలరు"),
       ),
     ],
   },

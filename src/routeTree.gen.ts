@@ -122,6 +122,7 @@ import { Route as AuthenticatedStockReportRouteImport } from './routes/_authenti
 import { Route as AuthenticatedStockReviewRouteImport } from './routes/_authenticated/stock-review'
 import { Route as AuthenticatedTalkRouteImport } from './routes/_authenticated/talk'
 import { Route as AuthenticatedTodayRouteImport } from './routes/_authenticated/today'
+import { Route as AuthenticatedTradeCircleRouteImport } from './routes/_authenticated/trade-circle'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedWhatsappLinkRouteImport } from './routes/_authenticated/whatsapp-link'
 import { Route as ApiAnandaRoomRouteImport } from './routes/api/ananda-room'
@@ -846,6 +847,12 @@ const AuthenticatedTodayRoute = AuthenticatedTodayRouteImport.update({
   path: '/today',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTradeCircleRoute =
+  AuthenticatedTradeCircleRouteImport.update({
+    id: '/trade-circle',
+    path: '/trade-circle',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
@@ -1635,6 +1642,7 @@ export interface FileRoutesByFullPath {
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/talk': typeof AuthenticatedTalkRoute
   '/today': typeof AuthenticatedTodayRoute
+  '/trade-circle': typeof AuthenticatedTradeCircleRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
   '/api/ananda-room': typeof ApiAnandaRoomRoute
@@ -1877,6 +1885,7 @@ export interface FileRoutesByTo {
   '/stock-review': typeof AuthenticatedStockReviewRoute
   '/talk': typeof AuthenticatedTalkRoute
   '/today': typeof AuthenticatedTodayRoute
+  '/trade-circle': typeof AuthenticatedTradeCircleRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
   '/api/ananda-room': typeof ApiAnandaRoomRoute
@@ -2121,6 +2130,7 @@ export interface FileRoutesById {
   '/_authenticated/stock-review': typeof AuthenticatedStockReviewRoute
   '/_authenticated/talk': typeof AuthenticatedTalkRoute
   '/_authenticated/today': typeof AuthenticatedTodayRoute
+  '/_authenticated/trade-circle': typeof AuthenticatedTradeCircleRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_authenticated/whatsapp-link': typeof AuthenticatedWhatsappLinkRoute
   '/api/ananda-room': typeof ApiAnandaRoomRoute
@@ -2365,6 +2375,7 @@ export interface FileRouteTypes {
     | '/stock-review'
     | '/talk'
     | '/today'
+    | '/trade-circle'
     | '/welcome'
     | '/whatsapp-link'
     | '/api/ananda-room'
@@ -2607,6 +2618,7 @@ export interface FileRouteTypes {
     | '/stock-review'
     | '/talk'
     | '/today'
+    | '/trade-circle'
     | '/welcome'
     | '/whatsapp-link'
     | '/api/ananda-room'
@@ -2850,6 +2862,7 @@ export interface FileRouteTypes {
     | '/_authenticated/stock-review'
     | '/_authenticated/talk'
     | '/_authenticated/today'
+    | '/_authenticated/trade-circle'
     | '/_authenticated/welcome'
     | '/_authenticated/whatsapp-link'
     | '/api/ananda-room'
@@ -3899,6 +3912,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTodayRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/trade-circle': {
+      id: '/_authenticated/trade-circle'
+      path: '/trade-circle'
+      fullPath: '/trade-circle'
+      preLoaderRoute: typeof AuthenticatedTradeCircleRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/welcome': {
       id: '/_authenticated/welcome'
       path: '/welcome'
@@ -4868,6 +4888,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStockReviewRoute: typeof AuthenticatedStockReviewRoute
   AuthenticatedTalkRoute: typeof AuthenticatedTalkRoute
   AuthenticatedTodayRoute: typeof AuthenticatedTodayRoute
+  AuthenticatedTradeCircleRoute: typeof AuthenticatedTradeCircleRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedWhatsappLinkRoute: typeof AuthenticatedWhatsappLinkRoute
   AuthenticatedBizExecAdminRoute: typeof AuthenticatedBizExecAdminRoute
@@ -4989,6 +5010,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStockReviewRoute: AuthenticatedStockReviewRoute,
   AuthenticatedTalkRoute: AuthenticatedTalkRoute,
   AuthenticatedTodayRoute: AuthenticatedTodayRoute,
+  AuthenticatedTradeCircleRoute: AuthenticatedTradeCircleRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedWhatsappLinkRoute: AuthenticatedWhatsappLinkRoute,
   AuthenticatedBizExecAdminRoute: AuthenticatedBizExecAdminRoute,
