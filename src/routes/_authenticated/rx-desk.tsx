@@ -10,6 +10,7 @@ import { ConsultBar } from "@/components/rx-desk/quadrants";
 import { TierButtons } from "@/components/rx-desk/tier-buttons";
 import { HOME_BUTTONS } from "@/lib/two-tier";
 import { AiDoors } from "@/components/rx-desk/ai-parts";
+import { ShopAlertsButton } from "@/components/rx-desk/shop-alerts";
 import { Loading, LoadFailed } from "@/components/net-status";
 import { useLang } from "@/lib/i18n";
 import { deskUi } from "@/lib/rx-desk";
@@ -37,6 +38,7 @@ function RxDeskHome() {
         <>
           <DeskShopPicker list={list} value={shop.business_id} onChange={setPicked} />
           <PatientConnectTile business={shop.business_id} />
+          <ShopAlertsButton />
           {isAdmin ? <OwnerHome /> : <StaffHome business={shop.business_id} />}
         </>
       )}

@@ -39,7 +39,7 @@ switched on: 1 person; nobody at Mega.
 | Free; join my own chemist with a code, leave any time | LIVE | `/join`, `/my-shops` |
 | Ask my chemist "Is it available?" by typing, speaking or a prescription photo (my consent, 3 days) | LIVE | `/my-shops` |
 | See the answer, price and collect time; cancel | LIVE | `/my-shops` |
-| Phone alert when the shop answers | LIVE, but only if I switched on alerts at `/push-setup`; `/my-shops` does not offer the switch | `notifyPreorderPatient` |
+| Phone alert when the shop answers | LIVE, but only for phones with alerts on; the switch is on `/medicine-times` (testers only); `/push-setup` is only the owner's key page | `notifyPreorderPatient` |
 | Medicine reminders, my health records, caregivers | TESTERS | `/medicine-times`, `/my-health`, `/my-records` |
 | Nothing medicine-related in WhatsApp | LIVE (rule 00) | bot sends only the `/my-shops` link |
 | Find pharmacies, doctors, labs; compare prices; delivery; night pharmacy | MISSING / FROZEN | #681 Store list |
