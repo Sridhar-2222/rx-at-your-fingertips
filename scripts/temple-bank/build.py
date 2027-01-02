@@ -4,7 +4,8 @@
   python3 scripts/temple-bank/build.py bank scripts/temple-bank/bank.json      the 155 main temples, their facts, festivals, life lines
   python3 scripts/temple-bank/build.py state <list.xlsx> "<State name in English>"
       add or refresh ONE state's big list (sheet "All temples"). No code change is needed: the screens read
-      public/temple-bank/states/index.json. New state or district names get Telugu from names-te.json.
+      public/temple-bank/states/index.json. New state or district names get Telugu from names-te.json;
+      its "rows" correct the Telugu name of one line.
       Then run: bun scripts/temple-bank/search.ts   (writes the search files again)
 
 photos.json  one free-licence Wikimedia Commons photo per temple, each looked at by hand, with author and licence.
@@ -20,7 +21,7 @@ Empty ones at the end are left out.
   place  "City or village;other spelling;other spelling", only when the town alone does not say it: Rekurthi is in Karimnagar
          columns Place_Name, Other_Names_or_Spellings
 Lines run: main temples, then by reach, then verified, cross-checked, pending, doubtful; the search files count on it.
-A city or town that runs over two or more districts (Hyderabad) goes to states/cities.json: [name, temples, districts].
+A city that runs over two or more districts (Hyderabad) goes to states/cities.json: [name, temples, districts].
 Old district of Telangana and Andhra (column Old_District) goes to states/old.json, as line numbers of each district list.
 """
 import json, re, sys
@@ -123,6 +124,7 @@ TYPES = [  # the bit of a type is its place here; the same order is in src/lib/t
     ("River or holy water", "River ghat or holy water"), ("Tree", "Tree or grove"), ("Sacred animal",), ("Ashram or matha",),
     ("Samadhi",), ("Hill or cave",), ("Temple group",), ("Shrine",), ("jatara",),
 ]
+NOT_TREE = re.compile(r"Neem Karo|Tulsi|Tulasi")  # a saint's name or Tulsidas, not a worshipped tree
 ORDER = {1: 0, 2: 1, 0: 2, 3: 3}
 PAGE_TE = {t["id"]: t.get("te", "") for t in json.loads((OUT / "temples.json").read_text("utf8"))} if (OUT / "temples.json").exists() else {}
 
@@ -145,17 +147,19 @@ def state(src, name):
         te, en, town, blk, dist = x["Temple_Name_Telugu"], x["Temple_Name"], x["Village_Town"], x[block], x["District"]
         if not (te or en):
             continue
-        te = te or PAGE_TE.get(MAIN_BY_ROW.get(x["Temple_ID"]), "")
+        te = NAMES["rows"].get(x["Temple_ID"]) or te or PAGE_TE.get(MAIN_BY_ROW.get(x["Temple_ID"]), "")
         deity = x["Main_Deity_Telugu"] or (said[x["Main_Deity"]].most_common(1)[0][0] if said.get(x["Main_Deity"]) else "")
         kinds = {x.get("Worship_Category"), x.get("Second_Category"), x.get("Kind_of_Place"), "jatara" if x.get("Local_Shrine") else ""}
+        if NOT_TREE.search(en) and x.get("Worship_Category") != "Tree":
+            kinds.discard("Tree")
         r = [te, en, town, blk if blk != town else "", deity, CHECK.get(x.get("Check_Status") or x["Verification_Status"], 0)]
         r += [MAIN_BY_ROW.get(x["Temple_ID"], ""), REACH.get(x.get("Widest_Reach"), 0), sum(1 << i for i, t in enumerate(TYPES) if kinds & set(t))]
         names = [n for n in [x.get("Place_Name", ""), *re.split(r"\s*;\s*", x.get("Other_Names_or_Spellings", ""))] if n]
         r += ["" if names in ([], [town]) else ";".join(names)]
         if x.get("Place_Name"):
             cities[x["Place_Name"]][slug(dist)] += 1
-            if x["City_or_Town"]:
-                towns[x["City_or_Town"]].add(slug(dist))
+            if x["Place_Type"] == "City":  # a town name can repeat in another district: only a city runs over
+                towns[x["Place_Name"]].add(slug(dist))
         by.setdefault(dist, []).append((r, x.get("Old_District", "")))
     sl = slug(name)
     districts, old = [], {}

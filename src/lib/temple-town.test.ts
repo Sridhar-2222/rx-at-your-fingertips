@@ -26,7 +26,7 @@ describe("my town", () => {
     expect(names("rajanna-sircilla", "Vemulwada")[0]).toBe("Vemulawada");
     expect(names("hyderabad", "హైదరాబాద్")[0]).toBe("Hyderabad");
     expect(names("karimnagar", "కరీంనగర్")[0]).toBe("Karimnagar");
-    expect(names("karimnagar", "Upparapalli")[0]).toBe("Godisala"); // its other name
+    expect(names("narayanpet", "Theleru")[0]).toBe("Teelair"); // its other name
     expect(names("karimnagar", "qwrtpk")).toEqual([]);
   });
   it("reads every place in a long address, without roads and house numbers", () => {
@@ -46,8 +46,8 @@ describe("my town", () => {
       }
     }
     const all = read<BankRow[]>("states/tamil-nadu/chennai");
-    expect(townsOf(all, "Chennai")[0]!.n).toBe(all.length);
-    expect(all.every((r) => inTown(r, townKey("Chennai"), townKey("Chennai")) === 1)).toBe(true);
+    expect(townsOf(all)[0]!.n).toBe(all.length);
+    expect(all.every((r) => inTown(r, townKey("Chennai")) === 1)).toBe(true);
   });
   it("puts the best known first, a city or village mark before no mark, doubtful last", () => {
     const row = (check: 0 | 1 | 2 | 3, reach: 0 | 1 | 2 | 3 | 4 | 5 = 0): BankRow => [

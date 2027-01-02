@@ -20,14 +20,6 @@ export const townNames = (s: string) =>
     .map((x) => x.trim())
     .filter((x) => townKey(x).length > 2 && !ROAD.test(x));
 
-/** Districts that are one city: the city's name means all of it. */
-export const ONE_CITY = new Set([
-  "tamil-nadu/chennai",
-  "west-bengal/kolkata",
-  "maharashtra/mumbai-city",
-  "maharashtra/mumbai-suburban",
-]);
-
 /** The checked city or village of a line, its other spellings, and every name that the line is in. */
 function placesOf(r: BankRow) {
   const [own = "", ...also] = (r[9] ?? "").split(";").map((x) => x.trim());
@@ -42,17 +34,17 @@ function placesOf(r: BankRow) {
 }
 
 /** 1 in this town or village, 2 elsewhere in its mandal or taluk, 0 not here. */
-export function inTown(r: BankRow, k: string, city = ""): 0 | 1 | 2 {
-  if (k === city || placesOf(r).names.has(k)) return 1;
+export function inTown(r: BankRow, k: string): 0 | 1 | 2 {
+  if (placesOf(r).names.has(k)) return 1;
   return r[3] && townKey(r[3]) === k ? 2 : 0;
 }
 
 /** Every town, village and mandal of a district's list, the ones with most places first. */
-export function townsOf(rows: BankRow[], city = ""): Town[] {
+export function townsOf(rows: BankRow[]): Town[] {
   const at = new Map<string, { t: Town; say: Map<string, number> }>();
   const add = (name: string, to: "n" | "rest") => {
     const k = townKey(name);
-    if (k.length < 3) return;
+    if (k.length < 2) return; // Un in Khargone is a village
     const x = at.get(k) ?? { t: { k, name, n: 0, rest: 0 }, say: new Map<string, number>() };
     at.set(k, x);
     x.t[to]++;
@@ -72,13 +64,6 @@ export function townsOf(rows: BankRow[], city = ""): Town[] {
     ...t,
     name: [...say].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0]![0],
   }));
-  if (city) {
-    const k = townKey(city);
-    return [
-      { k, name: city, n: rows.length, rest: 0 },
-      ...list.filter((t) => t.k !== k).sort(more),
-    ];
-  }
   return list.sort(more);
 }
 const more = (a: Town, b: Town) => b.n + b.rest - a.n - a.rest || a.name.localeCompare(b.name);

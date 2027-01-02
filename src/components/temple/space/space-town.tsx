@@ -1,7 +1,6 @@
 // నా ఊరు: the places of worship of one town or village, picked once together with its district (owner, 2 Jan 2027).
 import { useMemo, useState } from "react";
 import {
-  ONE_CITY,
   findTowns,
   inTown,
   townOrder,
@@ -20,39 +19,23 @@ import { Empty, SOFT } from "./space-ui";
 const FEW = 6;
 const STEP = 12;
 type Mine = { wait: { isError: boolean; refetch: () => unknown } | undefined; lines: Popular[] };
-export const cityOf = (scope: Scope, states: BankState[]) =>
-  ONE_CITY.has(`${scope.st}/${scope.d}`)
-    ? (states
-        .find((s) => s.sl === scope.st)
-        ?.d.find((d) => d.sl === scope.d)
-        ?.en.replace(/ (City|Suburban)$/, "") ?? "")
-    : "";
 
 /** Type or say the town; the names that fit come below. */
 export function TownPick({
   mine,
-  city,
   cities,
   st,
   onPick,
   toDistrict,
 }: {
   mine: Mine;
-  city: string;
   cities: Cities | undefined;
   st: string | undefined;
   onPick: (t: Town) => void;
   toDistrict: () => void;
 }) {
   const [q, setQ] = useState("");
-  const all = useMemo(
-    () =>
-      townsOf(
-        mine.lines.map((x) => x.r),
-        city,
-      ),
-    [mine.lines, city],
-  );
+  const all = useMemo(() => townsOf(mine.lines.map((x) => x.r)), [mine.lines]);
   if (mine.wait) return <Wait q={mine.wait} />;
   const list = findTowns(all, q);
   return (
@@ -90,7 +73,6 @@ export function MyTown({
   scope,
   states,
   mine,
-  city,
   q,
   go,
   toDistrict,
@@ -99,7 +81,6 @@ export function MyTown({
   scope: Scope;
   states: BankState[];
   mine: Mine;
-  city: string;
   q: string;
   go: (v: View) => void;
   toDistrict: () => void;
@@ -110,7 +91,7 @@ export function MyTown({
   const from = new Map(mine.lines.map((x) => [x.r, x.d]));
   const part = (n: 1 | 2) =>
     withWords(
-      mine.lines.map((x) => x.r).filter((r) => inTown(r, k, city) === n),
+      mine.lines.map((x) => x.r).filter((r) => inTown(r, k) === n),
       q,
     ).sort(townOrder);
   const here = part(1);

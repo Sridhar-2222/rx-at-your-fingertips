@@ -37,7 +37,7 @@ import {
   type Place,
   type Scope,
 } from "@/lib/temple-search";
-import { townKey, wideCity } from "@/lib/temple-town";
+import { wideCity } from "@/lib/temple-town";
 import type { View } from "@/lib/sanatana";
 import {
   BankLine,
@@ -50,7 +50,7 @@ import {
   useTemples,
 } from "./space-bank";
 import { ListenButton, SearchBox } from "./space-tools";
-import { MyTown, TownPick, cityOf } from "./space-town";
+import { MyTown, TownPick } from "./space-town";
 import { Empty, FIELD, GO, Row, SOFT } from "./space-ui";
 
 type State = { busy: boolean; error: string | null; answer: FindAnswer | null };
@@ -169,7 +169,6 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
   });
   const wide = wideCity(cities.data, mine.st, place?.v);
   const near = useMine(where === "v" && mine.d ? mine : {}, old.data, edit ? [] : wide?.d);
-  const city = cityOf(mine, states.data ?? []);
   const toDistrict = () => choose("d");
 
   return (
@@ -213,7 +212,6 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
           <TownPick
             key={`${mine.st}/${mine.d}`}
             mine={near}
-            city={city}
             cities={cities.data}
             st={mine.st}
             onPick={(t) => {
@@ -237,7 +235,6 @@ export function TempleFind({ speech, go }: { speech: string; go: (v: View) => vo
               scope={mine}
               states={states.data ?? []}
               mine={{ ...near, wait: near.wait ?? (cities.isPending ? cities : undefined) }}
-              city={city && townKey(city)}
               q={words.length >= 2 ? words : ""}
               go={go}
               toDistrict={toDistrict}
