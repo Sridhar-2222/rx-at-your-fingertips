@@ -61,16 +61,19 @@
 ]
 },
 "TMP0011": {
+"row": "GJ-GSM-VER-004",
 "site": [
 "jl-somnath"
 ]
 },
 "TMP0012": {
+"row": "MP-UJN-GHA-059",
 "site": [
 "jl-mahakaleshwar"
 ]
 },
 "TMP0013": {
+"row": "MP-KDW-PUN-022",
 "site": [
 "jl-omkareshwar"
 ]
@@ -87,6 +90,7 @@
 ]
 },
 "TMP0016": {
+"row": "UP-VNS-VAR-653",
 "site": [
 "jl-kashi"
 ]
@@ -103,6 +107,7 @@
 ]
 },
 "TMP0019": {
+"row": "GJ-DBD-DWA-018",
 "site": [
 "jl-nageshwar"
 ]
@@ -125,11 +130,13 @@
 ]
 },
 "TMP0023": {
+"row": "GJ-DBD-DWA-014",
 "site": [
 "chardham-2"
 ]
 },
 "TMP0024": {
+"row": "OD-PUR-PUR-185",
 "site": [
 "temple-puri-jagannatha"
 ]
@@ -164,6 +171,7 @@
 ]
 },
 "TMP0030": {
+"row": "UP-VNS-VAR-479",
 "site": [
 "shakti18-17"
 ]
@@ -187,6 +195,7 @@
 ]
 },
 "TMP0034": {
+"row": "OD-JJP-JAJ-006",
 "site": [
 "shakti18-11",
 "shakti51-48"
@@ -324,6 +333,7 @@
 ]
 },
 "TMP0057": {
+"row": "UP-AYD-AYO-020",
 "site": [
 "saptapuri-1"
 ]
@@ -389,25 +399,62 @@
 "shakti51-20"
 ]
 },
+"TMP0072": {
+"row": "UP-MTH-GOV-011"
+},
 "TMP0073": {
+"row": "GJ-BNK-DAN-001",
 "site": [
 "shakti51-26"
 ]
 },
+"TMP0074": {
+"row": "GJ-PML-HAL-013"
+},
+"TMP0075": {
+"row": "GJ-KHD-THA-005"
+},
+"TMP0076": {
+"row": "GJ-JND-JUN-050"
+},
 "TMP0077": {
+"row": "RJ-AJM-PUS-012",
 "site": [
 "seed-pushkar"
 ]
 },
+"TMP0078": {
+"row": "RJ-BKN-UNK-003"
+},
+"TMP0079": {
+"row": "RJ-RJS-NAT-015"
+},
+"TMP0080": {
+"row": "RJ-UDP-BAD-001"
+},
 "TMP0081": {
+"row": "WB-N24-RAJ-007",
 "site": [
 "seed-dakshineswar"
 ]
 },
 "TMP0082": {
+"row": "WB-KOL-UNK-449",
 "site": [
 "shakti51-6"
 ]
+},
+"TMP0083": {
+"row": "OD-KHD-BHU-072"
+},
+"TMP0084": {
+"row": "OD-PUR-KON-002"
+},
+"TMP0085": {
+"row": "OD-KHD-BHU-077"
+},
+"TMP0086": {
+"row": "OD-KHD-BHU-046"
 },
 "TMP0089": {
 "site": [
@@ -425,6 +472,7 @@
 ]
 },
 "TMP0094": {
+"row": "BR-GAY-GAY-068",
 "site": [
 "shakti18-16",
 "seed-mangla-gauri"
@@ -438,9 +486,13 @@
 ]
 },
 "TMP0096": {
+"row": "MP-UJN-UJJ-416",
 "site": [
 "shakti51-13"
 ]
+},
+"TMP0097": {
+"row": "MP-UJN-GHA-058"
 },
 "TMP0105": {
 "row": "MH-SLP-PAN-004"
@@ -448,7 +500,17 @@
 "TMP0106": {
 "row": "MH-DHR-TUL-002"
 },
+"TMP0107": {
+"row": "MP-NWR-NIW-017"
+},
+"TMP0109": {
+"row": "UP-MTH-MAT-472"
+},
+"TMP0110": {
+"row": "MP-CTP-RAJ-020"
+},
 "TMP0111": {
+"row": "MP-STN-MAJ-011",
 "site": [
 "seed-chitrakoot"
 ]
@@ -514,6 +576,7 @@
 ]
 },
 "TMP0123": {
+"row": "UP-PRG-PRA-056",
 "site": [
 "seed-alopi-devi",
 "shakti18-14"
@@ -541,6 +604,12 @@
 "shakti51-50"
 ]
 },
+"TMP0136": {
+"row": "BR-GAY-GAY-076"
+},
+"TMP0137": {
+"row": "BR-KMR-BHG-021"
+},
 "TMP0143": {
 "site": [
 "shakti51-5"
@@ -555,6 +624,9 @@
 "site": [
 "chotachar-1"
 ]
+},
+"TMP0149": {
+"row": "UP-GKP-GOR-086"
 },
 "TMP0150": {
 "site": [
