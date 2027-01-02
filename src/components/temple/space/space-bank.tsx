@@ -39,7 +39,7 @@ const useFacts = () => useQuery({ queryKey: ["bank-facts"], queryFn: loadFacts, 
 const useStates = () => useQuery({ queryKey: ["bank-states"], queryFn: loadStates, staleTime: Infinity });
 
 /** Loading line, or a try-again button when the phone had no signal. */
-function Wait({ q }: { q: { isError: boolean; refetch: () => unknown } }) {
+export function Wait({ q }: { q: { isError: boolean; refetch: () => unknown } }) {
   return q.isError ? (
     <button type="button" className={`${SOFT} w-full`} onClick={() => void q.refetch()}>
       తెరుచుకోలేదు. మళ్ళీ ప్రయత్నించండి
@@ -48,7 +48,7 @@ function Wait({ q }: { q: { isError: boolean; refetch: () => unknown } }) {
     <p>తెరుస్తున్నాం…</p>
   );
 }
-const Mark = ({ q }: { q?: "check" | "draft" | undefined }) =>
+export const Mark = ({ q }: { q?: "check" | "draft" | undefined }) =>
   q ? <span className="ml-2 rounded-full border border-[var(--line)] px-2 py-0.5 text-xs font-normal">{MARK_TE[q]}</span> : null;
 
 /** Open the bank screen at a place from any other screen. */

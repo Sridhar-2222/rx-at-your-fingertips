@@ -63,6 +63,7 @@ import { GroupsView } from "./space-groups";
 import { KbView, YatraKinds, YatraTalk } from "./space-kb";
 import { MaGudiView } from "./space-magudi";
 import { BankDoor, BankView, DailyPooja, DharmaRows, Festivals, LifeLines, Stories } from "./space-bank";
+import { GodsView } from "./space-gods";
 
 const TEMPLE_VIEWS: View[] = [
   "temples",
@@ -393,6 +394,7 @@ export function SpaceScreen() {
               {view === "bhist" && <Stories key="hist" tab="hist" go={go} />}
               {view === "bkids" && <Stories key="kids" tab="kids" go={go} />}
               {view === "blife" && <LifeLines />}
+              {view === "bgods" && <GodsView />}
               {view === "live" && <LiveView pub={pub} go={go} />}
               {view === "sadhana" && <SadhanaView pub={pub} />}
               {view === "seva" && (
